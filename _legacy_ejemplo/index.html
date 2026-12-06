@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chalita — El mapa social de tu ciudad</title>
+  <meta name="description" content="Descubre gastronomía, cultura, deporte y planes en Sucre. Registra tu negocio gratis." />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/features/landing/landing.css" />
+</head>
+<body>
+
+  <!-- NAVEGACIÓN -->
+  <header class="nav glass" id="siteNav">
+    <a href="#top" class="brand">
+      Chalita
+    </a>
+
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#negocios">Para negocios</a>
+      <a href="#explorar">Explorar</a>
+    </nav>
+
+    <div class="nav-cta">
+      <button class="btn btn-outline" id="navLoginBtn" type="button">Iniciar sesión</button>
+      <a href="#unete" class="btn btn-primary">Únete gratis</a>
+    </div>
+  </header>
+
+  <!-- EXPERIENCIA PRINCIPAL -->
+  <main id="top">
+    
+    <!-- CONTENEDOR 3D GLOBAL (WebGL Canvas) -->
+    <div id="webgl-container" class="webgl-canvas" aria-hidden="true"></div>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="hero">
+      <div class="wrap hero-wrap">
+        <div class="hero-content">
+          <p class="eyebrow hero-eyebrow">Sucre, Chuquisaca</p>
+          <h1 class="hero-title">Tu ciudad.<br>Vista de otra manera.</h1>
+          <p class="hero-subtitle">El mapa social para descubrir lugares, conectar con amigos y armar planes. Sin algoritmos, sin ruido.</p>
+          
+          <div class="hero-actions">
+            <a href="app.html" class="btn btn-accent">Explorar Chalita</a>
+            <a href="#negocios" class="btn btn-outline">Registrar mi negocio</a>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-indicator">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- SCROLLYTELLING SECTION (FASE 5) -->
+    <section class="story-section" id="story-container">
+      <div class="story-pin-wrapper" id="story-pin">
+        
+        <!-- UI Elements that transition during scroll -->
+        <div class="story-ui">
+          
+          <!-- Scene 1 & 2 Text -->
+          <div class="scene-text-block" id="st-text-1">
+            <h2>Tu ciudad está llena de lugares.</h2>
+          </div>
+          
+          <div class="scene-text-block" id="st-text-2">
+            <h2>Cada punto representa una posibilidad.</h2>
+          </div>
+
+          <!-- Scene 3 Floating Labels -->
+          <div class="scene-floating-labels" id="st-labels-3">
+            <span class="float-label glass" style="top: 20%; left: 30%;">CAFÉ</span>
+            <span class="float-label glass" style="top: 40%; left: 60%;">GYM</span>
+            <span class="float-label glass" style="top: 70%; left: 40%;">RESTAURANTE</span>
+            <span class="float-label glass" style="top: 50%; left: 20%;">CINE</span>
+            <span class="float-label glass" style="top: 30%; left: 70%;">EVENTO</span>
+          </div>
+
+          <!-- Scene 4 & 5 Card Reveal -->
+          <div class="scene-card-reveal" id="st-card-4">
+            <div class="reveal-card glass">
+              <div class="reveal-card-img mock-cover"></div>
+              <div class="reveal-card-info">
+                <h3>Café Central</h3>
+                <p>Gastronomía · Abierto ahora</p>
+              </div>
+            </div>
+            <div class="scene-text-block inline-text" id="st-text-4">
+              <h2>Lugares con identidad, no solo direcciones.</h2>
+            </div>
+          </div>
+
+          <div class="scene-categories" id="st-categories-5">
+            <span class="cat-pill glass">COMER</span>
+            <span class="cat-pill glass">CAFÉ</span>
+            <span class="cat-pill glass">ENTRENAR</span>
+            <span class="cat-pill glass">SALIR</span>
+            <span class="cat-pill glass">CITAS</span>
+            <span class="cat-pill glass">EVENTOS</span>
+          </div>
+
+          <!-- Scene 6 Social Connections -->
+          <div class="scene-social" id="st-social-6">
+            <svg class="connection-lines" viewBox="0 0 400 400">
+              <path d="M200 100 L300 200 L200 300 L100 200 Z" stroke="var(--color-ink)" stroke-width="2" fill="none" stroke-dasharray="10 10" />
+            </svg>
+            <div class="user-avatar" style="top: 25%; left: 50%;">A</div>
+            <div class="user-avatar" style="top: 50%; left: 75%;">B</div>
+            <div class="user-avatar" style="top: 75%; left: 50%;">C</div>
+            <div class="user-avatar" style="top: 50%; left: 25%;">D</div>
+            <div class="scene-text-block inline-text" style="top: 85%;">
+              <h2>La ciudad conecta personas.</h2>
+            </div>
+          </div>
+
+          <!-- Scene 7 Promo -->
+          <div class="scene-promo" id="st-promo-7">
+            <div class="promo-badge">CERCA DE TI</div>
+            <div class="promo-content glass">
+              <h2>20% OFF</h2>
+              <p>Café Central · a 320 m</p>
+            </div>
+          </div>
+
+          <!-- Scene 8 Conclusion -->
+          <div class="scene-text-block final-text" id="st-text-8a">
+            <h2>No es solo un mapa.</h2>
+          </div>
+          <div class="scene-text-block final-text" id="st-text-8b">
+            <h2 style="color: var(--color-accent);">Es tu ciudad conectada.</h2>
+            <a href="app.html" class="btn btn-primary" style="margin-top: var(--space-4);" data-sound-click="click">Explorar Chalita</a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- LAS DEMÁS SECCIONES IRÁN AQUÍ (Migradas del original y adaptadas) -->
+    <!-- LAS DEMÁS SECCIONES (Migradas y adaptadas) -->
+    <div class="content-sections">
+      
+      <!-- CÓMO FUNCIONA -->
+      <section class="frame" id="como-funciona">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <p class="eyebrow">Cómo funciona</p>
+            <h2>Tres pasos, sin fricción.</h2>
+            <p>No hace falta crear una cuenta para empezar a mirar. El registro solo aparece cuando de verdad lo necesitas.</p>
+          </div>
+
+          <div class="steps-grid">
+            <div class="step reveal">
+              <div class="step-num">01</div>
+              <h3>Explora el mapa</h3>
+              <p>Filtra por gastronomía, entretenimiento, turismo o eventos y mira qué hay cerca de ti, sin registrarte.</p>
+            </div>
+            <div class="step reveal">
+              <div class="step-num">02</div>
+              <h3>Descubre el lugar</h3>
+              <p>Toca un pin para ver fotos, menú, horarios y contacto directo — todo en un solo perfil.</p>
+            </div>
+            <div class="step reveal">
+              <div class="step-num">03</div>
+              <h3>Guarda y comparte</h3>
+              <p>Crea tu perfil gratis solo cuando quieras guardar favoritos o dejar una reseña. Nunca antes de eso.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PARA NEGOCIOS -->
+      <section class="frame frame-alt" id="negocios">
+        <div class="wrap">
+          <div class="split-layout">
+            <div class="reveal">
+              <p class="eyebrow">Para negocios</p>
+              <h2>Tu negocio, visible en el mapa.</h2>
+              <p>Sin costo de entrada. Sucre no tiene todavía un lugar central donde la gente busque negocios locales — Chalita es ese lugar.</p>
+              
+              <ul class="benefit-list">
+                <li>
+                  <strong>Gratis para siempre</strong>
+                  <p>Tu perfil básico en el mapa nunca tiene costo.</p>
+                </li>
+                <li>
+                  <strong>Visibilidad real</strong>
+                  <p>Apareces frente a personas que buscan en tu categoría.</p>
+                </li>
+              </ul>
+              <a href="#unete" class="btn btn-primary" style="margin-top: var(--space-5);">Registrar mi negocio</a>
+            </div>
+            <div class="reveal">
+              <!-- Placeholder for Profile Card / Business Mockup -->
+              <div class="business-card-mockup glass">
+                <div class="mock-cover"></div>
+                <div class="mock-info">
+                  <h4>Café Sucre Antigua</h4>
+                  <p>Gastronomía · Centro histórico</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- FOOTER CTA -->
+      <section class="frame" id="unete">
+        <div class="wrap">
+          <div class="cta-panel glass reveal">
+            <h2>Sé de los primeros en Sucre.</h2>
+            <p>Únete a la lista de espera.</p>
+            <div class="hero-actions" style="margin-top: var(--space-4);">
+               <a href="#" class="btn btn-accent" data-sound-click="click">Soy usuario</a>
+               <a href="#" class="btn btn-outline" data-sound-click="click">Tengo un negocio</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

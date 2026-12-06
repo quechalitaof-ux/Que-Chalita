@@ -1,0 +1,198 @@
+@import './design-system.css';
+
+/* Base Reset & Global Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles smooth scrolling */
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+/* 7. TIPOGRAFÍA - Jerarquía */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 600; /* No abusar de 800 */
+  line-height: 1.1;
+  letter-spacing: -0.02em; 
+}
+
+h1 { font-size: var(--text-h1); }
+h2 { font-size: var(--text-subtitle); } /* Subtitles */
+
+p {
+  font-size: var(--text-body);
+  color: var(--text-secondary);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* 19. MICROINTERACCIONES - Botones físicos */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: transform var(--duration-micro) var(--ease-out), 
+              background var(--duration-standard) var(--ease-out), 
+              box-shadow var(--duration-standard) var(--ease-out);
+  will-change: transform;
+}
+
+.btn:hover {
+  transform: translateY(-2px); /* hover -> desplazamiento 1-2px */
+  box-shadow: var(--shadow-subtle);
+}
+
+.btn:active {
+  transform: scale(0.97); /* press -> scale 0.97 */
+  transition: transform 50ms var(--ease-spring); /* release -> spring visual */
+}
+
+.btn-primary {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.btn-primary:hover {
+  background: #222222;
+}
+
+.btn-accent {
+  background: var(--color-accent);
+  color: var(--color-white);
+}
+
+.btn-accent:hover {
+  background: var(--color-accent-hover);
+}
+
+.btn-outline {
+  border: 1px solid var(--color-border);
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.btn-outline:hover {
+  background: var(--bg-secondary);
+}
+
+/* 19. MICROINTERACCIONES - Cards */
+.card {
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  transition: box-shadow var(--duration-standard) var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+.card-image {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-large) var(--ease-out);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-elevated);
+}
+
+.card:hover .card-image img {
+  transform: scale(1.03); /* imagen cambia ligeramente de escala, contenido permanece estable */
+}
+
+/* 19. MICROINTERACCIONES - Pins */
+.pin {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  transition: transform var(--duration-micro) var(--ease-out), background var(--duration-micro) var(--ease-out);
+  cursor: pointer;
+  /* idle -> pequeño movimiento manejado por JS/Three */
+}
+
+.pin:hover {
+  transform: scale(1.5); /* expansión */
+  background: var(--color-accent);
+}
+
+/* 19. MICROINTERACCIONES - Favoritos */
+.favorite-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--duration-micro) var(--ease-spring);
+  color: var(--color-white);
+  /* tap -> icon animation + micro sound (JS) + subtle visual feedback */
+}
+
+.favorite-btn.active {
+  color: var(--color-accent);
+  transform: scale(1.1);
+}
+
+.favorite-btn:active {
+  transform: scale(0.9);
+}
+
+/* Layout Utilities */
+.wrap {
+  max-width: 1440px; 
+  margin: 0 auto;
+  padding: 0 clamp(24px, 5vw, 64px);
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}

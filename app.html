@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es-BO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chalita · Mapa de Sucre</title>
+  <meta name="description" content="Descubre dónde comer, salir, pasear, hacer deporte y qué eventos hay en Sucre. ¿Ya viste Chalita?">
+  <meta name="theme-color" content="#D00300">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+  <script type="module" src="/src/app/main.js"></script>
+</head>
+<body class="app">
+  <div class="stage" aria-hidden="true"></div>
+  <div id="map" class="map" aria-label="Mapa de Sucre"></div>
+  <div class="pick" id="pick" hidden>
+    <div class="pick__pin" aria-hidden="true"></div>
+    <div class="pick__bar"><span id="pick-text">Mueve el mapa y toca para marcar la ubicación</span><div style="display:flex;gap:8px"><button class="btn btn--sm btn--ghost" data-pick="cancel">Cancelar</button><button class="btn btn--sm btn--primary" data-pick="ok">Confirmar</button></div></div>
+  </div>
+
+  <div class="side" id="side">
+    <header class="topbar">
+      <div class="searchcap" role="search">
+        <a class="searchcap__logo" href="#/" aria-label="Chalita, inicio"><img src="/brand/icon.svg" alt="" width="26" height="30"></a>
+        <input id="q" class="searchcap__input" type="search" placeholder="¿Qué se te antoja?" aria-label="Buscar por nombre o categoría" autocomplete="off" enterkeyhint="search" spellcheck="false">
+        <button class="icon-btn searchcap__clear" id="q-clear" aria-label="Borrar búsqueda" hidden></button>
+        <button class="avatar-btn" id="me-btn" aria-label="Mi cuenta"></button>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+      <div class="suggest" id="suggest" hidden role="listbox"></div>
+    </header>
+
+    <section class="panel" id="panel" aria-live="polite">
+      <div class="panel__grab" id="grab" aria-hidden="true"><span></span></div>
+      <div class="panel__body" id="panel-body"></div>
+    </section>
+
+    <nav class="bottomnav" id="nav" aria-label="Principal"></nav>
+  </div>
+
+  <div class="mapfab" id="mapfab"></div>
+  <noscript><p style="padding:24px">Chalita necesita JavaScript para mostrar el mapa.</p></noscript>
+</body>
+</html>

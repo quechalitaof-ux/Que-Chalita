@@ -1,0 +1,7 @@
+# Cloudflare Pages (hosting estático + Functions en el borde).
+name = "que-chalita"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-08-01"
+
+# Variables (los secretos van en el panel de Cloudflare o en .dev.vars, nunca aquí):
+#   SUPABASE_URL, SUPABASE_ANON_KEY  → las usa functions/api/snapshot.js

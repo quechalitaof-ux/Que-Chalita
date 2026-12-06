@@ -1,0 +1,83 @@
+/* FASE 2: Design System & Tokens - CHALITA */
+:root {
+  /* 5. SISTEMA VISUAL DE CHALITA - Colores Base */
+  --color-white: #FFFFFF;
+  --color-ink: #111111;
+  --color-soft: #F5F5F3;
+  --color-secondary: #737373;
+  --color-border: #E8E8E5;
+  
+  /* Acento Único (Reemplaza rojo y dorado) */
+  --color-accent: #FF5A36;
+  --color-accent-hover: #E04B2A;
+  --color-accent-soft: rgba(255, 90, 54, 0.12);
+
+  /* Superficies (Surfaces) */
+  --bg-primary: var(--color-white);
+  --bg-secondary: var(--color-soft);
+  --bg-inverse: var(--color-ink);
+
+  /* Texto */
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-secondary);
+  --text-inverse: var(--color-white);
+  
+  /* Glassmorphism sutil (Controlado) */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(232, 232, 229, 0.6);
+  --glass-shadow: 0 8px 32px rgba(17, 17, 17, 0.06);
+  
+  /* 7. TIPOGRAFÍA (Precisa, elegante, moderna) */
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  
+  /* Tamaños (Escala Responsive) */
+  --text-hero-desktop: clamp(72px, 6vw, 96px);
+  --text-hero-mobile: clamp(48px, 8vw, 60px);
+  
+  --text-h1: clamp(40px, 5vw, 64px);
+  --text-subtitle: clamp(20px, 2.5vw, 24px);
+  --text-body: clamp(15px, 1vw, 18px);
+  --text-ui: clamp(13px, 1vw, 16px);
+  
+  /* 18. SISTEMA DE ANIMACIONES (Motion Tokens) */
+  --duration-micro: 200ms;     /* 150-250ms */
+  --duration-standard: 400ms;  /* 300-500ms */
+  --duration-large: 800ms;     /* 600-1000ms */
+  --duration-cinematic: 1500ms;/* 1000-2000ms */
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);       /* power2.out equivalent */
+  --ease-strong: cubic-bezier(0.16, 1, 0.3, 1);     /* power3.out equivalent */
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);      /* expo.out equivalent */
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275); /* visual spring for release */
+
+  /* Espaciado Base (Grid 4px/8px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+  --space-12: 80px;
+  
+  /* Radios (Airbnb/Linear inspiration) */
+  --radius-sm: 8px;
+  --radius-md: 12px;   /* Cards */
+  --radius-lg: 24px;   /* Large panels */
+  --radius-pill: 9999px; /* Buttons, badges */
+
+  /* Elevación (Sombras sin exagerar) */
+  --shadow-subtle: 0 2px 8px rgba(17, 17, 17, 0.04), 0 1px 2px rgba(17, 17, 17, 0.02);
+  --shadow-elevated: 0 12px 32px rgba(17, 17, 17, 0.08), 0 2px 4px rgba(17, 17, 17, 0.02);
+}
+
+/* 32. ACCESSIBILITY (prefers-reduced-motion) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-micro: 0ms !important;
+    --duration-standard: 0ms !important;
+    --duration-large: 0ms !important;
+    --duration-cinematic: 0ms !important;
+  }
+}

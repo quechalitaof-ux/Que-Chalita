@@ -1,0 +1,31 @@
+# Configuración para `supabase start` (cuando haya Docker) y como referencia del proyecto remoto.
+project_id = "que-chalita"
+
+[api]
+port = 54321
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/app.html", "https://127.0.0.1:5173/app.html"]
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_confirmations = false   # pon true en producción
+
+# Google: crea credenciales OAuth y pon redirect → http://127.0.0.1:54321/auth/v1/callback
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+
+# Turnstile (Cloudflare) como captcha de Auth
+# [auth.captcha]
+# enabled = true
+# provider = "turnstile"
+# secret = "env(TURNSTILE_SECRET)"

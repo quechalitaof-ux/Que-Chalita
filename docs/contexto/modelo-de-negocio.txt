@@ -1,0 +1,40 @@
+
+26481971004618990-487045106878-308758-65314-480951
+
+
+-653143005450
+511861966710036401425417200center779240019419706604800102480769652002311982463400
+
+Quiero realizar una aplicación móvil que sea tanto para los sistemas Android como los sistemas iOS, esta aplicación mostrará un mapa de la ciudad de Sucre, el cual ofrecerá netamente información acerca de negocios que sean de esta categoría: gastronómicos (cafeterías, restaurants, pensiones, hamburgueserías, pizzerías, licorerías, bares, y otros relacionados), entretenimiento (cines, discotecas, salas de juego, otros relacionados), turístico (museos, iglesias, plazas, plazuelas, parques), salud y bienestar (canchas de futbol, futsal, volley, wally, basquet, raquet, fronton, y otros relacionados) y Eventos. Para entender mejor esto, debemos saber que hay dos públicos a los cuales nos estamos dirigiendo, los cuales son:
+1. El primer público es a los ofertantes, o sea a los dueños de negocios que podrán tener acceso gratuito al registro del negocio que cumpla con las categorías ofertadas, siendo así que cualquiera que tenga un negocio con la categoría podrá tener una pestaña personal de su negocio, el cual ofreceremos en darle un perfil personal para que pueda publicar la imagen de su marca, la ubicación de esta, números de contacto de Whatsapp, facebook, instagram, tiktok, y si tuviese alguna afiliación a otro negocio como ser de Pedidos Ya, Enkrgo o similares, ese es un apartado netamente informativo, no redirige a ningún lado, solo ofrece información, y que este perfil también cuente con un pequeño apartado de 3 carpetas que contengan imágenes visuales, la primera carpeta que será de su menú, y las otras dos que serán solo de 1 imagen por carpeta que ya será a gusto de ellos qué colocar ahí.
+2. El segundo público al cual nos estamos dirigiendo son los clientes/consumidores, estos serán los demandantes, los que de igual forman tendrán un acceso gratuito a crear un perfil en esta aplicación, esta acción será necesaria para poder recabar información para una base de datos de los consumidores, el cual la función de ellos dentro de la aplicación será de buscar los locales que haya disponibles y poder informarse de lo que hay en la ciudad para visitar.
+Es importante saber esto porque será de vital importancia que esta aplicación pueda registrar los movimientos de cada usuario, para que así podamos crear algoritmos que puedan estudiar el comportamiento del consumidor, esta información nos será importante para lo que abarca el sistema diversificado de ingresos que tenemos, los cuales son tres:
+
+
+
+Modelo de Ingresos Diversificado
+1. Modelo Freemium Corporativo
+La presencia básica de cualquier negocio en el mapa es gratuita y permanente, sin costo de entrada ni mantenimiento. Esto permite alcanzar una masa crítica de oferta desde el lanzamiento.
+Los negocios que buscan mayor capacidad de gestión y conversión pueden optar por una suscripción mensual que desbloquea:
+Enlaces directos a canales de atención (WhatsApp, redes sociales, pasarelas de pago)
+Galerías multimedia ampliadas (más allá de las 3 carpetas base del plan gratuito)
+Módulo autónomo de publicación de eventos y agendas semanales
+Estadísticas básicas de su propio perfil (visitas, clics, interacciones) — esto es un buen gancho adicional que puedes ofrecer, ya que es información que solo le concierne a ese negocio sobre sí mismo, no a terceros
+Por qué funciona: el negocio entra gratis, prueba la plataforma, ve tráfico real, y la suscripción se vuelve una decisión de conversión natural en lugar de una barrera de entrada.
+2. Publicidad Geo-dirigida y Posicionamiento Espacial
+Explotación de herramientas de geomarketing dentro del mapa, dirigida a negocios que buscan visibilidad superior a la de su competencia directa:
+Pines destacados: posicionamiento visual prioritario dentro de su categoría y zona
+Priorización algorítmica: aparición en los primeros resultados de búsqueda por categoría
+Banners por proximidad geográfica: impactos publicitarios activados cuando un usuario se encuentra físicamente cerca del negocio anunciante (esto se apoya en la ubicación que el usuario ya consintió compartir, sin necesidad de identificarlo individualmente — el sistema solo necesita saber "hay un usuario en este radio", no quién es)
+Nota de diseño: este modelo se ejecuta en tiempo real sobre el dato de ubicación bruto, pero no requiere almacenar ni vender ese dato — es un disparador (trigger) momentáneo, no un activo de datos. Esto lo mantiene fuera del problema legal de "venta de datos personales".
+3. Inteligencia de Mercado Agregada (antes "Monetización de Analítica de Datos Agregados")
+Consolidación de patrones de comportamiento de búsqueda, desplazamiento y preferencias de consumo en Sucre/Chuquisaca, procesados bajo un esquema de pseudonimización + agregación con umbral mínimo + retención limitada + fusión irreversible, de forma que ningún reporte comercial contiene ni puede derivar datos de usuarios individuales.
+Estos reportes se comercializan como inteligencia de mercado, no como datos crudos, a:
+Franquicias evaluando apertura o expansión en la región
+Inversores realizando estudios de factibilidad
+Gobiernos municipales o departamentales interesados en planificación urbana y económica (un cliente adicional que vale la pena explorar)
+Negocios establecidos que quieran entender su categoría a nivel de mercado, no solo su propio desempeño
+Ejemplos de productos vendibles: mapas de calor de demanda por categoría y horario, identificación de zonas desatendidas, tendencias estacionales de consumo, índices de densidad competitiva por rubro.
+Por qué funciona: es un producto de mayor valor percibido que "datos de usuarios", tiene un ciclo de venta B2B/B2G con contratos (ingreso más predecible que freemium), y al no contener datos personales, reduce significativamente el riesgo legal y reputacional del negocio completo.
+
+

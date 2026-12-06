@@ -1,0 +1,233 @@
+           MANUAL DE IDENTIDAD VISUAL
+
+Manual de identidad visual
+
+Cómo se ve, cómo suena y cómo se usa la marca del
+directorio geolocalizado de negocios de Sucre.
+
+Versión 1.0 · Diciembre 2026 Sucre, Bolivia Versión de trabajo para validar el MVP
+          02 · ESENCIA DE MARCA
+
+Qué es Chalita y cómo se muestra
+
+QUÉ ES                                                                    ASÍ QUEREMOS QUE SE HABLE DE LA MARCA
+
+Un mapa-directorio de la ciudad de Sucre. Los negocios locales se         ¿Ya viste Chalita?
+muestran gratis y las personas descubren dónde comer, salir, pasear,
+hacer deporte y qué eventos hay, todo en cinco categorías:                Cercana                   Local
+gastronomía, entretenimiento, turismo, deporte y eventos.
+                                                                          Habla como un amigo que   Hecha en Sucre y para
+A QUIÉN LE HABLA                                                          conoce la ciudad.         Sucre, sin tono genérico.
+
+A los consumidores de Sucre, sean residentes, universitarios o turistas,  Alegre                    Confiable
+que buscan qué hacer. Y a los dueños de negocios, sobre todo
+emprendimientos y pequeñas empresas, que quieren ser encontrados          Invita a salir, probar y  Información clara y
+por su propia ciudad.                                                     descubrir.                verificada de cada negocio.
+
+QUÉ CUENTA EL ISOTIPO                                                     Los cuatro rasgos de personalidad son una propuesta para validar con el equipo.
+
+Dos manos que sostienen un mapa con cinco pines de colores, uno
+por categoría, y una corona encima. Lectura propuesta: la ciudad en
+tus manos, y la corona como lo que se destaca. A confirmar con el
+equipo.
+          03 · LOGOTIPO                                                                      QUÉ LLEVA
+                                                                                             La palabra CHALITA en mayúsculas, en tipografía geométrica gruesa y en
+El logotipo principal                                                                        Rojo Chalita (#D00300).
+                                                                                             La corona dorada apoyada sobre la letra I. No se mueve, no se agranda y no
+   x                                                                                         se quita.
+                                                                                             En textos corridos el nombre se escribe Chalita, solo con la inicial en
+                                                                                             mayúscula.
+
+                                                                                             TAMAÑO MÍNIMO (PROPUESTA)
+
+                         x                                                                   240 px  160 px  120 px · mínimo
+
+                                                                                             Digital: 120 px de ancho. Impreso: 30 mm de ancho. Por debajo de eso se usa el
+                                                                                             ícono simplificado.
+
+Espacio de respeto: alrededor del logotipo se deja libre una distancia x, igual a la altura
+de la corona. Ningún texto, borde ni imagen entra en ese margen.
+          04 · VERSIONES DEL LOGOTIPO
+
+Cuatro fondos, tres versiones
+
+Principal                                                                    Sobre Rojo Chalita
+
+Rojo sobre blanco y fondos claros. Es la versión por defecto.                Letras blancas y corona dorada. Nunca el logotipo rojo sobre rojo.
+
+Fondos oscuros y fotografías                                                 Una tinta
+
+El rojo sobre tinta apenas llega a 3:1 de contraste, por eso aquí se usa el  Para sellos, facturas, fotocopias y cualquier impreso en blanco y negro.
+blanco.
+          05 · ISOTIPO E ÍCONO
+
+Una marca en dos tamaños
+
+                                                                                                Ícono simplificado: la corona sobre un pin
+
+                                                                                                             Para todo lo que se ve pequeño. Reduce el isotipo a sus dos ideas: el mapa (el
+                                                                                                             pin) y lo que se destaca (la corona).
+
+                                                                          En color                     Versión app     Una tinta
+
+                                                                          Así se ve en tamaños reales
+
+                                                                          16 px · mínimo 32 px  48 px  64 px · avatar
+
+Isotipo: la ilustración completa                                          Usos: favicon (en color), avatar de redes (versión app), ícono de la app y pin
+                                                                          destacado del mapa.
+Para la portada y la pantalla de bienvenida de la web y de la app, el
+inicio de sesión, el folleto y las redes. No baja de 160 px de alto y no
+se usa como favicon ni como ícono de app: tiene demasiado detalle.
+          06 · USOS INCORRECTOS
+
+Lo que no se le hace a la marca
+
+No estirar ni deformar                  No cambiar los colores                     No girar ni inclinar
+
+No agregar sombras, brillos ni efectos  No ponerlo sobre fondos de poco contraste  No usar el isotipo completo en tamaños
+                                                                                   pequeños
+          07 · PALETA DE COLOR
+
+Rojo, dorado y mucho blanco
+
+Rojo Chalita                                       Dorado corona                                       Tinta                    Gris medio
+
+Color principal. Logotipo, botones y titulares de  Acento. Corona, destacados y                        Texto y fondos oscuros.  #6B6B6B
+énfasis.                                           estrellas.
+
+     HEX #D00300                                   HEX #FCCE05                                         HEX #1C1C1C              Gris claro
+     RGB 208 · 3 · 0                               RGB 252 · 206 · 5                                   RGB 28 · 28 · 28
+     CMYK 0 · 99 · 100 · 18                        CMYK 0 · 18 · 98 · 1                                CMYK 0 · 0 · 0 · 89      #EDEDED
+
+CÓMO SE REPARTE                                    CONTRASTE Y ACCESIBILIDAD                           ROJO DE MARCA Y ERRORES
+                                                   Texto blanco sobre Rojo Chalita: 5,7 a 1, cumple
+Proporción orientativa: predominio de blanco para  para texto normal.                                  En la interfaz el rojo suele significar error. Para no
+que el mapa y los pines respiren, el rojo como                                                         confundir, un error siempre lleva un ícono y un texto
+protagonista y el dorado solo como acento.         Texto Tinta sobre fondo blanco: 17 a 1.             claros, y no depende solo del color.
+
+                                                   El dorado sobre blanco es de apenas 1,5 a 1: nunca  Los valores CMYK son una conversión aproximada: en
+                                                   se usa para texto sobre fondo claro. Sirve como     imprenta hay que pedir una prueba de color.
+                                                   relleno, o con texto Tinta encima.
+          08 · CATEGORÍAS Y PINES
+
+Un color para cada categoría
+
+Gastronomía        Entretenimiento                                                  Turismo          Deporte         Eventos
+
+#F8A107 · naranja       #FB2F5C · rosa                                            #0576F0 · azul  #52A922 · verde  #F90700 · rojo
+
+PINES SOBRE EL MAPA                                                               REGLAS DE USO
+
+Los pines son de 32 px de ancho como mínimo. El pin destacado, con corona, es el  Cada categoría tiene siempre el mismo color, en el mapa, en los filtros y en
+producto de pago de geo-publicidad: así se distingue a primera vista.             las etiquetas de cada perfil.
+
+                                                                                  Los colores no se usan solos: junto al pin va siempre el nombre de la
+                                                                                  categoría, porque el naranja, el rojo y el rosa se parecen para algunas
+                                                                                  personas.
+
+                                                                                  Los colores de categoría no se usan para texto sobre blanco, salvo el rojo de
+                                                                                  Eventos y el azul de Turismo en tamaños grandes. El texto de las etiquetas va
+                                                                                  en Tinta.
+
+                                                                                  Eventos y el rojo de marca son parecidos. Es una decisión del equipo; si en
+                                                                                  pruebas se confunden, conviene ajustar el tono de Eventos.
+          09 · TIPOGRAFÍA
+
+Dos fuentes, una jerarquía clara
+
+TÍTULOS · MONTSERRAT                                                      TEXTO · INTER
+
+Aa Bb Cc                                                                  Aa Bb Cc
+
+ABCDEFGHIJKLMNÑOPQRSTUVWXYZ                                               ABCDEFGHIJKLMNÑOPQRSTUVWXYZ
+abcdefghijklmnñopqrstuvwxyz                                               abcdefghijklmnñopqrstuvwxyz 0123456789
+0123456789
+                                                                          Pesos 400, 500 y 600 para párrafos, menús, formularios y datos del
+Pesos 800 y 900 para títulos y 600 para etiquetas. Es una sans            negocio. Muy legible en pantallas pequeñas. Gratuita en Google Fonts.
+geométrica gruesa, la más parecida a la del logotipo. Gratuita en Google
+Fonts.
+
+Título de página  Qué hay para hoy en Sucre                                          Montserrat 800 · 32 a 40 px
+Subtítulo                                                                            Montserrat 800 · 20 a 24 px
+Texto             Cafeterías cerca de ti
+Etiqueta y botón                                                                               Inter 400 · 16 a 18 px
+                  Abierto de lunes a sábado. Pide por WhatsApp o pasa por el local.   Montserrat 600 · 13 a 15 px
+
+                  VER EN EL MAPA
+          10 · TONO DE VOZ                                            EJEMPLOS (PROPUESTOS)               BÚSQUEDA
+
+Cómo suena Chalita                                                        BIENVENIDA                      ¿Qué se te antoja? Busca por
+                                                                                                          nombre o por categoría.
+PRINCIPIOS                                                               ¿Ya viste Chalita? Descubre qué
+                                                                         hay en Sucre hoy.
+Hablar de tú, como entre vecinos
+                                                                      PERMISO DE UBICACIÓN                SIN RESULTADOS
+Frases cortas y directas, con el español de Sucre. Si hay un modismo
+que todos entienden, se puede usar; si no, se evita.                  Compartir tu ubicación nos          Aquí todavía no encontramos
+                                                                      ayuda a mostrarte lo que tienes     nada. Prueba con otra categoría
+Invitar, no vender                                                    cerca. Puedes cambiarlo             o con una zona más grande.
+                                                                      cuando quieras.
+La plataforma propone planes y lugares. Evita el tono de publicidad
+agresiva y las promesas exageradas.                                   INVITACIÓN A NEGOCIOS               ERROR
+
+Claro con la privacidad                                               Registra tu negocio gratis y que    No pudimos guardar los
+                                                                      Sucre te encuentre.                 cambios. Revisa tu conexión e
+Cuando se pide la ubicación o un permiso, se explica para qué se usa                                      inténtalo de nuevo.
+en una frase, sin letra chica.
+
+Cuidar al negocio
+
+Con los dueños se habla simple y sin jerga técnica: muchos no son
+expertos digitales.
+
+                                                                      Todo se escribe como Chalita, nunca CHALITA en medio de una frase, y sin la palabra «Qué»
+                                                                      delante.
+          11 · APLICACIONES                                                          chalita
+
+La marca en uso                                                                            Mapa de negocios y eventos
+                                                                                           de Sucre
+           CHALITA                                                    PESTAÑA DEL NAVEGADOR
+     ¿Qué se te antoja?                                                        Chalita · Mapa de Sucre
+
+      Comer Salir Pasear Deporte                                                          ¿Ya viste Chalita?
+
+Pantalla del mapa     Registra tu                                Redes, navegador y fondos oscuros
+                      negocio gratis
+
+                         Que Sucre te encuentre. Perfil, menú,
+                         ubicación y contacto en un solo lugar.
+
+                             REGÍSTRATE
+
+                   Folleto para visitas a negocios
+          12 · PENDIENTES Y RECOMENDACIONES
+
+Antes de imprimir o registrar la marca
+
+POR HACER                                                                     MARCA Y PROPIEDAD
+
+Versiones vectoriales de logotipo e isotipo                                   Registro en SENAPI
+
+Las imágenes originales son de píxeles. Para imprimir en grande, bordar o     Antes de invertir en la marca hay que buscar si ya existe algo registrado
+rotular hacen falta archivos vectoriales (SVG, PDF o AI). Lo ideal es que un  como «Chalita» en categorías parecidas, y definir qué se registra: el
+diseñador las redibuje.                                                       nombre, el logotipo, el isotipo o todo junto.
+
+Confirmar la tipografía del logotipo                                          Las piezas fueron hechas con IA
+
+Montserrat es la fuente más parecida en Google Fonts, pero no es la del       En muchos países una imagen generada solo por IA tiene protección de
+logotipo original. Si hay una fuente de origen, conviene usarla.              autor débil o nula, y las condiciones de la herramienta pueden limitar el uso
+                                                                              comercial. Hay que revisar sus términos y consultar con SENAPI o con un
+Probar el rojo de Eventos junto al rojo de marca                              abogado de propiedad intelectual. No es posible afirmar aquí cómo lo trata
+                                                                              la normativa boliviana.
+Con usuarios reales, en el mapa, para ver si se confunden y ajustar el tono
+si hace falta.                                                                La corona es un símbolo común
+
+Conservar el archivo de color real                                            La heráldica de coronas es muy usada, así que no se puede reclamar en
+                                                                              exclusiva. Lo distintivo es el nombre y la combinación completa. Un
+Los valores CMYK de la paleta son una conversión aproximada. En imprenta      diseñador puede ayudar a darle un trazo propio.
+se pide una prueba de color.
+                                                                              Referencia a Chuquisaca
+                                                                              Se quitaron las piezas de las esquinas del isotipo. Si se quiere recuperar lo
+                                                                              cultural, puede ser como patrón sutil de fondo en el folleto o en la web.
+

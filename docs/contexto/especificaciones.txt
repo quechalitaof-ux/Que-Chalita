@@ -1,0 +1,702 @@
+Qué Chalita
+Documento de Especificaciones del Proyecto
+Versión 1.0 — Agosto 2026
+Sucre, Bolivia
+
+Producto
+Qué Chalita — Directorio geolocalizado de negocios
+Tipo
+Plataforma web (mobile-first) con expansión futura a app móvil
+Mercado
+Ciudad de Sucre, Bolivia
+Equipo fundador
+Pablo (Admin/Contable), Gabriel (Marketing), Waldo y Julian (Desarrollo)
+Etapa actual
+Definición de modelo de negocio — sin desarrollo técnico iniciado
+Clasificación
+Marketplace de dos lados — Sector: MarketplaceTech
+
+
+01  RESUMEN EJECUTIVO
+
+Qué Chalita es una plataforma web geolocalizada (mobile-first) que centraliza la oferta comercial de la ciudad de Sucre, Bolivia, en cinco categorías: gastronomía, entretenimiento, turismo, deporte y eventos. Opera como un marketplace de dos lados: conecta a dueños de negocios (ofertantes) con consumidores (demandantes) mediante un mapa interactivo, mientras genera inteligencia de mercado agregada comercializable a franquicias, inversores y entidades gubernamentales.
+El proyecto resuelve tres problemas simultáneos: (1) los consumidores no tienen una fuente centralizada y confiable para descubrir negocios locales; (2) los negocios pequeños y medianos carecen de una vitrina digital gratuita y estructurada; (3) no existe en Sucre ninguna fuente de inteligencia de mercado sobre comportamiento real de consumo por zona, categoría y horario.
+El modelo de ingresos se sustenta en tres pilares: freemium corporativo (suscripciones premium para negocios), publicidad geo-dirigida por proximidad, y venta de reportes de inteligencia de mercado agregada. La plataforma opera bajo una arquitectura de datos de cuatro capas que garantiza privacidad responsable: pseudonimización, agregación con umbral mínimo, minimización de retención (90-180 días) y fusión irreversible en agregados históricos.
+El proyecto está conformado por cuatro socios fundadores y se encuentra en fase de definición. La estrategia contempla desarrollar primero la plataforma web completa (con diseño mobile-first) para validar el mercado antes de desarrollar la app móvil nativa.
+
+
+02  CONTEXTO Y ANTECEDENTES
+
+2.1 Origen de la idea
+La idea surge de la observación directa del mercado local de Sucre: la oferta comercial de la ciudad está dispersa entre redes sociales desorganizadas (Facebook, Instagram, TikTok), recomendaciones de boca a boca y plataformas genéricas sin foco geográfico ni categorización clara. No existe una infraestructura digital comercial propia para la ciudad.
+2.2 Contexto del mercado
+Sucre tiene aproximadamente 300,000 habitantes urbanos con cobertura de internet móvil y fija suficiente.
+La ciudad es capital constitucional de Bolivia, con economía dinamizada por turismo, actividad universitaria y comercio.
+Los negocios locales dependen casi exclusivamente de redes sociales desorganizadas para darse a conocer.
+No existe ninguna plataforma que genere datos sobre comportamiento de consumo en la ciudad.
+Baja competencia digital en el ecosistema comercial local — ventana de oportunidad clara.
+2.3 Contexto del equipo
+Pablo: perfil administrativo y contable — fundador de la idea, sin experiencia técnica en programación.
+Gabriel: perfil de marketing — encargado de estrategia de adquisición y contenido.
+Waldo y Julian: desarrolladores técnicos — responsables del desarrollo web y de la app.
+Compensación: todos operan sin remuneración monetaria durante la fase de desarrollo; compensación 100% en equity.
+El porcentaje de equity por socio está PENDIENTE DE DEFINIR formalmente.
+2.4 Postulación a Incuba-Union
+El proyecto se está postulando a Incuba Unión Tecnológico 3.0, incubadora para startups de base tecnológica del Banco Unión ejecutada por Emprender Futuro. El formulario de postulación fue completado durante esta sesión de trabajo. La categoría seleccionada fue Marketplace.
+
+
+03  OBJETIVOS
+
+3.1 Objetivo principal
+Crear y operar la primera plataforma web geolocalizada de Sucre que centralice la oferta comercial local en cinco categorías, conecte negocios con consumidores, y genere inteligencia de mercado agregada vendible a terceros.
+3.2 Objetivos secundarios
+Digitalizar y dar visibilidad gratuita a negocios locales de gastronomía, entretenimiento, turismo, deporte y eventos que no cuentan con presencia digital estructurada.
+Proveer a los consumidores de Sucre una herramienta centralizada de descubrimiento de oferta local por categoría y geolocalización.
+Construir una base de datos de comportamiento de consumo anónima y agregada que permita comercializar inteligencia de mercado local.
+Validar el modelo de negocio en la plataforma web antes de invertir en el desarrollo de app móvil nativa.
+Generar ingresos sostenibles mediante tres fuentes complementarias: freemium, geo-publicidad e inteligencia de mercado.
+Escalar el modelo a otras ciudades de Bolivia una vez validado en Sucre.
+Alinearse con ODS 8 (trabajo decente y crecimiento económico) y ODS 9 (industria, innovación e infraestructura).
+
+
+04  ALCANCE DEL PROYECTO
+
+4.1 Incluido en el alcance [CONFIRMADO]
+Plataforma web completa con diseño mobile-first (Android e iOS vía navegador web).
+Mapa interactivo geolocalizado de la ciudad de Sucre — radio urbano administrativo + zonas de expansión con densidad comercial real comprobada.
+Cinco categorías de negocios: gastronomía, entretenimiento, turismo, deporte y eventos.
+Perfil gratuito para negocios ofertantes con información de marca, ubicación, contacto y galería visual.
+Perfil gratuito para consumidores con registro pseudonimizado.
+Motor de búsqueda por categoría y geolocalización.
+Sistema de moderación y verificación de negocios.
+Sistema de reporte de usuarios (crowdsourcing de control de calidad).
+Arquitectura de datos de cuatro capas (pseudonimización + agregación + retención limitada + fusión irreversible).
+Tres modelos de ingreso: freemium corporativo, geo-publicidad, inteligencia de mercado agregada.
+Registro de comportamiento de usuarios para generación de analítica agregada.
+Términos de servicio, política de privacidad y uso de cookies propios (a redactar).
+4.2 Fuera del alcance [CONFIRMADO]
+App móvil nativa (Android e iOS) — pospuesta hasta validar el mercado con la plataforma web.
+Extensión al departamento de Chuquisaca completo o zonas rurales — solo ciudad de Sucre en fase inicial.
+Transacciones comerciales directas dentro de la plataforma (no es eCommerce).
+Redirección a plataformas externas (PedidosYa, Enkargo, etc.) — solo información, no integración funcional.
+Sueldo para los socios fundadores durante la fase de desarrollo.
+Personal de apoyo pagado en la fase inicial.
+4.3 Alcance pendiente [PENDIENTE]
+Expansión a otras ciudades de Bolivia — mencionada como proyección, sin plan definido.
+App móvil nativa — pospuesta, no descartada; a evaluar post-validación web.
+Venta de reportes de inteligencia de mercado a gobierno municipal — mencionada como cliente potencial, sin proceso definido.
+
+
+05  REQUISITOS FUNCIONALES
+
+RF-001 — Registro de negocio ofertante
+Descripción
+Cualquier dueño de negocio puede registrar su local en la plataforma de forma gratuita si corresponde a una de las cinco categorías habilitadas.
+Comportamiento
+El negocio completa un formulario de registro y queda en estado 'pendiente de verificación' hasta que el equipo lo aprueba.
+Usuario
+Ofertante (dueño de negocio)
+Entrada
+Nombre del negocio, categoría, ubicación en el mapa, número de contacto WhatsApp, redes sociales (Facebook, Instagram, TikTok), afiliaciones a apps de delivery (opcional), imágenes.
+Proceso
+Verificación previa ligera por el equipo: cotejo de ubicación vía Street View/mapa + confirmación de contacto activo. Sin exigir documentación formal en fase inicial.
+Salida
+Perfil publicado en el mapa con estado visible para consumidores.
+Reglas
+Solo se aprueban negocios dentro de las cinco categorías. No se publica sin verificación previa. El negocio puede editar su perfil sin reaprobación (salvo reporte de usuarios).
+Estado
+[CONFIRMADO]
+
+RF-002 — Perfil de negocio en el mapa
+Descripción
+Cada negocio tiene una pestaña/perfil personal dentro de la plataforma con información estructurada.
+Contenido del perfil
+Imagen de marca, ubicación geolocalizada, números de contacto WhatsApp, redes sociales (Facebook, Instagram, TikTok), afiliaciones a apps de delivery (solo informativo, sin redirección funcional), tres carpetas de imágenes: Carpeta 1 = menú, Carpeta 2 y 3 = libre (1 imagen máx. cada una).
+Plan gratuito
+Perfil básico con los campos descritos arriba.
+Plan premium
+Enlace directo a canales de atención (WhatsApp, redes, pasarelas de pago), galerías multimedia ampliadas (más allá de las 3 carpetas base), módulo de publicación de eventos y agendas semanales, estadísticas básicas del propio perfil (visitas, clics, interacciones).
+Estado
+[CONFIRMADO]
+
+RF-003 — Registro de usuario consumidor
+Descripción
+Los consumidores crean un perfil gratuito en la plataforma para acceder a las funcionalidades de búsqueda y descubrimiento.
+Datos requeridos
+Nombre de registro (alias/username, no necesariamente nombre real), edad, selección de categorías de preferencia (configurable posteriormente desde su perfil).
+Pseudonimización
+El nombre visible para el usuario es su alias. Internamente, el sistema le asigna un código único (ej. CWE321). El sistema no almacena la asociación nombre real ↔ código en ningún punto accesible.
+Geolocalización
+Solicitada a solicitud del usuario — con opción de aceptar o rechazar. No es obligatoria para usar la plataforma.
+Consentimientos
+El usuario debe aceptar explícitamente: (1) Términos de Servicio propios, (2) Política de Privacidad propia, (3) Uso de Cookies. Estos documentos son propios de Qué Chalita (PENDIENTE DE REDACTAR).
+Estado
+[CONFIRMADO — detalles técnicos de implementación PENDIENTES]
+
+RF-004 — Mapa interactivo principal
+Descripción
+Vista principal de la plataforma: mapa interactivo de Sucre con marcadores de negocios por categoría.
+Funcionalidades
+Filtrado por categoría (gastronomía, entretenimiento, turismo, deporte, eventos), marcadores clickeables que abren el perfil del negocio, búsqueda por nombre o categoría, detección de ubicación del usuario (si consintió).
+Polígono geográfico
+Radio urbano administrativo de Sucre + zonas de expansión con densidad comercial real comprobada (a verificar con Google Maps/OSM antes del desarrollo).
+API de mapas
+Google Maps SDK o Mapbox — a decidir por el equipo técnico.
+Estado
+[CONFIRMADO — API específica PENDIENTE DE DECIDIR]
+
+RF-005 — Sistema de verificación de negocios
+Descripción
+Proceso de validación que el equipo aplica a cada negocio antes de publicarlo en el mapa.
+Proceso
+Verificación previa ligera: (1) cotejo de ubicación en Street View/Google Maps, (2) confirmación de que el número de contacto responde activamente.
+Verificación documental
+No requerida en fase inicial (NIT, licencia de funcionamiento, etc. — pueden incorporarse en fases posteriores).
+Edición posterior
+Las ediciones de contenido (fotos, info) por parte del negocio no requieren reaprobación, salvo que sean reportadas por usuarios.
+Estado
+[CONFIRMADO]
+
+RF-006 — Sistema de reporte de usuarios
+Descripción
+Mecanismo de control continuo de calidad mediante reportes de consumidores.
+Funcionalidad
+Botón de 'Reportar este negocio' accesible desde cualquier perfil de negocio para cualquier usuario consumidor registrado.
+Proceso
+El reporte dispara una cola de revisión manual por el equipo — no acción automática.
+Estado
+[CONFIRMADO]
+
+RF-007 — Motor de analítica y comportamiento
+Descripción
+Registro del comportamiento de navegación de cada usuario para generación de analítica agregada.
+Datos registrados
+Búsquedas por categoría, clics en perfiles, geolocalización (si consintió), horario de actividad, preferencias declaradas al registro.
+Identificación
+Todos los registros se asocian al código pseudónimo del usuario, no a datos personales.
+Retención
+Datos en bruto conservados 90-180 días (ventana exacta PENDIENTE DE DEFINIR).
+Fusión
+Al vencer la ventana, el dato crudo se destruye y solo persiste el agregado histórico (fusión irreversible).
+Umbral mínimo
+Los reportes comerciales solo se generan si el segmento tiene al menos 20-30 usuarios — umbral exacto PENDIENTE DE DEFINIR.
+Estado
+[CONFIRMADO — parámetros exactos PENDIENTES]
+
+RF-008 — Modelo Freemium — Suscripción Premium para negocios
+Descripción
+Los negocios pueden contratar una suscripción mensual para desbloquear funcionalidades adicionales.
+Funcionalidades premium
+Enlaces directos a canales de atención (WhatsApp, redes, pasarelas de pago), galerías multimedia ampliadas, módulo de publicación de eventos/agendas semanales, estadísticas básicas del propio perfil.
+Precio
+PENDIENTE DE DEFINIR — descrito como 'suscripción mensual fija'.
+Estado
+[CONFIRMADO — precio PENDIENTE]
+
+RF-009 — Publicidad geo-dirigida
+Descripción
+Los negocios pueden pagar por visibilidad superior dentro de la plataforma.
+Modalidades
+(1) Pines destacados: posicionamiento visual prioritario en el mapa dentro de su categoría/zona. (2) Priorización algorítmica: primeros resultados en búsquedas por categoría. (3) Banners por proximidad: impactos publicitarios cuando un usuario está físicamente cerca del negocio anunciante.
+Privacidad
+El sistema solo necesita saber que 'hay un usuario en este radio', no quién es. No almacena ni vende el dato de ubicación individual — es un trigger momentáneo.
+Precio
+PENDIENTE DE DEFINIR.
+Estado
+[CONFIRMADO — precios PENDIENTES]
+
+RF-010 — Venta de inteligencia de mercado agregada
+Descripción
+Comercialización de reportes analíticos basados en datos agregados del comportamiento de usuarios en Sucre.
+Clientes objetivo
+Franquicias evaluando apertura o expansión, inversores realizando estudios de factibilidad, gobierno municipal (planificación urbana), negocios establecidos que quieran entender su categoría a nivel de mercado.
+Productos vendibles
+Mapas de calor de demanda por categoría y horario, identificación de zonas desatendidas, tendencias estacionales de consumo, índices de densidad competitiva por rubro.
+Modelo de venta
+B2B/B2G con contratos — no in-app purchase.
+Condición de activación
+Se activa cuando haya masa crítica de datos confiables (volumen y tiempo de historial mínimo — PENDIENTE DE DEFINIR).
+Estado
+[CONFIRMADO — condiciones de activación y precios PENDIENTES]
+
+RF-011 — Categoría de Eventos
+Descripción
+Categoría independiente para el registro y descubrimiento de eventos en Sucre.
+Separación
+Intencionalmente separada de 'Entretenimiento' para darle mayor visibilidad propia al momento de búsqueda.
+Tipos de eventos
+Eventos semanales o mensuales que puedan presentarse en la ciudad.
+Quién registra
+PENDIENTE DE DEFINIR — ¿solo negocios registrados pueden publicar eventos, o cualquier usuario?
+Estado
+[CONFIRMADO como categoría — detalles de funcionamiento PENDIENTES]
+
+
+
+06  REQUISITOS NO FUNCIONALES
+
+RNF-001 — Mobile-first
+Descripción
+La plataforma web debe diseñarse y desarrollarse con enfoque mobile-first — óptima en dispositivos móviles desde el inicio, no como adaptación posterior.
+Motivación
+Los consumidores accederán principalmente desde smartphones; los negocios desde escritorio para el registro. Ambos casos deben estar cubiertos sin degradación de experiencia.
+Estado
+[CONFIRMADO — requisito crítico]
+
+RNF-002 — Arquitectura preparada para app móvil futura
+Descripción
+El backend debe diseñarse de forma que la futura app móvil nativa (Android e iOS) pueda reutilizar la misma lógica sin reescritura.
+Motivación
+La app móvil es el siguiente paso estratégico post-validación web; preparar el terreno reduce costo y tiempo de esa fase.
+Estado
+[CONFIRMADO]
+
+RNF-003 — Privacidad por diseño
+Descripción
+La arquitectura de datos debe implementar las cuatro capas de privacidad desde el inicio: pseudonimización, agregación con umbral mínimo, minimización de retención (90-180 días) y fusión irreversible en agregados históricos.
+Estado
+[CONFIRMADO]
+
+RNF-004 — Escalabilidad
+Descripción
+La arquitectura debe soportar crecimiento de usuarios y negocios sin rediseño estructural. Debe poder escalar a otras ciudades bolivianas cambiando solo el polígono geográfico y los datos de negocios.
+Estado
+[CONFIRMADO como principio — especificaciones técnicas PENDIENTES]
+
+RNF-005 — Costo de infraestructura mínimo en fase inicial
+Descripción
+La infraestructura tecnológica debe aprovechar planes gratuitos disponibles (Firebase Spark Plan, Google Maps API free tier) hasta que el crecimiento lo requiera.
+Límites conocidos
+Firebase Spark: 50,000 lecturas Firestore/día, 10 GB hosting bandwidth. Google Maps: 10,000 cargas de mapa/mes en tier gratuito (Essentials). Estas cifras son suficientes para el MVP.
+Estado
+[CONFIRMADO]
+
+RNF-006 — Compatibilidad de navegadores
+Descripción
+La plataforma web debe funcionar correctamente en los navegadores móviles más usados: Chrome (Android), Safari (iOS), y sus versiones de escritorio.
+Estado
+[SUPOSICIÓN — no especificado explícitamente pero implícito en el diseño mobile-first]
+
+
+
+07  USUARIOS, ROLES Y PERMISOS
+
+7.1 Ofertante (Negocio)
+Propósito
+Registrar y gestionar el perfil de su negocio en la plataforma.
+Acciones permitidas
+Registrarse, completar su perfil, subir imágenes, editar su información, publicar eventos/agenda (plan premium), ver estadísticas propias (plan premium).
+Acciones restringidas
+No puede ver datos de otros negocios más allá de lo público. No puede ver datos de consumidores individuales.
+Planes
+Gratuito (perfil básico) o Premium (suscripción mensual con funcionalidades adicionales).
+Permisos detallados
+PENDIENTE DE DEFINIR formalmente.
+
+7.2 Consumidor
+Propósito
+Descubrir y explorar negocios y eventos en Sucre.
+Acciones permitidas
+Registrarse, buscar negocios por categoría/ubicación, ver perfiles de negocios, reportar negocios, gestionar sus preferencias de categoría.
+Acciones restringidas
+No puede editar perfiles de negocios. No ve datos de otros usuarios.
+Permisos detallados
+PENDIENTE DE DEFINIR formalmente.
+
+7.3 Equipo Administrador
+Propósito
+Verificar y aprobar negocios, gestionar reportes, moderar contenido.
+Acciones permitidas
+Aprobar/rechazar registros de negocios, revisar y resolver reportes de usuarios, editar o dar de baja perfiles.
+Panel de administración
+PENDIENTE DE DEFINIR — ¿interfaz web separada, sección oculta en la misma plataforma, u otra solución?
+
+7.4 Clientes de Inteligencia de Mercado (B2B/B2G)
+Propósito
+Recibir reportes analíticos de inteligencia de mercado de Sucre.
+Interacción con la plataforma
+No interactúan con la plataforma directamente — la relación es B2B con contratos.
+Tipos de clientes
+Franquicias, inversores, gobierno municipal.
+
+
+08  ARQUITECTURA Y ASPECTOS TÉCNICOS
+
+8.1 Plataforma de desarrollo
+Tipo
+Plataforma web responsive (mobile-first) — primera fase.
+Framework
+PENDIENTE DE DEFINIR — decisión del equipo técnico (Waldo y Julian).
+App móvil nativa
+Segunda fase — pospuesta post-validación web. Framework multiplataforma a definir (Flutter o React Native son los candidatos sugeridos).
+
+8.2 Servicios de infraestructura
+Backend / Base de datos
+Firebase (Firestore + Authentication + Hosting) — plan Spark gratuito en fase inicial, Blaze pay-as-you-go al escalar.
+Mapas
+Google Maps SDK o Mapbox — a decidir por el equipo técnico.
+Hosting
+Firebase Hosting (incluido en plan Spark).
+Dominio
+PENDIENTE — opción sugerida: .com internacional (~$15/año) o .com.bo ($63-95/año).
+Control de versiones
+Git — plataforma (GitHub, GitLab) a definir por el equipo técnico.
+
+8.3 Arquitectura de datos — cuatro capas
+Capa 1: Pseudonimización
+Cada usuario es un código interno en la base de datos. El nombre visible del usuario no se almacena vinculado al código en ningún punto accesible.
+Capa 2: Agregación
+Los reportes comerciales solo contienen estadísticas de grupo con umbral mínimo de 20-30 usuarios. Ningún dato individual sale de la empresa.
+Capa 3: Minimización de retención
+Datos en bruto conservados 90-180 días. Ventana exacta PENDIENTE DE DEFINIR.
+Capa 4: Fusión irreversible
+Al vencer la ventana, el dato crudo se destruye. El agregado histórico persiste sin posibilidad de desagregación.
+
+
+09  MODELO DE NEGOCIO
+
+9.1 Clasificación
+Two-sided marketplace (mercado de dos lados) con monetización en tres capas complementarias. Clasificación sectorial: Marketplace.
+9.2 Efecto de red
+A mayor oferta de negocios registrados → mayor atractivo para consumidores. A mayor volumen de consumidores → mayor valor de la publicidad y de los datos analíticos. Este efecto de red es el activo estratégico central del proyecto.
+9.3 Secuencia de activación de ingresos
+Fase 1
+Crecer en oferta — registrar negocios (entrada gratuita como gancho).
+Fase 2
+Crecer en demanda — atraer consumidores activos.
+Fase 3
+Activar freemium premium — cuando los negocios ven tráfico real, la suscripción se vende sola.
+Fase 4
+Activar geo-publicidad — cuando hay volumen de usuarios, la publicidad por proximidad tiene valor.
+Fase 5
+Activar inteligencia de mercado — cuando hay historial de datos suficiente para reportes confiables.
+9.4 El problema del huevo y la gallina
+Riesgo central de todo marketplace de dos lados: los negocios no se registran si no hay consumidores, y los consumidores no usan la plataforma si no hay negocios. Solución adoptada: registro gratuito y fácil para negocios, permitiendo construir oferta antes de tener demanda y llegar al consumidor con un mapa ya poblado desde el día uno.
+9.5 Capital requerido — fase de desarrollo
+Estimado
+Bs. 5,000 — Bs. 8,000 (número no cerrado, referencial).
+Dominio web
+~Bs. 600
+Materiales impresos
+~Bs. 700 (folletos + tarjetas de presentación)
+Publicidad en redes (3 meses)
+~Bs. 2,500
+Contingencia infraestructura
+~Bs. 2,000 — Bs. 4,000
+Infraestructura tecnológica
+~Bs. 0 en fase inicial (planes gratuitos Firebase + Google Maps)
+Sueldos
+Bs. 0 — los cuatro socios operan sin remuneración monetaria.
+
+
+10  ESTRATEGIA DE MARKETING Y ADQUISICIÓN
+
+10.1 Adquisición de negocios (ofertantes)
+Fase de lanzamiento: visitas presenciales a un mínimo de 50 locales de las cinco categorías — cada uno de los cuatro socios participa.
+Entrega de folleto de presentación en cada visita (material recordatorio para negociantes).
+Contenido orgánico en redes sociales dirigido a negocios (incentivando registro gratuito).
+Campañas de publicidad pagada segmentada a dueños de negocios en Sucre.
+Visitas continuas a negocios identificados que aún no se hayan registrado.
+10.2 Adquisición de consumidores
+Boca a boca impulsado por los propios negocios registrados (el negocio recomienda la app a sus clientes).
+Presencia activa en la comunidad universitaria de Sucre.
+Participación en eventos locales.
+Contenido orgánico en redes sociales de Qué Chalita.
+10.3 Dinámica de refuerzo mutuo
+A mayor oferta de negocios en la plataforma, mayor atractivo orgánico para el consumidor — el crecimiento de ambos lados se refuerza mutuamente sin costo adicional.
+
+
+11  REGISTRO DE DECISIONES
+
+ID
+Decisión
+Motivo
+Alternativas consideradas
+Estado
+D-001
+Fusión irreversible en agregados (no borrado seco)
+Preserva valor histórico para reportes de inteligencia de mercado sin riesgo de exposición de datos individuales.
+Borrado total, pseudonimización simple
+FINAL
+D-002
+Alcance geográfico: radio urbano administrativo + zonas de expansión funcional
+El límite puramente administrativo excluiría negocios activos en zonas de expansión; el funcional puro es subjetivo.
+Solo límite administrativo, solo funcional
+FINAL
+D-003
+Verificación previa ligera al registro (sin documentación formal)
+Equilibrio entre control de calidad y fricción de registro. La exigencia de documentos reduciría la adopción inicial.
+Verificación documental completa, publicación automática sin verificación
+FINAL
+D-004
+Reporte de usuarios como control continuo (sin reaprobación de ediciones)
+Evita que el equipo sea un cuello de botella permanente al escalar.
+Reaprobación de cada edición
+FINAL
+D-005
+Plataforma web completa mobile-first primero — app nativa después
+Reduce costo y complejidad inicial; permite validar el mercado antes de duplicar el desarrollo.
+App nativa primero, ambas simultáneamente
+FINAL
+D-006
+Cuatro socios fundadores sin sueldo — compensación 100% en equity
+Minimiza el capital requerido en fase inicial.
+Sueldo desde inicio, contratar desarrolladores
+FINAL
+D-007
+Categoría 'Eventos' independiente de 'Entretenimiento'
+Mayor visibilidad para eventos en búsquedas; permite que los usuarios encuentren eventos sin tener que buscar dentro de otra categoría.
+Eventos dentro de Entretenimiento
+FINAL
+D-008
+Clasificación sectorial: Marketplace (para Incuba-Union)
+Es la categoría que mejor describe el modelo de dos lados de mercado.
+eCommerce, SaaS
+FINAL
+D-009
+Datos de comportamiento de usuarios: pseudonimización + tres capas adicionales
+Marco legal boliviano en construcción; diseño preventivo reduce riesgo regulatorio futuro y hace el modelo de inteligencia de mercado más defendible.
+Anonimización total, sin arquitectura especial
+FINAL
+D-010
+Nombre del proyecto: Qué Chalita
+Nombre con identidad local fuerte y memorable para el mercado de Sucre.
+Mapa Sucre (nombre inicial descartado)
+FINAL
+
+
+12  PENDIENTES Y PREGUNTAS ABIERTAS
+
+ID
+Tema
+Qué falta definir
+Impacto
+Prioridad
+P-001
+Equity entre socios
+Porcentaje exacto de equity para cada uno de los cuatro socios. Cliff y vesting no formalizados.
+Alto — estructura legal de la sociedad
+Alta
+P-002
+Precio suscripción premium
+Precio mensual del plan premium para negocios (RF-008).
+Alto — modelo de ingresos #1
+Alta
+P-003
+Precio geo-publicidad
+Tarifas para pines destacados, priorización y banners (RF-009).
+Alto — modelo de ingresos #2
+Alta
+P-004
+Condiciones activación inteligencia de mercado
+Volumen mínimo de datos y tiempo de historial para que los reportes sean confiables y vendibles (RF-010).
+Medio — modelo de ingresos #3
+Media
+P-005
+Ventana de retención de datos
+Definir exactamente 90 o 180 días para la minimización de retención (RF-007).
+Medio — arquitectura de datos
+Media
+P-006
+Umbral mínimo de agregación
+¿20 o 30 usuarios mínimos por segmento para incluirlo en reportes? (RF-007).
+Medio — calidad de reportes
+Media
+P-007
+API de mapas
+¿Google Maps SDK o Mapbox? Decisión técnica de Waldo y Julian.
+Alto — funcionalidad central
+Alta
+P-008
+Framework web
+Tecnología de frontend y backend — decisión técnica del equipo.
+Alto — arquitectura completa
+Alta
+P-009
+Dominio web
+¿.com internacional o .com.bo boliviano?
+Bajo — imagen de marca
+Baja
+P-010
+Polígono geográfico exacto
+Trazar el límite real del mapa verificando densidad comercial con Google Maps/OSM.
+Alto — alcance del producto
+Alta
+P-011
+Panel de administración
+¿Cómo gestiona el equipo las verificaciones y reportes? ¿Interfaz propia o herramienta externa?
+Medio — operación interna
+Media
+P-012
+Quién puede publicar eventos
+¿Solo negocios registrados o cualquier usuario puede publicar eventos en la categoría Eventos?
+Medio — flujo de la categoría
+Media
+P-013
+Términos de servicio y política de privacidad
+Documentos legales propios de Qué Chalita (actualmente no redactados).
+Alto — obligatorio antes del lanzamiento
+Alta
+P-014
+Constitución legal de la empresa
+Forma jurídica de la sociedad en Bolivia, registro tributario (NIT), etc.
+Alto — operación legal
+Alta
+P-015
+Consentimiento separado para analítica
+¿El consentimiento para uso de datos en reportes de terceros es un checkbox separado del ToS general?
+Alto — marco legal de datos
+Alta
+
+
+13  RIESGOS Y POSIBLES PROBLEMAS
+
+RIESGO
+DESCRIPCIÓN / MITIGACIÓN
+Problema del huevo y la gallina
+Sin negocios no hay consumidores, y sin consumidores no hay negocios. Mitigación: registro gratuito de negocios para construir oferta antes de tener demanda.
+Marco legal de datos en Bolivia
+La Ley de Protección de Datos Personales está en anteproyecto. Si se aprueba durante la operación, puede requerir ajustes. Mitigación: arquitectura de cuatro capas diseñada preventivamente para cumplir marcos más estrictos.
+Pseudonimización ≠ anonimización
+Si la asociación usuario↔código existe en algún punto del sistema, sigue siendo dato personal legalmente. Mitigación: diseño técnico que garantice que la asociación no sea recuperable ni siquiera internamente.
+Calidad de datos de edad
+Los usuarios declaran su edad sin verificación — dato no confiable para segmentación analítica. Mitigación: usar rangos etarios declarados como dato orientativo, no como métrica precisa.
+Escalabilidad del equipo de verificación
+Con pocos negocios funciona bien; con cientos, una persona revisando manualmente es un cuello de botella. Mitigación: sistema de reportes de usuarios como apoyo al equipo.
+Dependencia de Google Maps API
+Si Google cambia precios o condiciones (como ocurrió en marzo 2025), puede impactar costos operativos. Mitigación: arquitectura que permita migrar a Mapbox u OSM si es necesario.
+Adopción de negocios locales
+Los dueños de negocios en Sucre pueden tener baja alfabetización digital. Mitigación: visitas presenciales con explicación directa y folleto de apoyo; registro simple y gratuito.
+Competencia futura
+Un actor con más recursos podría replicar el modelo si demuestra tracción. Mitigación: velocidad de adopción y datos históricos acumulados son la barrera de entrada real.
+
+
+14  IDEAS Y PROPUESTAS NO CONFIRMADAS
+
+[PROPUESTA] Expansión a otras ciudades de Bolivia
+Mencionada como proyección natural del modelo (Cochabamba, Santa Cruz, La Paz). No hay plan ni cronograma definido. Estado: pendiente de decisión post-validación en Sucre.
+[PROPUESTA] Verificación documental de negocios (fases posteriores)
+Se mencionó que la exigencia de NIT o licencia de funcionamiento podría incorporarse en fases posteriores. No está en el alcance del lanzamiento.
+[PROPUESTA] Gobierno municipal como cliente de inteligencia de mercado
+Mencionado como cliente potencial del modelo B2G (business to government). No hay proceso de venta ni contacto definido.
+[DESCARTADO] Desarrollo simultáneo de web y app móvil nativa
+Pablo consideró desarrollar ambas plataformas al mismo tiempo. Descartado por ser moroso y duplicar el riesgo antes de validar el mercado. Decisión final: web primero, app después.
+[DESCARTADO] Nombre 'Mapa Sucre'
+Nombre inicial usado como placeholder durante la sesión. Reemplazado definitivamente por 'Qué Chalita'.
+[DESCARTADO] Web solo para negociantes + app simultánea para consumidores
+Segunda opción considerada por Pablo: página web exclusiva para el registro de negocios + app móvil simultánea para consumidores. Descartada por las mismas razones que la opción anterior.
+
+
+15  TAREAS Y PRÓXIMOS PASOS
+
+Completadas ✓
+Definición del modelo de negocio completo.
+Definición de la arquitectura de datos (cuatro capas).
+Redacción de los tres modelos de ingresos.
+Definición del alcance geográfico (Sucre, radio urbano + expansión funcional).
+Definición del sistema de moderación (verificación previa ligera + reportes de usuarios).
+Definición de las cinco categorías (incluyendo Eventos como categoría independiente).
+Elección del nombre: Qué Chalita.
+Completar formulario de postulación a Incuba-Union (en proceso durante esta sesión).
+Pendientes — alta prioridad
+Terminar y enviar el formulario de Incuba-Union.
+Trazar el polígono geográfico exacto del mapa (verificar con Google Maps/OSM).
+Definir porcentajes de equity entre los cuatro socios y formalizar acuerdo con cliff y vesting.
+Redactar Términos de Servicio, Política de Privacidad y Uso de Cookies propios.
+Definir precios de suscripción premium y geo-publicidad.
+Decisión técnica de Waldo y Julian: framework web y API de mapas.
+Constitución legal de la empresa en Bolivia.
+Pendientes — media prioridad
+Definir ventana exacta de retención de datos (90 o 180 días).
+Definir umbral mínimo de agregación para reportes (20 o 30 usuarios).
+Definir quién puede publicar eventos en la categoría Eventos.
+Definir el panel de administración para el equipo (verificaciones y reportes).
+Definir proceso y condiciones de activación del modelo de inteligencia de mercado.
+Decidir dominio web (.com o .com.bo).
+
+
+16  CONTEXTO MAESTRO PARA OTRA IA
+
+Esta sección contiene toda la información necesaria para que otra IA pueda continuar trabajando en este proyecto sin necesidad de leer la conversación original.
+
+Proyecto
+Nombre
+Qué Chalita
+Tipo
+Plataforma web geolocalizada (mobile-first) — directorio de negocios de Sucre, Bolivia.
+Clasificación
+Two-sided marketplace — sector Marketplace.
+Etapa
+Definición completa. Sin desarrollo técnico iniciado.
+Equipo
+Pablo (Admin/Contable), Gabriel (Marketing), Waldo y Julian (Desarrollo técnico). Sin sueldos; compensación en equity.
+
+Cinco categorías del mapa
+Gastronomía (cafeterías, restaurants, pensiones, hamburgueserías, pizzerías, licorerías, bares, y otros relacionados)
+Entretenimiento (cines, discotecas, salas de juego, otros relacionados)
+Turismo (museos, iglesias, plazas, plazuelas, parques)
+Deporte (canchas de fútbol, futsal, vóley, wally, básquet, raquetbol, frontón, y otros relacionados)
+Eventos (categoría independiente — eventos semanales o mensuales en la ciudad)
+
+Dos públicos
+Ofertantes
+Dueños de negocios que registran su local gratuitamente. Perfil con marca, ubicación, contacto (WhatsApp, redes), afiliaciones a delivery (solo informativo), tres carpetas de imágenes (menú + 2 libre). Plan premium disponible.
+Consumidores
+Usuarios que buscan y descubren negocios. Registro gratuito con alias + edad + preferencias. Pseudonimizados internamente (código único). Geolocalización opcional con consentimiento explícito.
+
+Tres modelos de ingresos
+1. Freemium corporativo
+Suscripción mensual para negocios: desbloquea enlaces directos, galerías ampliadas, módulo de eventos/agenda, estadísticas del propio perfil. Precio: PENDIENTE.
+2. Geo-publicidad
+Pines destacados, priorización algorítmica, banners por proximidad en tiempo real. Precio: PENDIENTE.
+3. Inteligencia de mercado
+Reportes analíticos B2B/B2G a franquicias, inversores, gobierno. Solo datos agregados — nunca individuales. Se activa cuando hay masa crítica de datos.
+
+Arquitectura de datos — reglas que NO se modifican sin autorización
+Capa 1: Pseudonimización — usuario = código interno. La asociación nombre↔código no existe en ningún punto recuperable.
+Capa 2: Agregación con umbral mínimo (20-30 usuarios) — ningún dato individual sale de la empresa hacia terceros.
+Capa 3: Minimización de retención — datos en bruto se conservan máximo 90-180 días.
+Capa 4: Fusión irreversible — al vencer la ventana, el crudo se destruye; solo persiste el agregado histórico.
+Lo que se vende a terceros es inteligencia de mercado (estadísticas agregadas), nunca datos personales ni pseudónimos.
+
+Decisiones que NO se revierten sin nueva instrucción explícita de Pablo
+Nombre: Qué Chalita (no 'Mapa Sucre' ni otro placeholder).
+Plataforma web primero (mobile-first), app móvil nativa en segunda fase.
+Alcance: solo ciudad de Sucre — NO departamento de Chuquisaca completo.
+Verificación previa ligera al registro + reportes de usuarios — sin reaprobación constante de ediciones.
+Cinco categorías incluyendo Eventos como categoría independiente de Entretenimiento.
+Los cuatro socios operan sin remuneración monetaria durante la fase de desarrollo.
+
+Pendientes críticos que la IA debe respetar como abiertos
+Precios de suscripción premium y geo-publicidad — PENDIENTE DE DEFINIR por Pablo.
+Porcentajes de equity entre socios — PENDIENTE DE DEFINIR.
+Términos de servicio, política de privacidad y uso de cookies — PENDIENTE DE REDACTAR.
+Framework web y API de mapas — PENDIENTE DE DECIDIR por Waldo y Julian.
+Polígono geográfico exacto — PENDIENTE DE TRAZAR con Google Maps/OSM.
+Constitución legal de la empresa — PENDIENTE.
+
+
+17  AUDITORÍA DEL DOCUMENTO
+
+Requisitos funcionales identificados
+11 (RF-001 a RF-011)
+Requisitos no funcionales identificados
+6 (RNF-001 a RNF-006)
+Decisiones finales registradas
+10 (D-001 a D-010)
+Funcionalidades documentadas
+11 (mapa, perfil negocio, perfil consumidor, verificación, reporte, analítica, freemium, geo-publicidad, inteligencia de mercado, eventos, admin)
+Elementos pendientes de definir
+15 (P-001 a P-015)
+Conflictos detectados
+0 — todas las contradicciones iniciales fueron resueltas durante la conversación.
+Propuestas no confirmadas
+3 activas (expansión, verificación documental futura, gobierno como cliente). 3 descartadas (desarrollo simultáneo, app simultánea, nombre 'Mapa Sucre').
+Información no determinable con certeza
+Precios de todos los modelos de ingreso, porcentajes de equity, framework técnico específico, polígono exacto del mapa.
+Fecha de la conversación documentada
+Agosto 2026
+Versión del documento
+1.0
+
+Este documento fue generado automáticamente a partir de la conversación completa entre Pablo y Claude (Anthropic). Refleja el estado del proyecto al cierre de esa sesión. Cualquier decisión posterior debe actualizarse manualmente en este documento.

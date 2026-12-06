@@ -1,0 +1,25 @@
+{
+  "name": "que-chalita",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Chalita: el mapa de negocios y eventos de Sucre.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "@fontsource-variable/montserrat": "^5.1.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "gsap": "^3.12.5",
+    "lenis": "^1.1.14",
+    "maplibre-gl": "^4.7.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.8"
+  }
+}

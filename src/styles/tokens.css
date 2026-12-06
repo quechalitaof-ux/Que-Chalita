@@ -1,0 +1,194 @@
+/* ==========================================================================
+   CHALITA · TOKENS DE DISEÑO — ÚNICA FUENTE DE VERDAD
+   --------------------------------------------------------------------------
+   Todo el diseño (landing + app + mapa) lee SOLO estas variables.
+   Cambiar un valor aquí cambia toda la plataforma. Nada de colores, radios,
+   fuentes ni sombras "sueltos" en otros archivos.
+   Origen: Manual de Identidad Visual v1.0 (Dic 2026) + patrones de refero.md.
+   Capas:  1) marca (valores crudos)  2) semánticos (lo que usa el CSS)
+           3) componentes (forma)     4) movimiento
+   ========================================================================== */
+
+:root {
+  /* ── 1 · MARCA (manual §07 paleta) ─────────────────────────────────── */
+  --brand-red:        #D00300;   /* Rojo Chalita: logotipo, botones, titulares */
+  --brand-red-600:    #A70200;   /* hover / pressed */
+  --brand-red-50:     #FDECEB;   /* fondos suaves de énfasis */
+  --brand-gold:       #FCCE05;   /* Dorado corona: acento, destacados, estrellas */
+  --brand-gold-600:   #C9A100;   /* borde del dorado */
+  --brand-ink:        #1C1C1C;   /* Tinta: texto y fondos oscuros */
+  --brand-gray:       #6B6B6B;   /* Gris medio */
+  --brand-gray-light: #EDEDED;   /* Gris claro */
+  --brand-white:      #FFFFFF;
+  --brand-canvas:     #FAFAFA;   /* lienzo de tarjetas del manual */
+
+  /* ── 1b · CATEGORÍAS (manual §08) — siempre el mismo color ─────────── */
+  --cat-gastronomia:     #F8A107;
+  --cat-entretenimiento: #FB2F5C;
+  --cat-turismo:         #0576F0;
+  --cat-deporte:         #52A922;
+  --cat-eventos:         #F90700;
+
+  /* ── 2 · SEMÁNTICOS (lo único que debe usar el CSS de componentes) ──── */
+  --bg:            var(--brand-white);
+  --bg-subtle:     var(--brand-canvas);
+  --bg-muted:      var(--brand-gray-light);
+  --bg-inverse:    var(--brand-ink);
+  --surface:       var(--brand-white);
+  --text:          var(--brand-ink);       /* 17:1 sobre blanco */
+  --text-muted:    var(--brand-gray);      /* 5.3:1 sobre blanco */
+  --text-inverse:  var(--brand-white);
+  --primary:       var(--brand-red);
+  --primary-hover: var(--brand-red-600);
+  --primary-soft:  var(--brand-red-50);
+  --on-primary:    var(--brand-white);     /* 5.7:1 sobre rojo */
+  --accent:        var(--brand-gold);      /* nunca como texto sobre claro (1.5:1) */
+  --on-accent:     var(--brand-ink);
+  --border:        #E4E4E4;
+  --border-strong: #CFCFCF;
+  --focus:         #0576F0;
+  /* Estados: el error SIEMPRE lleva ícono + texto, no solo color (manual §07) */
+  --danger:        var(--brand-red-600);
+  --danger-soft:   var(--brand-red-50);
+  --success:       #2E7D13;
+  --success-soft:  #EAF5E3;
+  --warning:       #8A6400;
+  --warning-soft:  #FFF6D1;
+  --scrim:         rgba(28, 28, 28, .48);
+
+  /* ── 3 · TIPOGRAFÍA (manual §09) ───────────────────────────────────── */
+  --font-display: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif; /* títulos 800/900, etiquetas 600 */
+  --font-body:    'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; /* 400/500/600 */
+  --fs-hero:   clamp(2.5rem, 6.2vw + .6rem, 5rem);
+  --fs-h1:     clamp(2rem, 3.2vw + 1rem, 3.5rem);   /* 32–40+ */
+  --fs-h2:     clamp(1.5rem, 1.6vw + 1rem, 2.25rem);
+  --fs-h3:     clamp(1.25rem, .8vw + 1rem, 1.5rem); /* 20–24 */
+  --fs-lg:     1.125rem;                             /* 18 */
+  --fs-md:     1rem;                                 /* 16 */
+  --fs-sm:     .875rem;                              /* 14 (etiqueta/botón 13–15) */
+  --fs-xs:     .75rem;                               /* 12 */
+  --lh-tight:  1.1;
+  --lh-snug:   1.3;
+  --lh-body:   1.55;
+  --ls-label:  .04em;
+
+  /* ── 3b · FORMA ────────────────────────────────────────────────────── */
+  --r-xs:   6px;
+  --r-sm:   10px;
+  --r-md:   14px;
+  --r-lg:   20px;
+  --r-xl:   28px;
+  --r-pill: 9999px;
+
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --sp-20: 80px; --sp-24: 96px;
+
+  --shadow-1: 0 1px 2px rgba(28,28,28,.06), 0 1px 1px rgba(28,28,28,.04);
+  --shadow-2: 0 2px 4px rgba(28,28,28,.04), 0 6px 16px rgba(28,28,28,.08);
+  --shadow-3: 0 4px 8px rgba(28,28,28,.04), 0 16px 40px rgba(28,28,28,.16);
+  --shadow-pin: 0 2px 6px rgba(28,28,28,.28);
+  --shadow-sheet: 0 -6px 30px rgba(28,28,28,.16);
+  --shadow-side: 4px 0 30px rgba(28,28,28,.12);
+  --shadow-pin-f: drop-shadow(0 4px 6px rgba(28,28,28,.32));    /* filter: para pines/ilustraciones */
+  --shadow-hero-f: drop-shadow(0 18px 24px rgba(28,28,28,.2));
+
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --panel-w: 420px;          /* panel lateral en escritorio */
+  --nav-h: 64px;
+  --tap: 44px;               /* objetivo táctil mínimo */
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+
+  /* Marca: el pin sobre el mapa (manual: 32 px mínimo) */
+  --pin-size: 40px;
+  --pin-featured-size: 52px;
+
+  /* ── 4 · MOVIMIENTO ────────────────────────────────────────────────── */
+  --dur-1: 120ms;  --dur-2: 220ms;  --dur-3: 380ms;  --dur-4: 700ms;
+  --ease-out:    cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* ── 5 · CAPAS (z-index) ───────────────────────────────────────────── */
+  --z-map: 0; --z-ui: 10; --z-sheet: 20; --z-nav: 30; --z-modal: 50; --z-toast: 60;
+
+  /* ── 6 · MAPA ──────────────────────────────────────────────────────── */
+  --map-style: 'https://tiles.openfreemap.org/styles/positron';
+  color-scheme: light;
+
+  /* Mapa colonial: pergamino (imagen con borde irregular, scripts/pergamino.py) + mapa vivo recortado dentro de él.
+     La máscara (mapmask-*) deja ver el mapa solo dentro del papel; fuera del papel se ve --stage-surface. */
+  --stage-surface:        var(--brand-ink);   /* color de respaldo de la mesa (marca) */
+  --stage-table:          url('/brand/pergamino/mesa.webp');   /* mesa de madera oscura en tonos de marca (scripts/mesa.py) */
+  --sheet-pad:            clamp(6px, 1.4vmin, 14px);            /* margen de mesa visible alrededor del pergamino */
+  --stage-bg-portrait:    url('/brand/pergamino/pergamino-portrait.webp');
+  --stage-mask-portrait:  url('/brand/pergamino/mapmask-portrait.webp');
+  --stage-bg-landscape:   url('/brand/pergamino/pergamino-landscape.webp');
+  --stage-mask-landscape: url('/brand/pergamino/mapmask-landscape.webp');
+  /* Tinta y aguadas del mapa (solo el mapa base; los pines siguen con los colores de marca) */
+  --map-ink:          #3A2412;          /* rótulos */
+  --map-ink-soft:     #6E4C2C;          /* límites, vías férreas */
+  --map-halo:         rgba(236, 222, 186, .82);   /* halo de rótulos: color del pergamino */
+  --map-water:        #7BA0A5;          /* aguada de agua */
+  --map-water-ink:    #3F6A73;
+  --map-park:         #A6B67C;          /* aguada de parques y bosques */
+  --map-building:     #B58E63;
+  --map-building-line:#86603A;
+  --map-landuse:      #C9A878;
+  --map-road:         #F3E7C8;          /* calles principales: papel claro con filete oscuro */
+  --map-road-casing:  #8A6A44;
+  --map-road-minor:   #9B7A52;          /* calles menores: línea de grabado */
+
+  /* Vista 3D de Sucre (Three.js): "ciudad blanca" de techos de teja. Todo el color de la escena sale de aquí. */
+  --scene-sky-top:      #9EC4E4;
+  --scene-sky-bottom:   #F5EAD2;
+  --scene-fog:          #EFE3CA;
+  --scene-sun:          #FFEFD2;
+  --scene-amb-sky:      #D4E4F0;
+  --scene-amb-ground:   #B9A98A;
+  --scene-wall-a:       #F7F2E8;        /* paredes blancas (Sucre, la ciudad blanca) */
+  --scene-wall-b:       #EFE6D2;
+  --scene-wall-c:       #E9DAB9;        /* ocre claro */
+  --scene-wall-d:       #F1D9C4;        /* rosado colonial */
+  --scene-roof-a:       #B9553A;        /* teja */
+  --scene-roof-b:       #A3472F;
+  --scene-roof-c:       #CB6E49;
+  --scene-roof-flat:    #B9B2A3;        /* losa / calamina */
+  --scene-road-main:    #6E6962;
+  --scene-road-minor:   #8C867B;
+  --scene-road-path:    #CFC7B4;
+  --scene-ground-a:     #B9A874;
+  --scene-ground-b:     #8D9A63;
+  --scene-ground-high:  #7E6D50;
+  --scene-grass:        #8EAE62;
+  --scene-pitch:        #C98A55;
+  --scene-tree-a:       #5F8F45;
+  --scene-tree-b:       #46793A;
+  --scene-trunk:        #6B4A2F;
+  /* Diorama: Sucre sobre una pieza de suelo apoyada en el pergamino */
+  --scene-soil-a:       #A8845A;        /* capa de tierra (arriba) */
+  --scene-soil-b:       #8A6440;
+  --scene-soil-c:       #6B4A2F;        /* roca oscura (abajo) */
+  --scene-plinth:       var(--brand-ink);   /* peana: tinta de marca */
+  --scene-trim:         var(--brand-gold);  /* filete dorado de la peana */
+  /* Fachadas y monumentos */
+  --scene-glass:        #3B4A5C;
+  --scene-shutter:      #4F6B52;        /* postigos verde colonial */
+  --scene-wood:         #6A4426;        /* balcones, portones */
+  --scene-stone:        #B98B4E;        /* sillería ocre (San Felipe Neri, atrio de la Catedral) */
+  --scene-stone-light:  #D7B27A;
+  --scene-plaster:      #F4EEDF;        /* enlucido blanco de iglesias */
+  --scene-paving:       #B7A88B;        /* piedra de plazas y patios */
+  --scene-sidewalk:     #CFC8B8;
+  --scene-roof-metal:   #9FA3A6;        /* calamina del mercado */
+  --scene-bronze:       #6B5B3E;
+  --scene-iron:         #26282B;
+  --scene-water:        #6FA3B0;
+  --scene-pin-shadow:   #1C1C1C;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; }
+}
