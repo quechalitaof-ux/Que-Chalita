@@ -1,5 +1,5 @@
 """
-Chalita · textura de la mesa del mapa colonial (madera cálida y clara (roble), discreta junto al pergamino, hecha por código).
+Chalita · textura de la mesa del mapa colonial (madera de café oscuro con veta y juntas visibles, discreta junto al pergamino, hecha por código).
 Genera public/brand/pergamino/mesa.webp (tablones verticales con veta, juntas, vigas y viñeta).
 Colores base = tinta de marca (#1C1C1C) con un tinte del rojo Chalita (#A70200) muy oscurecido.
 
@@ -43,19 +43,19 @@ for _ in range(9):
     d2 = ((xx - cx) / 0.55) ** 2 + (yy - cy) ** 2
     knots += np.exp(-d2 / (2 * r * r)) * rng.uniform(0.25, 0.5)
 
-v = np.clip(grain * 0.85 + shift * 0.15 + tone + knots * 0.35, 0, 1)
+v = np.clip((grain * 0.85 + shift * 0.15 + tone + knots * 0.35 - 0.5) * 1.5 + 0.5, 0, 1)      # +contraste: la veta se lee
 
 # rampa de color: tinta -> madera muy oscura con tinte rojo de marca
-c0 = np.array([150, 114, 84], np.float32)      # roble medio
-c1 = np.array([172, 134, 100], np.float32)      # roble claro
-c2 = np.array([196, 160, 122], np.float32)      # veta clara
+c0 = np.array([46, 28, 18], np.float32)        # café oscuro (poro)
+c1 = np.array([84, 53, 35], np.float32)         # café medio
+c2 = np.array([132, 90, 62], np.float32)        # veta clara (se ve el detalle)
 t = v[..., None]
 col = np.where(t < 0.5, c0 + (c1 - c0) * (t / 0.5), c1 + (c2 - c1) * ((t - 0.5) / 0.5))
-col = col * (1 - dark[..., None] * 0.32) + hi[..., None] * 10     # juntas suaves
+col = col * (1 - dark[..., None] * 0.6) + hi[..., None] * 16       # juntas marcadas
 
 # viñeta: el centro recibe más luz (la lámpara sobre la mesa)
 vx, vy = (xx / W - 0.5) * 2, (yy / H - 0.5) * 2
-vig = np.clip(1 - 0.22 * (vx ** 2 * 0.9 + vy ** 2 * 0.7), 0.7, 1)
+vig = np.clip(1 - 0.3 * (vx ** 2 * 0.9 + vy ** 2 * 0.7), 0.62, 1)
 col = col * vig[..., None]
 
 Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), 'RGB').save(OUT, quality=80, method=6)

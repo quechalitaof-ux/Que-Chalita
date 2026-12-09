@@ -131,7 +131,7 @@
      La máscara (mapmask-*) deja ver el mapa solo dentro del papel; fuera del papel se ve --stage-surface. */
   --stage-surface:        var(--brand-ink);   /* color de respaldo de la mesa (marca) */
   --stage-table:          url('/brand/pergamino/mesa.webp');   /* mesa de madera oscura en tonos de marca (scripts/mesa.py) */
-  --sheet-pad:            clamp(1px, .5vmin, 4px);             /* margen de mesa visible alrededor del pergamino */
+  --sheet-pad:            0px;                                               /* margen de mesa visible alrededor del pergamino */
 
   /* "Colonial de hoy" (docs/ASSETS-COLONIAL.md): grano de papel, perfil de Sucre, reja y sello. Se generan con scripts/assets.py. */
   --paper-grain:          url('/brand/colonial/papel-algodon.webp');
@@ -154,6 +154,12 @@
   --nav-active:           var(--primary);
   --btn-keyline:          color-mix(in srgb, var(--brand-gold) 60%, transparent);   /* filete dorado interior de los botones rojos */
   --orn:                  var(--brand-gold-600);    /* rombo de los divisores */
+  --paper-edge:           url('/brand/colonial/hoja-borde.webp');       /* borde superior rasgado del desplegable (móvil) */
+  --paper-label:          url('/brand/colonial/etiqueta-papel.webp');   /* etiqueta de papel del buscador (9 cortes) */
+  --edge-h:               22px;
+  --label-bw:             12px;                       /* grosor del borde de papel de la etiqueta */
+  --shadow-edge-f:        drop-shadow(0 -3px 4px rgba(28,28,28,.16));
+  --shadow-label-f:       drop-shadow(0 3px 5px rgba(28,28,28,.2));
   --arch:                 46px;                      /* recorte en arco de las fotos de las fichas */
   --tab-w:                30px;                      /* pestaña para ocultar el panel (escritorio) */
   --stage-bg-portrait:    url('/brand/pergamino/pergamino-portrait.webp');

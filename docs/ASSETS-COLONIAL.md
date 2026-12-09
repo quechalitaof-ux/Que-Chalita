@@ -152,3 +152,5 @@ A single blank rectangular slip of cream cotton paper with gently deckled, sligh
 ```
 
 Cuando lleguen los dos, yo los proceso (`scripts/assets.py`: recorte del fondo blanco y WebP) y los conecto con `border-image` (9 cortes) para que el borde de papel se estire a cualquier tamaño sin deformarse, con tokens `--paper-edge` y `--paper-label`.
+
+**Estado (hoja-borde y etiqueta-papel):** recibidas y conectadas. `scripts/assets.py` las recorta, las tiñe al tono del panel (`--paper`) y, en el borde, las espeja para repetirlas sin costura. Buscador = etiqueta con `border-image` (`--paper-label`, `--label-bw`); desplegable móvil = borde rasgado (`--paper-edge`, `--edge-h`). Las categorías quedan en código (con 12 px de borde de papel no cabe el texto).

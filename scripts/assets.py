@@ -64,6 +64,27 @@ def save(img, name, q=82):
     print(f'{name:18s} {img.size}  {p.stat().st_size / 1024:.0f} KB')
 
 
+def retint(rgba, target):
+    """Conserva el grano del papel pero lo lleva al tono del panel (--paper), para que no se note el empalme."""
+    a = np.asarray(rgba, dtype=np.float32)
+    lum = (a[..., :3] @ np.array([.299, .587, .114], np.float32)) / 255
+    k = lum / lum[a[..., 3] > 200].mean()
+    rgb = np.clip(np.array(target, np.float32) * k[..., None], 0, 255)
+    out = np.dstack([rgb, a[..., 3]]).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+
+def edge_strip(img, band=150, height=64, target=(251, 247, 236)):
+    """Borde superior de papel rasgado: recorta la franja del borde, la tiñe y la espeja para repetirla sin costura."""
+    c = retint(cutout(img, 244, 0.8), target)
+    a = np.asarray(c.getchannel('A'))
+    cols = np.where(a[:, 60:-60].max(axis=0) > 0)[0]
+    top = int(np.argmax(a[:, 60:-60].max(axis=1) > 128))
+    strip = c.crop((60, max(0, top - 2), c.width - 60, top + band))
+    both = Image.new('RGBA', (strip.width * 2, strip.height)); both.paste(strip, (0, 0)); both.paste(strip.transpose(Image.FLIP_LEFT_RIGHT), (strip.width, 0))
+    return both.resize((round(both.width * height / both.height), height), Image.LANCZOS)
+
+
 if __name__ == '__main__':
     save(tileable(load('papel-algodon')), 'papel-algodon', 78)
     save(tileable(load('papel-envejecido')), 'papel-envejecido', 78)
@@ -72,3 +93,6 @@ if __name__ == '__main__':
     save(line_art(load('skyline-sucre'), 1400), 'skyline-sucre', 85)
     save(line_art(load('reja-patron'), 1200), 'reja-patron', 85)
     save(line_art(load('balcon-sucre'), 700), 'balcon-sucre', 85)
+    save(edge_strip(load('hoja-borde')), 'hoja-borde', 85)
+    lab = retint(cutout(load('etiqueta-papel'), 244, 0.8), (253, 249, 238))
+    save(lab.resize((900, round(lab.height * 900 / lab.width)), Image.LANCZOS), 'etiqueta-papel', 85)
