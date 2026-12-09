@@ -33,11 +33,13 @@
     </header>
 
     <section class="panel" id="panel" aria-live="polite">
-      <div class="panel__grab" id="grab" aria-hidden="true"><span></span></div>
+      <button class="panel__hide" id="panel-hide" data-nodrag aria-label="Ocultar la lista de lugares"></button>
+      <div class="panel__grab" id="grab" aria-hidden="true"><span></span><em>Ver lugares</em></div>
       <div class="panel__body" id="panel-body"></div>
     </section>
 
     <nav class="bottomnav" id="nav" aria-label="Principal"></nav>
+    <button class="side__tab" id="side-tab" aria-label="Ocultar el panel" aria-expanded="true"></button>
   </div>
 
   <div class="mapfab" id="mapfab"></div>

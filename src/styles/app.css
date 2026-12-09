@@ -3,6 +3,8 @@
    Móvil: mapa a pantalla completa + cápsula flotante + hoja inferior arrastrable.
    ≥ 900 px: panel lateral fijo (patrón Google Maps / Airbnb mapas).
    ========================================================================== */
+@import '@fontsource-variable/playfair-display/wght.css';
+
 html, body.app { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body.app { position: fixed; inset: 0; -webkit-tap-highlight-color: transparent; background: var(--stage-surface) var(--stage-table) center / cover no-repeat; }
 /* Escena del mapa colonial: pergamino (imagen con alfa) como fondo + el mapa vivo recortado al marco con una máscara.
@@ -26,11 +28,15 @@ body.app .map .maplibregl-canvas-container {
 .maplibregl-ctrl-bottom-right { margin-bottom: 0; }
 
 .side { display: contents; }
+.side__tab { display: none; position: absolute; z-index: 6; left: 100%; top: 50%; width: var(--tab-w); height: 72px; margin-top: -36px; place-items: center; background: var(--panel-bg); color: var(--text); border: 1px solid var(--rule); border-left: 0; border-radius: 0 var(--r-md) var(--r-md) 0; box-shadow: var(--shadow-2); }
+.side__tab::before { content: ''; width: 9px; height: 9px; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateX(2px) rotate(45deg); }
+body.side-hidden .side__tab::before { transform: translateX(-2px) rotate(-135deg); }
 
 /* ── Barra superior flotante ───────────────────────────────────────────── */
 .topbar { position: fixed; z-index: var(--z-ui); top: calc(var(--safe-t) + var(--sp-3)); left: var(--sp-3); right: var(--sp-3); display: grid; gap: var(--sp-2); pointer-events: none; }
 .topbar > * { pointer-events: auto; }
-.searchcap { display: flex; align-items: center; gap: var(--sp-1); height: 56px; padding: 0 var(--sp-2) 0 var(--sp-3); background: var(--surface); border-radius: var(--r-pill); box-shadow: var(--shadow-2), 0 0 0 1px var(--border); transition: box-shadow var(--dur-2); }
+.searchcap { position: relative; display: flex; align-items: center; gap: var(--sp-1); height: 56px; padding: 0 var(--sp-2) 0 var(--sp-3); background: var(--surface); border-radius: var(--r-pill); box-shadow: var(--shadow-2), 0 0 0 1px var(--border); transition: box-shadow var(--dur-2); }
+.searchcap::after { content: ''; position: absolute; inset: 3px; border-radius: inherit; border: 1px solid var(--rule-soft); pointer-events: none; }
 .searchcap:focus-within { box-shadow: var(--shadow-3), 0 0 0 2px var(--text); }
 .searchcap__logo { display: grid; place-items: center; width: 36px; height: 40px; flex: none; }
 .searchcap__input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: 500 var(--fs-md)/1 var(--font-body); }
@@ -61,29 +67,39 @@ body.app .map .maplibregl-canvas-container {
 .mapfab { position: fixed; z-index: var(--z-ui); right: var(--sp-3); display: grid; gap: var(--sp-2); bottom: calc(var(--nav-h) + var(--safe-b) + 164px); transition: bottom var(--dur-3) var(--ease-out); }
 
 /* ── Panel / hoja inferior ─────────────────────────────────────────────── */
-.panel { position: fixed; z-index: var(--z-sheet); left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); height: calc(100dvh - var(--nav-h) - var(--safe-b) - 72px - var(--safe-t)); background: var(--surface); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--shadow-sheet); display: flex; flex-direction: column; transform: translateY(var(--sheet-y, 70%)); will-change: transform; touch-action: none; }
+.panel { position: fixed; z-index: var(--z-sheet); left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); height: calc(100dvh - var(--nav-h) - var(--safe-b) - 72px - var(--safe-t)); background: var(--panel-bg); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--shadow-sheet), 0 -1px 0 var(--rule); display: flex; flex-direction: column; transform: translateY(var(--sheet-y, 70%)); will-change: transform; touch-action: none; }
 .panel.is-snapping { transition: transform var(--dur-3) var(--ease-out); }
-.panel__grab { flex: none; height: 34px; display: grid; place-items: center; cursor: grab; touch-action: none; }
-.panel__grab span { width: 40px; height: 5px; border-radius: var(--r-pill); background: var(--border-strong); }
+.panel__grab { flex: none; height: 34px; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); cursor: grab; touch-action: none; }
+.panel__grab em { display: none; font: 600 var(--fs-xs)/1 var(--font-display); letter-spacing: var(--ls-label); text-transform: uppercase; font-style: normal; color: var(--text-muted); }
+.panel.is-hidden .panel__grab em { display: block; }
+.panel__hide { position: absolute; z-index: 1; top: 0; right: var(--sp-2); width: var(--tap); height: 34px; display: grid; place-items: center; color: var(--text-muted); }
+.panel__hide::before { content: ''; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.panel.is-hidden .panel__hide { display: none; }
+.panel__grab span { width: 40px; height: 4px; border-radius: var(--r-pill); background: var(--rule); }
 .panel__body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 var(--sp-4) var(--sp-8); touch-action: pan-y; scrollbar-width: thin; }
 .panel:not(.is-full) .panel__body { overflow-y: hidden; touch-action: none; }
 
-.bottomnav { position: fixed; z-index: var(--z-nav); left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border-top: 1px solid var(--border); }
-.bottomnav a { display: grid; justify-items: center; align-content: center; gap: 3px; font: 600 11px/1 var(--font-display); color: var(--text-muted); letter-spacing: .02em; position: relative; }
+.bottomnav { position: fixed; z-index: var(--z-nav); left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--nav-bg); border-top: 2px solid var(--brand-gold-600); }
+.bottomnav a { display: grid; justify-items: center; align-content: center; gap: 3px; font: 600 11px/1 var(--font-display); color: var(--nav-fg); letter-spacing: .02em; position: relative; }
 .bottomnav a svg { width: 24px; height: 24px; }
-.bottomnav a[aria-current="page"] { color: var(--primary); }
-.bottomnav a[aria-current="page"]::before { content: ''; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 var(--r-pill) var(--r-pill); background: var(--primary); }
+.bottomnav a[aria-current="page"] { color: var(--nav-active); }
+.bottomnav a[aria-current="page"]::before { content: ''; position: absolute; top: 0; width: 28px; height: 3px; border-radius: 0 0 var(--r-pill) var(--r-pill); background: var(--nav-active); }
 
 /* ── Desktop ───────────────────────────────────────────────────────────── */
 @media (min-width: 900px) {
   body.app .stage, body.app .map { left: calc(var(--panel-w) + var(--sheet-pad)); }
-  .side { display: flex; flex-direction: column; position: fixed; z-index: var(--z-sheet); left: 0; top: 0; bottom: 0; width: var(--panel-w); background: var(--surface); box-shadow: var(--shadow-side); }
+  .side { display: flex; flex-direction: column; position: fixed; z-index: var(--z-sheet); left: 0; top: 0; bottom: 0; width: var(--panel-w); background: var(--panel-bg); box-shadow: var(--shadow-side), 1px 0 0 var(--rule); transition: transform var(--dur-3) var(--ease-out); }
   .topbar, .panel, .bottomnav { position: static; }
   .topbar { padding: var(--sp-4) var(--sp-4) 0; margin: 0; pointer-events: auto; flex: none; }
   .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0 0 var(--sp-3); }
   .suggest { position: absolute; left: var(--sp-4); right: var(--sp-4); top: 76px; z-index: 5; }
   .panel { flex: 1; min-height: 0; height: auto; border-radius: 0; box-shadow: none; transform: none !important; touch-action: auto; border-top: 1px solid var(--border); }
-  .panel__grab { display: none; }
+  .panel__grab, .panel__hide { display: none; }
+  .side__tab { display: grid; }
+  body.side-hidden .side { transform: translateX(-100%); box-shadow: none; }
+  body.side-hidden .stage, body.side-hidden .map { left: var(--sheet-pad); }
+  body.side-hidden .toasts { left: 50%; }
+  body.side-hidden .pick { left: 0; }
   .panel:not(.is-full) .panel__body { overflow-y: auto; }
   .panel__body { padding-top: var(--sp-4); }
   .bottomnav { height: var(--nav-h); flex: none; padding-bottom: 0; }
@@ -95,14 +111,14 @@ body.app .map .maplibregl-canvas-container {
 .phead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-1) 0 var(--sp-3); }
 .phead h2 { font-size: var(--fs-h3); }
 .phead small { color: var(--text-muted); font-size: var(--fs-sm); }
-.plist { display: grid; gap: var(--sp-1); }
-.pcard { position: relative; border-radius: var(--r-lg); }
+.plist { display: grid; gap: var(--sp-3); }
+.pcard { position: relative; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--rule-soft); box-shadow: var(--shadow-1); }
 .pcard__link { display: flex; gap: var(--sp-3); padding: var(--sp-2); border-radius: var(--r-lg); transition: background-color var(--dur-2); }
 .pcard__link:hover { background: var(--bg-subtle); }
-.pcard__img { width: 92px; height: 92px; border-radius: var(--r-md); object-fit: cover; flex: none; background: var(--bg-muted); }
+.pcard__img { width: 92px; height: 92px; border-radius: var(--arch) var(--arch) var(--r-sm) var(--r-sm); object-fit: cover; flex: none; background: var(--bg-muted); }
 .pcard__body { min-width: 0; display: grid; align-content: center; gap: 6px; padding-right: 36px; }
 .pcard__top { display: flex; align-items: center; gap: var(--sp-2); }
-.pcard__title { font-size: var(--fs-md); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard__title { font: 700 var(--fs-lg)/1.2 var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pcard__meta, .pcard__row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; min-width: 0; font-size: var(--fs-sm); }
 .pcard__fav { position: absolute; top: 8px; right: 6px; }
 .pcard__fav[aria-pressed="true"] { color: var(--primary); } .pcard__fav[aria-pressed="true"] svg { fill: currentColor; }
@@ -117,7 +133,7 @@ body.app .map .maplibregl-canvas-container {
 .ecard img { width: 100%; height: 120px; object-fit: cover; }
 .ecard__body { padding: var(--sp-3); display: grid; gap: 4px; }
 .ecard h3 { font-size: var(--fs-md); }
-.section-title { font: 800 var(--fs-md)/1.2 var(--font-display); margin: var(--sp-4) 0 var(--sp-3); display: flex; justify-content: space-between; align-items: center; }
+.section-title { font: 700 var(--fs-lg)/1.2 var(--font-title); margin: var(--sp-4) 0 var(--sp-3); display: flex; justify-content: space-between; align-items: center; }
 .section-title a { font: 600 var(--fs-xs)/1 var(--font-display); color: var(--primary); letter-spacing: var(--ls-label); text-transform: uppercase; }
 
 .empty { text-align: center; padding: var(--sp-10) var(--sp-4); display: grid; gap: var(--sp-3); justify-items: center; color: var(--text-muted); }
@@ -197,3 +213,20 @@ details.hours[open] .hours__tbl { display: grid; }
 .btn .g-ico { width: 20px; height: 20px; }
 
 @media (max-width: 899px) { body.picking .side, body.picking .mapfab { visibility: hidden; } }
+
+/* ── "Colonial de hoy": grano de papel, perfil de Sucre, reja y sello (assets en public/brand/colonial, tokens --paper-*, --art-*, --seal-*) ── */
+.searchcap::before, .panel::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--paper-grain) center / 256px; mix-blend-mode: multiply; opacity: var(--paper-grain-opacity); pointer-events: none; }
+.empty::before { content: ''; width: min(100%, 320px); aspect-ratio: 1400 / 421; background: var(--art-ink); opacity: var(--art-opacity); -webkit-mask: var(--art-skyline) center / contain no-repeat; mask: var(--art-skyline) center / contain no-repeat; }
+.empty:has(> img)::before { display: none; }
+.phead { position: relative; padding-bottom: var(--sp-5); margin-bottom: var(--sp-1); }
+.phead::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--rule) 18%, var(--rule) 82%, transparent); }
+.phead::before { content: ''; position: absolute; left: 50%; bottom: -3px; width: 7px; height: 7px; margin-left: -3px; background: var(--orn); transform: rotate(45deg); }
+.detail__hero .seal { position: absolute; left: var(--sp-3); bottom: var(--sp-3); width: var(--seal-size); aspect-ratio: 1; background: var(--seal-wax) center / contain no-repeat; filter: drop-shadow(var(--seal-shadow)); opacity: 0; transform: rotate(-10deg) scale(1.9); pointer-events: none; transition: transform var(--dur-3) var(--ease-spring), opacity var(--dur-2); }
+.detail__hero .seal::after { content: ''; position: absolute; inset: 26%; background: var(--seal-ink); -webkit-mask: var(--seal-mark) center / contain no-repeat; mask: var(--seal-mark) center / contain no-repeat; filter: drop-shadow(0 1px 0 var(--seal-hi)); }
+.detail__hero .is-fav[aria-pressed="true"] ~ .seal { opacity: 1; transform: rotate(-10deg) scale(1); }
+
+/* ── Títulos serif en la app (estilo colonial); botones, chips y etiquetas siguen en Montserrat ── */
+body.app h1, body.app h2, body.app h3, body.app h4 { font-family: var(--font-title); font-weight: 700; letter-spacing: 0; }
+body.app .phead h2 { font-size: var(--fs-h2); }
+.section-title::after { content: ''; flex: 1; height: 1px; margin: 0 var(--sp-3); background: linear-gradient(90deg, var(--rule), transparent); order: 1; }
+.section-title a { order: 2; }

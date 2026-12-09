@@ -29,6 +29,15 @@ const sheet = createSheet(el.panel, el.grab, {
   },
 });
 
+// Ocultar / mostrar: en móvil baja la hoja hasta el fondo; en escritorio esconde el panel lateral (el mapa ocupa todo).
+$('#panel-hide').addEventListener('click', (e) => { e.stopPropagation(); sheet.set('hidden'); });
+$('#side-tab').addEventListener('click', () => {
+  const hide = !document.body.classList.contains('side-hidden');
+  document.body.classList.toggle('side-hidden', hide);
+  $('#side-tab').setAttribute('aria-expanded', String(!hide)); $('#side-tab').setAttribute('aria-label', hide ? 'Mostrar el panel' : 'Ocultar el panel');
+  setTimeout(() => mapCtl?.map?.resize?.(), 60);
+});
+
 // ── Acciones compartidas para los módulos ──────────────────────────────────
 const ctx = {
   store, sheet, mode,
@@ -80,7 +89,7 @@ on(el.chips, 'click', '[data-open]', () => { store.set({ openNow: !store.get().o
 function afterFilter() {
   compute(); renderChrome();
   if (store.get().route.name !== 'explore') ctx.go('#/'); else renderPanel(true);
-  if (sheet.state === 'peek') sheet.set('half');
+  if (sheet.state === 'peek' || sheet.state === 'hidden') sheet.set('half');
   const r = store.get().results; if (store.get().cats.size && r.length) mapCtl?.fitTo(r.map((x) => x.p), 80);
 }
 
@@ -117,7 +126,7 @@ function pickSuggest(it) {
 function commitSearch() {
   hideSuggest(); el.q.blur(); compute();
   const s = store.get(); if (s.route.name !== 'explore') ctx.go('#/'); else renderPanel(true);
-  if (sheet.state === 'peek') sheet.set('half');
+  if (sheet.state === 'peek' || sheet.state === 'hidden') sheet.set('half');
   if (s.q.trim()) { track('search', { cat: s.cats.size === 1 ? [...s.cats][0] : undefined }); if (s.results.length) mapCtl?.fitTo(s.results.map((r) => r.p), 80); }
 }
 
@@ -237,7 +246,7 @@ function onMode3D(on) {
   const b = el.fab.querySelector('[data-fab="3d"]'); b.setAttribute('aria-pressed', String(on)); b.innerHTML = on ? ICON2D : ICON3D;
   b.setAttribute('aria-label', on ? 'Volver al mapa 2D' : 'Ver Sucre en 3D'); b.title = on ? 'Mapa 2D' : 'Sucre en 3D';
   $$('[data-3d]', el.fab).forEach((x) => { x.hidden = !on; });
-  if (on && !mqDesktop.matches && sheet.state !== 'peek') sheet.set('peek');   // más mapa a la vista
+  if (on && !mqDesktop.matches && sheet.state !== 'peek' && sheet.state !== 'hidden') sheet.set('peek');   // más mapa a la vista
 }
 function locate() {
   const go = () => navigator.geolocation.getCurrentPosition((pos) => {

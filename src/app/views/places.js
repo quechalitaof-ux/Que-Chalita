@@ -8,7 +8,7 @@ import { cover, catTag, statusEl, placeCard, eventCard, skeletonCards } from '..
 
 const demoNote = (places) => (places.some((p) => p.demo) ? html`<div class="demo-note">${raw(I.info)}<span>${COPY.demoNotice}</span></div>` : '');
 
-const emptyState = (hasFilters) => html`<div class="empty"><img src="/brand/isotipo.webp" alt="" width="120" height="120"><h3>Nada por aquí… todavía</h3><p>${COPY.noResults}</p>${hasFilters ? raw('<button class="btn btn--primary btn--sm" data-act="clear-filters">Quitar filtros</button>') : ''}</div>`;
+const emptyState = (hasFilters) => html`<div class="empty"><h3>Nada por aquí… todavía</h3><p>${COPY.noResults}</p>${hasFilters ? raw('<button class="btn btn--primary btn--sm" data-act="clear-filters">Quitar filtros</button>') : ''}</div>`;
 
 export function exploreView(s) {
   const filtering = !!(s.q.trim() || s.cats.size || s.openNow);
@@ -41,7 +41,7 @@ export function eventsView(s) {
 
 export function savedView(s) {
   const list = [...s.favs].map((id) => s.byId.get(id)).filter(Boolean);
-  if (!list.length) return html`<div class="phead"><h2>Guardados</h2></div><div class="empty"><img src="/brand/isotipo.webp" alt="" width="120" height="120"><h3>Aún no guardas nada</h3><p>Toca el corazón en un lugar para tenerlo a mano.</p><a class="btn btn--primary btn--sm" href="#/">Explorar</a></div>`;
+  if (!list.length) return html`<div class="phead"><h2>Guardados</h2></div><div class="empty"><h3>Aún no guardas nada</h3><p>Toca el corazón en un lugar para tenerlo a mano.</p><a class="btn btn--primary btn--sm" href="#/">Explorar</a></div>`;
   return html`<div class="phead"><h2>Guardados</h2><small>${list.length}</small></div>${!s.session ? html`<div class="msg msg--info" style="margin-bottom:12px">${raw(I.info)}<span>Estos guardados viven en este dispositivo. <a href="#/perfil" style="text-decoration:underline;font-weight:600">Crea tu cuenta</a> para no perderlos.</span></div>` : ''}<ul class="plist">${list.map((p) => placeCard(p, { fav: true, from: s.geo }))}</ul>`;
 }
 
@@ -71,6 +71,7 @@ export function detailView(p, s) {
       <button class="icon-btn is-back" data-act="back" aria-label="Volver">${raw(I.back)}</button>
       <button class="icon-btn is-share" data-act="share" data-id="${p.id}" aria-label="Compartir">${raw(I.share)}</button>
       <button class="icon-btn is-fav" data-act="fav" data-id="${p.id}" aria-pressed="${String(fav)}" aria-label="${fav ? 'Quitar de guardados' : 'Guardar'}">${raw(I.heart)}</button>
+      <span class="seal" aria-hidden="true"></span>
       ${p.featured ? raw(`<span class="badge-crown detail__crown">${I.crown} Destacado</span>`) : ''}
     </div>
     <div class="detail__main">

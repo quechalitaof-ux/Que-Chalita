@@ -29,12 +29,20 @@
   --cat-deporte:         #52A922;
   --cat-eventos:         #F90700;
 
+  /* ── 1c · PAPEL (UI "colonial de hoy"): neutros cálidos que reemplazan al blanco/gris puro ── */
+  --paper-hi:   #FFFDF7;   /* fichas, campos */
+  --paper:      #FBF7EC;   /* panel y fondo */
+  --paper-2:    #F5EDDA;
+  --paper-3:    #EBDFC3;   /* chips inactivos, esqueletos */
+  --rule:       #CDB98A;   /* filete dorado-tinta */
+  --rule-soft:  #E6DBBC;
+
   /* ── 2 · SEMÁNTICOS (lo único que debe usar el CSS de componentes) ──── */
-  --bg:            var(--brand-white);
-  --bg-subtle:     var(--brand-canvas);
-  --bg-muted:      var(--brand-gray-light);
+  --bg:            var(--paper);
+  --bg-subtle:     var(--paper-2);
+  --bg-muted:      var(--paper-3);
   --bg-inverse:    var(--brand-ink);
-  --surface:       var(--brand-white);
+  --surface:       var(--paper-hi);        /* fichas, campos y modales: papel claro sobre el papel del panel */
   --text:          var(--brand-ink);       /* 17:1 sobre blanco */
   --text-muted:    var(--brand-gray);      /* 5.3:1 sobre blanco */
   --text-inverse:  var(--brand-white);
@@ -44,8 +52,8 @@
   --on-primary:    var(--brand-white);     /* 5.7:1 sobre rojo */
   --accent:        var(--brand-gold);      /* nunca como texto sobre claro (1.5:1) */
   --on-accent:     var(--brand-ink);
-  --border:        #E4E4E4;
-  --border-strong: #CFCFCF;
+  --border:        var(--rule-soft);
+  --border-strong: var(--rule);
   --focus:         #0576F0;
   /* Estados: el error SIEMPRE lleva ícono + texto, no solo color (manual §07) */
   --danger:        var(--brand-red-600);
@@ -58,6 +66,7 @@
 
   /* ── 3 · TIPOGRAFÍA (manual §09) ───────────────────────────────────── */
   --font-display: 'Montserrat Variable', 'Montserrat', system-ui, sans-serif; /* títulos 800/900, etiquetas 600 */
+  --font-title:   'Playfair Display Variable', 'Playfair Display', Georgia, 'Times New Roman', serif; /* títulos de la app (estilo colonial); etiquetas y botones siguen en Montserrat */
   --font-body:    'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; /* 400/500/600 */
   --fs-hero:   clamp(2.5rem, 6.2vw + .6rem, 5rem);
   --fs-h1:     clamp(2rem, 3.2vw + 1rem, 3.5rem);   /* 32–40+ */
@@ -123,6 +132,30 @@
   --stage-surface:        var(--brand-ink);   /* color de respaldo de la mesa (marca) */
   --stage-table:          url('/brand/pergamino/mesa.webp');   /* mesa de madera oscura en tonos de marca (scripts/mesa.py) */
   --sheet-pad:            clamp(6px, 1.4vmin, 14px);            /* margen de mesa visible alrededor del pergamino */
+
+  /* "Colonial de hoy" (docs/ASSETS-COLONIAL.md): grano de papel, perfil de Sucre, reja y sello. Se generan con scripts/assets.py. */
+  --paper-grain:          url('/brand/colonial/papel-algodon.webp');
+  --paper-aged:           url('/brand/colonial/papel-envejecido.webp');
+  --paper-grain-opacity:  .3;                                    /* 0 = sin grano; el papel es crema y se mezcla en multiplicar sobre blanco */
+  --art-skyline:          url('/brand/colonial/skyline-sucre.webp');   /* líneas con alfa: el color lo pone el CSS (mask) */
+  --art-reja:             url('/brand/colonial/reja-patron.webp');
+  --seal-wax:             url('/brand/colonial/lacre-base.webp');
+  --seal-mark:            url('/brand/icon-mono.svg');          /* el emblema estampado es el ícono de Chalita, no uno inventado */
+  --seal-size:            64px;
+  --seal-ink:             color-mix(in srgb, var(--brand-red) 70%, var(--brand-gold));   /* emblema estampado: más claro que la cera para que se lea a 64 px */
+  --seal-hi:              rgba(255,255,255,.3);
+  --seal-shadow:          0 3px 6px rgba(28,28,28,.35);
+  --art-ink:              var(--brand-ink);
+  --art-opacity:          .85;
+  /* UI colonial: panel, navegación, ornamentos y botones */
+  --panel-bg:             var(--paper);
+  --nav-bg:               var(--brand-ink);
+  --nav-fg:               #CDBF9C;
+  --nav-active:           var(--brand-gold);
+  --btn-keyline:          color-mix(in srgb, var(--brand-gold) 60%, transparent);   /* filete dorado interior de los botones rojos */
+  --orn:                  var(--brand-gold-600);    /* rombo de los divisores */
+  --arch:                 46px;                      /* recorte en arco de las fotos de las fichas */
+  --tab-w:                30px;                      /* pestaña para ocultar el panel (escritorio) */
   --stage-bg-portrait:    url('/brand/pergamino/pergamino-portrait.webp');
   --stage-mask-portrait:  url('/brand/pergamino/mapmask-portrait.webp');
   --stage-bg-landscape:   url('/brand/pergamino/pergamino-landscape.webp');

@@ -71,8 +71,15 @@ Cercana, local, alegre, confiable. Tuteo "de vecinos", frases cortas, español d
 
 ## Mapa colonial (pergamino)
 El mapa de la app se ve como un mapa colonial sobre pergamino. Es una **escena de dos capas**, no un filtro:
-1. `.stage`: imagen del pergamino con alfa (borde irregular, quemado) en `public/brand/pergamino/pergamino-{portrait,landscape}.webp`, con una sombra suave horneada. Se apoya sobre `--stage-surface` (por defecto Tinta, `--brand-ink`): **nunca madera ni colores fuera de la paleta**.
+1. `.stage`: imagen del pergamino con alfa (borde irregular, quemado) en `public/brand/pergamino/pergamino-{portrait,landscape}.webp`, con una sombra suave horneada. Se apoya sobre `--stage-surface` (Tinta, `--brand-ink`) y, encima, la mesa de madera `--stage-table` (`public/brand/pergamino/mesa.webp`, tonos de marca; decisión de Erick): **nada de colores fuera de la paleta**. Estilo "colonial de hoy" (grano de papel, sello, arcos, reja) y sus assets: `docs/ASSETS-COLONIAL.md`.
 2. `.map`: MapLibre con lienzo **transparente**, recortado con `public/brand/pergamino/mapmask-*.webp` (papel menos el borde quemado, con borde difuso). Colores del mapa base = aguadas y tinta sepia (`--map-*` en tokens.css, aplicados por `src/app/map/colonial.js`).
 - **Pines, clústeres y colores de categoría NO cambian**: siguen siendo los del manual, sin tintes ni multiplicar.
 - Orígenes en `design-src/pergamino/` (móvil y escritorio). Para cambiar el papel: reemplaza los orígenes y ejecuta `python scripts/pergamino.py` (Pillow + numpy). Regenera imagen y máscara juntas y estira solo el centro del papel para llegar a la proporción 9:19.5 (móvil) o 4:3 (escritorio).
 - Imagen y máscara se estiran al 100 % de la misma caja (`background-size: 100% 100%`) para que borde y mapa nunca se desalineen.
+
+## UI "colonial de hoy" (rediseño de la app, dic 2026 — decisión de Erick)
+- Papel cálido en vez de blanco/gris puro: `--paper*`, `--rule*` (tokens 1c). Fichas en `--surface` (papel claro) sobre el panel `--panel-bg`. Navegación inferior en Tinta con dorado activo (`--nav-*`).
+- **Tipografía de la app**: títulos h1–h4 en **Playfair Display** (`--font-title`, solo dentro de `body.app`); botones, chips, etiquetas y navegación siguen en Montserrat; texto en Inter. La landing conserva Montserrat. ⚠ El manual v1.0 solo define Montserrat/Inter: pendiente de validar con Pablo.
+- Ornamentos mínimos: rombo dorado + filete bajo los títulos, filete dorado interior en el botón primario y la cápsula, fotos de fichas con recorte en arco (`--arch`). Sin reja (se probó y se descartó).
+- Panel ocultable: en móvil la hoja tiene 4 posiciones (`hidden` baja hasta el fondo y deja la pestaña "Ver lugares"); en escritorio la pestaña `.side__tab` esconde el panel (`body.side-hidden`). Detalles y assets: `docs/ASSETS-COLONIAL.md`.
+

@@ -1,0 +1,130 @@
+# Chalita · Estilo "colonial de hoy" — assets, prompts y qué va en código
+
+Adaptación del manifiesto de assets CHARCAS (idea de UI colonial) a Chalita. Regla de la marca: **mucho blanco, rojo protagonista, dorado solo acento** (skill `chalita-design`). Lo colonial entra como *piel*, no como estructura.
+
+## 1. Principio: estructura de hoy, piel de ayer
+
+| De hoy (siempre) | Colonial (acento, con medida) |
+|---|---|
+| Cápsula de búsqueda, chips, hoja inferior, botones píldora, Montserrat + Inter, radios y sombras de `tokens.css` | Mapa sobre pergamino y diorama 3D (ya hecho) |
+| Superficies blancas / gris claro, rojo y dorado de marca | Grano de papel *casi invisible* (4–8 %) sobre superficies grandes |
+| Pines por categoría del manual | Fotos de lugares emblemáticos con recorte en **arco** |
+| Íconos funcionales en trazo uniforme (SVG) | Sello de lacre para "Visitado / Guardado" (una sola vez, con animación) |
+| | Divisor de reja / teja en línea fina, ilustración de línea del perfil de Sucre en portada y estados vacíos |
+
+**Para que no parezca un juego antiguo — no hacer:**
+- Pergamino en cada tarjeta, texturas arrugadas, bordes quemados fuera del mapa.
+- Filtro sepia sobre fotos de negocios (las fotos de negocios se ven naturales; solo los hitos llevan un tono sutil por código).
+- Cinta washi, clips, flores secas, caligrafía, tipografías con serif decorativo, biseles y sombras de "objeto físico".
+- Más de **2 elementos colonial por pantalla**. Si una pantalla tiene mapa + sello + reja + papel, sobra.
+
+## 2. Qué va en CÓDIGO (igual que CHARCAS, más lo nuestro)
+
+Botones, chips, tabs, switches, inputs, modales, tooltips, calendario, íconos funcionales (SVG trazo uniforme, `src/lib/icons.js`), pines por categoría (`src/app/map/pins.js` los lee de `--cat-*`), ruta, clústeres, ubicación, y toda la animación (GSAP/Three).
+Además, por código y no por imagen: **divisor de reja y patrón de teja** (SVG repetido en CSS), **recorte en arco** de fotos (`clip-path`/`border-radius: 50% 50% 0 0 / 30% 30% 0 0`), **grano de papel** (overlay con `mix-blend-mode: multiply`), **sello estampado** (máscara del `icon-mono.svg` sobre el disco de lacre, con sombra interior → el emblema es *el de la marca*, no uno inventado).
+
+## 3. Lo que ya tenemos (no se vuelve a generar)
+
+| Recurso | Archivo |
+|---|---|
+| Pergamino + máscara de mapa (móvil/escritorio) | `public/brand/pergamino/` (`scripts/pergamino.py`) |
+| Mesa de madera en tonos de marca | `public/brand/pergamino/mesa.webp` (`scripts/mesa.py`) |
+| Logos, isotipo, íconos de app | `public/brand/` (fijos) |
+| Pines por categoría y corona dorada | `src/app/map/pins.js` (fijos) |
+| Mapa colonial vectorial (no tile de imagen) | `src/app/map/colonial.js` + tokens `--map-*` |
+| Ciudad 3D con hitos | `src/app/map3d/` |
+
+Por eso **se descartan** del manifiesto CHARCAS: `pin-brand*.svg` (los pines son del manual y fijos), `base-tile-sucre*.jpg` (el mapa es vectorial + 3D, una imagen fija no hace zoom ni se actualiza), `signature-mark.png` (no se inventan variantes de marca) y el emblema "arco + sol" del sello (se usa el icono de Chalita).
+
+## 4. Lo que SÍ hay que generar (lista corta, por prioridad)
+
+Carpeta destino: `public/brand/colonial/`. Formato final **WebP**; yo hago la conversión, recorte y fondo transparente con script (`scripts/assets.py`, Pillow) al recibir los originales en `design-src/colonial/`. Textura *tileable*: la hago yo con un desplazamiento y mezcla de bordes, no hace falta herramienta online.
+
+### P1 · Para el look base (4 archivos)
+| Archivo | Uso | Tamaño |
+|---|---|---|
+| `papel-algodon.webp` | grano sobre hoja inferior, cápsula, tarjetas grandes | 512², tileable, ≤ 60 KB |
+| `papel-envejecido.webp` | portada, modales especiales, estados vacíos | 512², tileable |
+| `lacre-base.png` | disco de cera sin estampar (sello "Visitado") | 256², transparente |
+| `skyline-sucre.svg` (o PNG) | encabezado / estados vacíos; línea tinta, recolorable | ancho 1200 |
+
+### P2 · Para dar identidad de Sucre (3–6 archivos)
+| Archivo | Uso |
+|---|---|
+| `foto-*.webp` (hitos) | tarjetas de hitos, 16:10, **fotos reales** (ver nota) |
+| `reja-patron.svg` | divisor fino (si se vectoriza bien; si no, lo dibujo en SVG a mano) |
+| `balcon-sucre.png` (opcional) | detalle de ilustración de línea para la portada de "Negocios" |
+
+### P3 · Opcional (solo si hace falta la función)
+`sello-postal.png` — para un futuro "Pasaporte de Sucre" (coleccionar sellos por lugar visitado).
+
+## 5. Prompts para ChatGPT (copiar y pegar)
+
+Cada bloque es **completo y autosuficiente**: cópialo entero (botón de copiar del bloque) y pégalo en ChatGPT, sin añadir nada. Un prompt = una imagen. Guarda el resultado con el nombre indicado en `design-src/colonial/`. Si el resultado sale con texto, borde o sombra, pega después: `Repítela exactamente, pero sin texto, sin borde y sin sombra.`
+
+### 5.1 `papel-algodon` → `design-src/colonial/papel-algodon.png`
+```
+Flat-lay macro photo of plain cotton rag paper, very light warm cream, soft fiber texture barely visible, filling the entire frame edge to edge, perfectly even lighting, no shadows, no creases, no vignette, no border, no text, no watermark. Square image, 2048x2048.
+```
+
+### 5.2 `papel-envejecido` → `design-src/colonial/papel-envejecido.png`
+```
+Flat-lay photo of lightly aged paper, pale honey-cream tone, very faint foxing spots and a few soft fibers, filling the entire frame edge to edge, even lighting, clean edges with no stains near the borders, no creases, no vignette, no border, no text, no watermark. Square image, 2048x2048.
+```
+
+### 5.3 `lacre-base` → `design-src/colonial/lacre-base.png`
+```
+A realistic sealing wax disc in deep red, perfectly circular, smooth glossy surface with a soft highlight, slightly raised rim, completely blank (nothing stamped or engraved on it), product photo lighting, centered, isolated on a pure flat white background, no drop shadow outside the disc, no text, no watermark. Square image, 2048x2048.
+```
+
+### 5.4 `skyline-sucre` → `design-src/colonial/skyline-sucre.png`
+```
+Clean single-weight ink line illustration of the skyline of Sucre, Bolivia, "the white city": whitewashed church towers and domes, terracotta tile roofs, the Recoleta hills in the background. Uniform thin black lines, no shading, no color fills, no text, isolated on a pure white background. Wide panoramic format, 3:1.
+```
+
+### 5.5 `reja-patron` → `design-src/colonial/reja-patron.png`
+```
+A seamless horizontal repeating border strip of wrought-iron window grille scrollwork from colonial Bolivia, thin dark lines, flat, one color (black), no shading, no text, isolated on a pure white background. Wide strip format, 8:1.
+```
+
+### 5.6 `balcon-sucre` → `design-src/colonial/balcon-sucre.png`
+```
+Clean ink line drawing of a wooden colonial balcony with a carved railing on a whitewashed wall, Sucre, Bolivia. Uniform thin black lines, no shading, no color, no text, isolated on a pure white background. Square image, 2048x2048.
+```
+
+### 5.7 `sello-postal` (opcional, solo para el futuro "Pasaporte") → `design-src/colonial/sello-postal.png`
+```
+A vintage postage stamp with perforated edges, a simple engraving of a white colonial church tower, muted red ink, lightly worn, photographed flat and centered, isolated on a pure white background, no text, no numbers, no price, no watermark. Square image, 2048x2048.
+```
+
+### 5.8 Fotos de hitos — NO se generan con IA
+Un mapa de Sucre lo van a mirar sucrenses: una Catedral "inventada" se nota. Usar **fotos reales** (Wikimedia Commons o fotos nuestras), con atribución en la ficha:
+- Plaza 25 de Mayo · Casa de la Libertad · Catedral Metropolitana · Convento San Felipe Neri · Mirador de La Recoleta · Parque Bolívar · Mercado Central.
+- Recorte 16:10, WebP 800 px, ≤ 80 KB. El "tono postal" se aplica **por código** (`filter` leve + velo `--photo-tone`), así se ajusta desde `tokens.css` sin tocar la imagen.
+
+## 6. Cómo se aplica en pantalla (mapa, no catálogo)
+
+| Pieza | Hecho con |
+|---|---|
+| Cápsula de búsqueda flotante | código + grano `papel-algodon` al 5 % |
+| Chips de categoría | código (nombre + color del manual) |
+| Mapa | MapLibre colonial + pergamino/mesa + diorama 3D (ya existe) |
+| Hoja inferior de un lugar | código; foto con recorte en arco para hitos; fotos normales para negocios |
+| Marca "Visitado / Guardado" | `lacre-base` + icono de Chalita estampado + animación de caída (GSAP) |
+| Estados vacíos y bienvenida | `skyline-sucre` + texto en tono Chalita |
+| Divisores en listas largas | reja fina por código |
+| Botones y controles | 100 % código, sin textura |
+
+## 7. Tokens que se añaden cuando lleguen los archivos (solo en `tokens.css`)
+
+`--paper-grain` (url), `--paper-grain-opacity` (0.06), `--photo-tone` (velo cálido sobre hitos), `--seal-size`, `--seal-wax`, `--arch-radius`, `--divider-reja` (url). Nada de valores sueltos en componentes.
+
+## 8. Orden de trabajo propuesto
+1. Generas P1 (4 imágenes) y las dejas en `design-src/colonial/`.
+2. Yo las proceso (tileable, recorte, transparencia, WebP) y las conecto a tokens: cápsula, hoja inferior, sello "Visitado".
+3. Se prueban 3 pantallas (mapa, ficha de lugar, vacío) a 360 px y escritorio; se baja o sube el grano según se vea.
+4. Fotos reales de hitos y reja (P2).
+
+## 9. Estado (2026-12-09)
+Recibidos y procesados (`python scripts/assets.py` → `public/brand/colonial/`): papel-algodon, papel-envejecido, lacre-base, skyline-sucre, reja-patron, balcon-sucre, sello-postal. Originales en `design-src/colonial/`.
+En uso: grano en cápsula y panel (`--paper-grain-opacity`), perfil de Sucre en estados vacíos, reja como divisor bajo los títulos, sello de lacre con el ícono de Chalita al guardar un lugar (detalle). Pendientes de usar: `papel-envejecido` (portada/modales), `balcon-sucre` (Negocios), `sello-postal` (futuro Pasaporte), fotos reales de hitos.
