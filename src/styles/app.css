@@ -70,8 +70,8 @@ body.side-hidden .side__tab::before { transform: translateX(-2px) rotate(-135deg
 .panel { position: fixed; z-index: var(--z-sheet); left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); height: calc(100dvh - var(--nav-h) - var(--safe-b) - 72px - var(--safe-t)); background: var(--panel-bg); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--shadow-sheet), 0 -1px 0 var(--rule); display: flex; flex-direction: column; transform: translateY(var(--sheet-y, 70%)); will-change: transform; touch-action: none; }
 .panel.is-snapping { transition: transform var(--dur-3) var(--ease-out); }
 .panel__grab { flex: none; height: 34px; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); cursor: grab; touch-action: none; }
-.panel__grab em { display: none; font: 600 var(--fs-xs)/1 var(--font-display); letter-spacing: var(--ls-label); text-transform: uppercase; font-style: normal; color: var(--text-muted); }
-.panel.is-hidden .panel__grab em { display: block; }
+.panel.is-hidden .panel__grab span { display: none; }
+.panel.is-hidden .panel__grab::after { content: ''; width: 10px; height: 10px; border: solid var(--text-muted); border-width: 2px 0 0 2px; transform: translateY(3px) rotate(45deg); }
 .panel__hide { position: absolute; z-index: 1; top: 0; right: var(--sp-2); width: var(--tap); height: 34px; display: grid; place-items: center; color: var(--text-muted); }
 .panel__hide::before { content: ''; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
 .panel.is-hidden .panel__hide { display: none; }
@@ -219,8 +219,7 @@ details.hours[open] .hours__tbl { display: grid; }
 .empty::before { content: ''; width: min(100%, 320px); aspect-ratio: 1400 / 421; background: var(--art-ink); opacity: var(--art-opacity); -webkit-mask: var(--art-skyline) center / contain no-repeat; mask: var(--art-skyline) center / contain no-repeat; }
 .empty:has(> img)::before { display: none; }
 .phead { position: relative; padding-bottom: var(--sp-5); margin-bottom: var(--sp-1); }
-.phead::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--rule) 18%, var(--rule) 82%, transparent); }
-.phead::before { content: ''; position: absolute; left: 50%; bottom: -3px; width: 7px; height: 7px; margin-left: -3px; background: var(--orn); transform: rotate(45deg); }
+.phead::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-top: 1px solid var(--etch-lo); border-bottom: 1px solid var(--etch-hi); }  /* surco grabado en el papel */
 .detail__hero .seal { position: absolute; left: var(--sp-3); bottom: var(--sp-3); width: var(--seal-size); aspect-ratio: 1; background: var(--seal-wax) center / contain no-repeat; filter: drop-shadow(var(--seal-shadow)); opacity: 0; transform: rotate(-10deg) scale(1.9); pointer-events: none; transition: transform var(--dur-3) var(--ease-spring), opacity var(--dur-2); }
 .detail__hero .seal::after { content: ''; position: absolute; inset: 26%; background: var(--seal-ink); -webkit-mask: var(--seal-mark) center / contain no-repeat; mask: var(--seal-mark) center / contain no-repeat; filter: drop-shadow(0 1px 0 var(--seal-hi)); }
 .detail__hero .is-fav[aria-pressed="true"] ~ .seal { opacity: 1; transform: rotate(-10deg) scale(1); }
@@ -228,14 +227,14 @@ details.hours[open] .hours__tbl { display: grid; }
 /* ── Títulos serif en la app (estilo colonial); botones, chips y etiquetas siguen en Montserrat ── */
 body.app h1, body.app h2, body.app h3, body.app h4 { font-family: var(--font-title); font-weight: 700; letter-spacing: 0; }
 body.app .phead h2 { font-size: var(--fs-h2); }
-.section-title::after { content: ''; flex: 1; height: 1px; margin: 0 var(--sp-3); background: linear-gradient(90deg, var(--rule), transparent); order: 1; }
+.section-title::after { content: ''; flex: 1; height: 2px; margin: 0 var(--sp-3); border-top: 1px solid var(--etch-lo); border-bottom: 1px solid var(--etch-hi); order: 1; }
 .section-title a { order: 2; }
 
 /* ── Buscador y categorías: tipografía serif en el placeholder, chip activo en papel (no oscuro) ── */
 .searchcap__input { font-family: var(--font-title); font-weight: 500; }
 .searchcap__input::placeholder { font-family: var(--font-title); font-style: normal; }
 .chip { border-color: var(--rule); box-shadow: none; background: var(--surface); }
-.chip[aria-pressed="true"], .chip.is-on { background: var(--bg-muted); border-color: var(--text); color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
+.chip[aria-pressed="true"], .chip.is-on { background: var(--bg-muted); border-color: var(--text); color: var(--text); }
 .chip[aria-pressed="true"] .chip__dot { border-color: var(--bg-muted); }
 
 /* ── Papel de verdad: buscador = etiqueta con borde rasgado (9 cortes); desplegable móvil = hoja con borde superior rasgado ── */

@@ -34,8 +34,8 @@
   --paper:      #FBF7EC;   /* panel y fondo */
   --paper-2:    #F5EDDA;
   --paper-3:    #EBDFC3;   /* chips inactivos, esqueletos */
-  --rule:       #CDB98A;   /* filete dorado-tinta */
-  --rule-soft:  #E6DBBC;
+  --rule:       #D3C8B1;   /* filete neutro cálido (sin dorado) */
+  --rule-soft:  #E9E1CF;
 
   /* ── 2 · SEMÁNTICOS (lo único que debe usar el CSS de componentes) ──── */
   --bg:            var(--paper);
@@ -152,8 +152,10 @@
   --nav-bg:               var(--paper);        /* menú claro (el oscuro se descartó) */
   --nav-fg:               var(--text-muted);
   --nav-active:           var(--primary);
-  --btn-keyline:          color-mix(in srgb, var(--brand-gold) 60%, transparent);   /* filete dorado interior de los botones rojos */
-  --orn:                  var(--brand-gold-600);    /* rombo de los divisores */
+  --btn-hi:               rgba(255,255,255,.2);     /* luz superior del botón rojo */
+  --btn-lo:               rgba(0,0,0,.2);           /* sombra inferior del botón rojo */
+  --etch-lo:              rgba(60,40,20,.2);        /* divisor grabado: surco oscuro */
+  --etch-hi:              rgba(255,255,255,.85);    /* divisor grabado: borde de luz */
   --paper-edge:           url('/brand/colonial/hoja-borde.webp');       /* borde superior rasgado del desplegable (móvil) */
   --paper-label:          url('/brand/colonial/etiqueta-papel.webp');   /* etiqueta de papel del buscador (9 cortes) */
   --edge-h:               22px;
