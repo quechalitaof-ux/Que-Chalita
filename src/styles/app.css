@@ -79,7 +79,7 @@ body.side-hidden .side__tab::before { transform: translateX(-2px) rotate(-135deg
 .panel__body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 0 var(--sp-4) var(--sp-8); touch-action: pan-y; scrollbar-width: thin; }
 .panel:not(.is-full) .panel__body { overflow-y: hidden; touch-action: none; }
 
-.bottomnav { position: fixed; z-index: var(--z-nav); left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--nav-bg); border-top: 2px solid var(--brand-gold-600); }
+.bottomnav { position: fixed; z-index: var(--z-nav); left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--nav-bg); border-top: 1px solid var(--rule); box-shadow: 0 -1px 0 var(--paper-hi); }
 .bottomnav a { display: grid; justify-items: center; align-content: center; gap: 3px; font: 600 11px/1 var(--font-display); color: var(--nav-fg); letter-spacing: .02em; position: relative; }
 .bottomnav a svg { width: 24px; height: 24px; }
 .bottomnav a[aria-current="page"] { color: var(--nav-active); }
@@ -230,3 +230,10 @@ body.app h1, body.app h2, body.app h3, body.app h4 { font-family: var(--font-tit
 body.app .phead h2 { font-size: var(--fs-h2); }
 .section-title::after { content: ''; flex: 1; height: 1px; margin: 0 var(--sp-3); background: linear-gradient(90deg, var(--rule), transparent); order: 1; }
 .section-title a { order: 2; }
+
+/* ── Buscador y categorías: tipografía serif en el placeholder, chip activo en papel (no oscuro) ── */
+.searchcap__input { font-family: var(--font-title); font-weight: 500; }
+.searchcap__input::placeholder { font-family: var(--font-title); font-style: normal; }
+.chip { border-color: var(--rule); box-shadow: none; background: var(--surface); }
+.chip[aria-pressed="true"], .chip.is-on { background: var(--bg-muted); border-color: var(--text); color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
+.chip[aria-pressed="true"] .chip__dot { border-color: var(--bg-muted); }

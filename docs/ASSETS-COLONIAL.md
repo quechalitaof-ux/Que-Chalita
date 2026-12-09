@@ -128,3 +128,27 @@ Un mapa de Sucre lo van a mirar sucrenses: una Catedral "inventada" se nota. Usa
 ## 9. Estado (2026-12-09)
 Recibidos y procesados (`python scripts/assets.py` → `public/brand/colonial/`): papel-algodon, papel-envejecido, lacre-base, skyline-sucre, reja-patron, balcon-sucre, sello-postal. Originales en `design-src/colonial/`.
 En uso: grano en cápsula y panel (`--paper-grain-opacity`), perfil de Sucre en estados vacíos, reja como divisor bajo los títulos, sello de lacre con el ícono de Chalita al guardar un lugar (detalle). Pendientes de usar: `papel-envejecido` (portada/modales), `balcon-sucre` (Negocios), `sello-postal` (futuro Pasaporte), fotos reales de hitos.
+
+## 10. Diseño del desplegable, el buscador y las categorías (concepto colonial de hoy)
+
+**Principio:** papel claro + tinta + un solo acento dorado. Nada oscuro en el menú; el colonial está en el *borde del papel*, el *arco* y la *tipografía serif*.
+
+| Pieza | Diseño | Estado |
+|---|---|---|
+| **Desplegable (hoja)** | Hoja de papel crema con grano; borde superior de papel *deshilachado* (deckle) en vez de recto; asa en forma de arco de medio punto; títulos en Playfair con rombo dorado; fichas con foto en arco | Papel, grano, rombo y arco de fotos ya están. **Borde superior deckle = imagen (prompt A)** |
+| **Buscador** | Etiqueta de papel con doble filete dorado fino, ícono de Chalita a la izquierda, texto en serif; al enfocar, filete en tinta | Filete y serif ya están. **Etiqueta con bordes de papel = imagen (prompt B), opcional** |
+| **Categorías** | Etiquetitas de papel con pin + nombre (siempre el nombre); activa = papel más oscuro con subrayado dorado (no negro) | Ya aplicado en código; con prompt B pueden usar el mismo borde de papel |
+| **Menú inferior** | Claro: papel crema, filete dorado arriba, ícono activo en rojo | Ya aplicado |
+| **Mesa** | Madera clara y discreta; el pergamino casi llena la pantalla | Ya aplicado (`scripts/mesa.py`, `--sheet-pad`) |
+
+### Prompt A — borde superior del desplegable → `design-src/colonial/hoja-borde.png`
+```
+A wide horizontal strip of cream cotton paper seen straight on from above. The TOP edge is softly deckled, irregular and feathered like hand-torn rag paper; the rest of the strip is flat, clean, evenly lit paper with very faint fiber texture. A very subtle soft shadow under the top edge. Centered, isolated on a pure flat white background, no text, no ink, no folds, no watermark. Panoramic 6:1 format.
+```
+
+### Prompt B — etiqueta de papel (buscador y categorías) → `design-src/colonial/etiqueta-papel.png`
+```
+A single blank rectangular slip of cream cotton paper with gently deckled, slightly irregular hand-torn edges on all four sides, flat clean paper surface with very faint fiber texture, a very soft thin shadow underneath, seen straight on from above, perfectly centered, isolated on a pure flat white background, no text, no ink, no folds, no watermark. Wide 3:1 format.
+```
+
+Cuando lleguen los dos, yo los proceso (`scripts/assets.py`: recorte del fondo blanco y WebP) y los conecto con `border-image` (9 cortes) para que el borde de papel se estire a cualquier tamaño sin deformarse, con tokens `--paper-edge` y `--paper-label`.
