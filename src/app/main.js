@@ -68,7 +68,7 @@ function compute() {
 // ── Chrome: chips, nav, avatar ─────────────────────────────────────────────
 function renderChrome() {
   const s = store.get();
-  render(el.chips, html`${CATEGORIES.map((c) => html`<button class="chip" data-cat="${c.id}" aria-pressed="${String(s.cats.has(c.id))}"><i class="chip__dot" data-cat="${c.id}"></i>${c.name}</button>`)}<button class="chip chip--toggle" data-open aria-pressed="${String(s.openNow)}">Abierto ahora</button>`);
+  render(el.chips, html`${CATEGORIES.map((c) => html`<button class="chip chip--medal" data-cat="${c.id}" aria-pressed="${String(s.cats.has(c.id))}"><img src="/brand/colonial/medallon-${c.id}.webp" alt="" width="64" height="64" draggable="false"><span>${c.name}</span></button>`)}<button class="chip chip--toggle" data-open aria-pressed="${String(s.openNow)}">Abierto ahora</button>`);
   const r = s.route.name;
   const items = [['#/', 'map', 'Explorar', ['explore', 'detail']], ['#/eventos', 'calendar', 'Eventos', ['events']], ['#/guardados', 'heart', 'Guardados', ['saved']], ['#/perfil', 'user', 'Perfil', ['profile', 'bizform', 'dash', 'admin', 'legal']]];
   render(el.nav, html`${items.map(([h, ic, label, names]) => html`<a href="${h}" ${names.includes(r) ? raw('aria-current="page"') : ''}>${raw(I[ic])}<span>${label}</span></a>`)}`);

@@ -233,9 +233,10 @@ body.app .phead h2 { font-size: var(--fs-h2); }
 /* ── Buscador y categorías: tipografía serif en el placeholder, chip activo en papel (no oscuro) ── */
 .searchcap__input { font-family: var(--font-title); font-weight: 500; }
 .searchcap__input::placeholder { font-family: var(--font-title); font-style: normal; }
-.chip { border-color: var(--rule); box-shadow: none; background: var(--surface); }
-.chip[aria-pressed="true"], .chip.is-on { background: var(--bg-muted); border-color: var(--text); color: var(--text); }
-.chip[aria-pressed="true"] .chip__dot { border-color: var(--bg-muted); }
+.chip { min-height: 44px; padding: 0 var(--sp-2) 0 var(--sp-1); gap: var(--sp-2); border: var(--cartela-bw) solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: var(--cartela) 14 fill / var(--cartela-bw) stretch; font: 600 var(--fs-xs)/1 var(--font-title); letter-spacing: .09em; text-transform: uppercase; text-shadow: 0 1px 0 var(--etch-hi); }
+.chip:hover { border-image-source: var(--cartela-on); }
+.chip[aria-pressed="true"], .chip.is-on { border-image-source: var(--cartela-on); color: var(--text); background: none; }
+.chip__dot, .chip[aria-pressed="true"] .chip__dot { border-color: var(--surface); }
 
 /* ── Papel de verdad: buscador = etiqueta con borde rasgado (9 cortes); desplegable móvil = hoja con borde superior rasgado ── */
 .searchcap { height: 64px; padding: 0 var(--sp-1); border: var(--label-bw) solid transparent; border-radius: 0; background: none; box-shadow: none; border-image: var(--paper-label) 40 fill / var(--label-bw) stretch; filter: var(--shadow-label-f); }
@@ -247,3 +248,15 @@ body.app .phead h2 { font-size: var(--fs-h2); }
   .panel { border-radius: 0; box-shadow: none; filter: var(--shadow-edge-f); }
   .panel::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--edge-h); background: var(--paper-edge) left bottom / auto 100% repeat-x; pointer-events: none; }
 }
+
+/* ── Medallones de categoría (chips superiores) ── */
+.chip--medal { flex-direction: column; justify-content: flex-start; gap: var(--sp-1); min-height: 0; padding: var(--sp-1); border: 0; border-image: none; background: none; text-shadow: none; letter-spacing: .04em; font-size: var(--fs-xs); min-width: calc(var(--medal-size) + var(--sp-4)); }
+.chip--medal img { width: var(--medal-size); height: var(--medal-size); display: block; filter: drop-shadow(0 2px 2px var(--etch-lo)); transition: transform var(--dur-snap, .15s) var(--ease-out, ease); }
+.chip--medal span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; overflow: visible; text-overflow: clip; font-size: var(--fs-xs); letter-spacing: 0; font-weight: 600; }
+.chip--medal:hover { border-image: none; }
+.chip--medal:hover img { transform: translateY(-2px); }
+.chip--medal[aria-pressed="true"], .chip--medal.is-on { border-image: none; background: none; }
+.chip--medal[aria-pressed="true"] img { transform: scale(1.08); filter: drop-shadow(0 0 0 var(--text)) drop-shadow(0 3px 3px var(--etch-lo)); }
+.chip--medal[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.chips { align-items: flex-start; flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--sp-3) * -1); padding: 0 var(--sp-3) var(--sp-2); }
+.chip--toggle { align-self: center; }
