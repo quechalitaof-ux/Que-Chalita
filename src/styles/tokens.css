@@ -158,6 +158,32 @@
   --etch-hi:              rgba(255,255,255,.85);    /* divisor grabado: borde de luz */
   --paper-edge:           url('/brand/colonial/hoja-borde.webp');       /* borde superior rasgado del desplegable (móvil) */
   --paper-label:          url('/brand/colonial/etiqueta-papel.webp');   /* etiqueta de papel del buscador (9 cortes) */
+  /* Botones: placas de papel/cera en 9 cortes (border-image). Los extremos (caps) conservan su proporción
+     al cambiar la altura; solo el centro se estira. Cortes (-t -r -b -l) en px sobre una imagen de 200 px de alto. */
+  --btn-h:                52px;                      /* alto estándar; .btn--sm y .btn--lg lo cambian */
+  --btn-h-sm:             44px;
+  --btn-h-lg:             60px;
+  --plate-src-h:          200;                       /* alto (px) con el que se exportaron las placas */
+  --plate-primary:        url('/brand/colonial/btn-primary.webp');
+  --plate-primary-t: 30; --plate-primary-r: 80; --plate-primary-b: 24; --plate-primary-l: 80;
+  --plate-secondary:      url('/brand/colonial/btn-secondary.webp');
+  --plate-secondary-t: 34; --plate-secondary-r: 64; --plate-secondary-b: 34; --plate-secondary-l: 64;
+  --plate-tertiary:       url('/brand/colonial/btn-tertiary.webp');
+  --plate-tertiary-t: 30; --plate-tertiary-r: 100; --plate-tertiary-b: 30; --plate-tertiary-l: 100;
+  --plate-special:        url('/brand/colonial/btn-special.webp');
+  --plate-special-t: 36; --plate-special-r: 200; --plate-special-b: 36; --plate-special-l: 56;
+  --plate-pad:            6px;                       /* aire extra entre el borde de la placa y el texto */
+  /* Pulsado 3D de los botones: tres estados (reposo / cursor encima / apretado) y sus tiempos, tomados de Josh Comeau */
+  --btn-lift-rest: 3px;   --btn-edge-rest: 4px;   --btn-cast-rest: 6px;
+  --btn-lift-hover: 5px;  --btn-edge-hover: 6px;  --btn-cast-hover: 11px;
+  --btn-lift-press: 1px;  --btn-edge-press: 1.5px; --btn-cast-press: 2px;
+  --btn-t-rest: 600ms;  --btn-t-hover: 250ms;  --btn-t-press: 34ms;
+  --btn-ease:        cubic-bezier(.3, .7, .4, 1);
+  --btn-ease-spring: cubic-bezier(.3, .7, .4, 1.5);
+  --btn-edge:         rgba(58, 36, 18, .62);      /* canto (grosor) de la placa */
+  --btn-edge-special: rgba(74, 6, 2, .8);         /* canto de la placa roja de cera */
+  --btn-rim:          rgba(255, 253, 247, .55);   /* luz en el borde superior */
+  --btn-cast:         rgba(28, 28, 28, .34);      /* sombra proyectada sobre el papel */
   --edge-h:               22px;
   --label-bw:             12px;                       /* grosor del borde de papel de la etiqueta */
   --shadow-edge-f:        drop-shadow(0 -3px 4px rgba(28,28,28,.16));
@@ -165,7 +191,10 @@
   --cartela:              url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M5%20.5H35A4.5%204.5%200%200%200%2039.5%205V35A4.5%204.5%200%200%200%2035%2039.5H5A4.5%204.5%200%200%200%20.5%2035V5A4.5%204.5%200%200%200%205%20.5Z%22%20fill=%22%23FFFDF7%22%20stroke=%22%233B2A1A%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M7%204H33A3%203%200%200%200%2036%207V33A3%203%200%200%200%2033%2036H7A3%203%200%200%200%204%2033V7A3%203%200%200%200%207%204Z%22%20fill=%22none%22%20stroke=%22%233B2A1A%22%20stroke-width=%22.7%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3C/svg%3E");      /* marco de cartela cartográfica: doble filete y esquinas ochavadas (9 cortes) */
   --cartela-on:           url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M5%20.5H35A4.5%204.5%200%200%200%2039.5%205V35A4.5%204.5%200%200%200%2035%2039.5H5A4.5%204.5%200%200%200%20.5%2035V5A4.5%204.5%200%200%200%205%20.5Z%22%20fill=%22%23EBDFC3%22%20stroke=%22%233B2A1A%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M7%204H33A3%203%200%200%200%2036%207V33A3%203%200%200%200%2033%2036H7A3%203%200%200%200%204%2033V7A3%203%200%200%200%207%204Z%22%20fill=%22none%22%20stroke=%22%233B2A1A%22%20stroke-width=%22.7%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%233B2A1A%22/%3E%3C/svg%3E");   /* ídem, categoría activa (papel más oscuro) */
   --cartela-bw:           7px;
-  --medal-size:           64px;       /* medallón de categoría (chips superiores) */
+  --medal-size:           clamp(48px, 15vw, 64px);       /* medallón de categoría (chips superiores) */
+  --wax-blank:            url('/brand/colonial/lacre-liso.webp');   /* me gusta: lacre sin sellar */
+  --wax-stamp:            url('/brand/colonial/lacre-sello.webp');  /* me gusta: lacre sellado con corazón */
+  --wax-size:             38px;
   --arch:                 46px;                      /* recorte en arco de las fotos de las fichas */
   --tab-w:                30px;                      /* pestaña para ocultar el panel (escritorio) */
   --stage-bg-portrait:    url('/brand/pergamino/pergamino-portrait.webp');
@@ -232,6 +261,69 @@
   --scene-iron:         #26282B;
   --scene-water:        #6FA3B0;
   --scene-pin-shadow:   #1C1C1C;
+}
+
+/* ==========================================================================
+   MODO OSCURO — "papel de noche". Se activa con <html data-theme="dark"> (interruptor del Perfil;
+   por defecto sigue el sistema). Solo redefine valores: ningún componente cambia.
+   Las texturas nocturnas se generan con scripts/noche.py.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper-hi:   #3A2F21;   /* fichas y campos */
+  --paper:      #2D2419;   /* panel y fondo (= relleno de las texturas -noche) */
+  --paper-2:    #362B1E;
+  --paper-3:    #43372A;
+  --rule:       #5A4B38;
+  --rule-soft:  #403528;
+
+  --text:          #F3EBDB;
+  --text-muted:    #BDB19B;
+  --primary:       #F0554A;     /* el rojo de marca, aclarado para leerse sobre fondo oscuro (4.6:1) */
+  --primary-hover: #FF7066;
+  --primary-soft:  #4A1E19;
+  --on-primary:    #1C1C1C;
+  --danger:        #FF7A6E;
+  --danger-soft:   #4A1E19;
+  --success:       #86D35F;
+  --success-soft:  #1F3318;
+  --warning:       #E8B84A;
+  --warning-soft:  #3F3114;
+  --focus:         #5AA2FF;
+  --scrim:         rgba(0, 0, 0, .62);
+  --btn-edge:         rgba(0, 0, 0, .72);
+  --btn-edge-special: rgba(0, 0, 0, .75);
+  --btn-rim:          rgba(255, 232, 190, .26);
+  --btn-cast:         rgba(0, 0, 0, .55);
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 2px 4px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.4);
+  --shadow-3: 0 4px 8px rgba(0,0,0,.3), 0 16px 40px rgba(0,0,0,.55);
+
+  /* texturas nocturnas */
+  --paper-edge:           url('/brand/colonial/hoja-borde-noche.webp');
+  --paper-label:          url('/brand/colonial/etiqueta-papel-noche.webp');
+  --plate-primary:        url('/brand/colonial/btn-primary-noche.webp');
+  --plate-tertiary:       url('/brand/colonial/btn-tertiary-noche.webp');
+  --stage-bg-portrait:    url('/brand/pergamino/pergamino-portrait-noche.webp');
+  --stage-bg-landscape:   url('/brand/pergamino/pergamino-landscape-noche.webp');
+  --cartela:              url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M5%20.5H35A4.5%204.5%200%200%200%2039.5%205V35A4.5%204.5%200%200%200%2035%2039.5H5A4.5%204.5%200%200%200%20.5%2035V5A4.5%204.5%200%200%200%205%20.5Z%22%20fill=%22%233A2F21%22%20stroke=%22%23C9B48F%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M7%204H33A3%203%200%200%200%2036%207V33A3%203%200%200%200%2033%2036H7A3%203%200%200%200%204%2033V7A3%203%200%200%200%207%204Z%22%20fill=%22none%22%20stroke=%22%23C9B48F%22%20stroke-width=%22.7%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3C/svg%3E");
+  --cartela-on:           url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M5%20.5H35A4.5%204.5%200%200%200%2039.5%205V35A4.5%204.5%200%200%200%2035%2039.5H5A4.5%204.5%200%200%200%20.5%2035V5A4.5%204.5%200%200%200%205%20.5Z%22%20fill=%22%23524433%22%20stroke=%22%23C9B48F%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M7%204H33A3%203%200%200%200%2036%207V33A3%203%200%200%200%2033%2036H7A3%203%200%200%200%204%2033V7A3%203%200%200%200%207%204Z%22%20fill=%22none%22%20stroke=%22%23C9B48F%22%20stroke-width=%22.7%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3C/svg%3E");
+  --art-ink:              var(--text);
+  --art-opacity:          .35;
+
+  /* mapa: aguadas nocturnas */
+  --map-ink:          #EADCC0;
+  --map-ink-soft:     #B79F7B;
+  --map-halo:         rgba(32, 25, 18, .85);
+  --map-water:        #2E4A52;
+  --map-water-ink:    #8DB3BB;
+  --map-park:         #34452B;
+  --map-building:     #4A3B2B;
+  --map-building-line:#6B563C;
+  --map-landuse:      #3A3022;
+  --map-road:         #6A5640;
+  --map-road-casing:  #17120D;
+  --map-road-minor:   #54442F;
 }
 
 @media (prefers-reduced-motion: reduce) {

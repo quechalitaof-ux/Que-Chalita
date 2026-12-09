@@ -1,6 +1,6 @@
 // Vistas del panel relacionadas con lugares: explorar, detalle, eventos, guardados.
 import { html, raw } from '../../lib/dom.js';
-import { I } from '../../lib/icons.js';
+import { I, likeHeart } from '../../lib/icons.js';
 import { CAT, catColor } from '../../config/categories.js';
 import { COPY } from '../../config/copy.js';
 import { weekTable, fmtDist, walkMin, distance, minutesUntil, DAY_NAMES } from '../../lib/geo.js';
@@ -70,7 +70,7 @@ export function detailView(p, s) {
       <img src="${cover(p)}" alt="Portada de ${p.name}" width="640" height="360">
       <button class="icon-btn is-back" data-act="back" aria-label="Volver">${raw(I.back)}</button>
       <button class="icon-btn is-share" data-act="share" data-id="${p.id}" aria-label="Compartir">${raw(I.share)}</button>
-      <button class="icon-btn is-fav" data-act="fav" data-id="${p.id}" aria-pressed="${String(fav)}" aria-label="${fav ? 'Quitar de guardados' : 'Guardar'}">${raw(I.heart)}</button>
+      <button class="icon-btn like is-fav" data-act="fav" data-id="${p.id}" aria-pressed="${String(fav)}" aria-label="${fav ? 'Quitar de guardados' : 'Guardar'}">${raw(likeHeart)}</button>
       <span class="seal" aria-hidden="true"></span>
       ${p.featured ? raw(`<span class="badge-crown detail__crown">${I.crown} Destacado</span>`) : ''}
     </div>

@@ -91,7 +91,6 @@ body.side-hidden .side__tab::before { transform: translateX(-2px) rotate(-135deg
   .side { display: flex; flex-direction: column; position: fixed; z-index: var(--z-sheet); left: 0; top: 0; bottom: 0; width: var(--panel-w); background: var(--panel-bg); box-shadow: var(--shadow-side), 1px 0 0 var(--rule); transition: transform var(--dur-3) var(--ease-out); }
   .topbar, .panel, .bottomnav { position: static; }
   .topbar { padding: var(--sp-4) var(--sp-4) 0; margin: 0; pointer-events: auto; flex: none; }
-  .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0 0 var(--sp-3); }
   .suggest { position: absolute; left: var(--sp-4); right: var(--sp-4); top: 76px; z-index: 5; }
   .panel { flex: 1; min-height: 0; height: auto; border-radius: 0; box-shadow: none; transform: none !important; touch-action: auto; border-top: 1px solid var(--border); }
   .panel__grab, .panel__hide { display: none; }
@@ -121,7 +120,6 @@ body.side-hidden .side__tab::before { transform: translateX(-2px) rotate(-135deg
 .pcard__title { font: 700 var(--fs-lg)/1.2 var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pcard__meta, .pcard__row { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; min-width: 0; font-size: var(--fs-sm); }
 .pcard__fav { position: absolute; top: 8px; right: 6px; }
-.pcard__fav[aria-pressed="true"] { color: var(--primary); } .pcard__fav[aria-pressed="true"] svg { fill: currentColor; }
 .pcard--skel { display: flex; gap: var(--sp-3); padding: var(--sp-2); }
 .badge-crown { padding: 3px 6px; } .badge-crown svg { width: 13px; height: 10px; }
 
@@ -148,7 +146,6 @@ body.side-hidden .side__tab::before { transform: translateX(-2px) rotate(-135deg
 .detail__hero img { width: 100%; height: 100%; object-fit: cover; }
 .detail__hero .icon-btn { position: absolute; top: var(--sp-3); background: var(--surface); box-shadow: var(--shadow-2); }
 .detail__hero .is-back { left: var(--sp-3); } .detail__hero .is-fav { right: var(--sp-3); } .detail__hero .is-share { right: 60px; }
-.detail__hero .is-fav[aria-pressed="true"] { color: var(--primary); } .detail__hero .is-fav[aria-pressed="true"] svg { fill: currentColor; }
 .detail__crown { position: absolute; left: var(--sp-3); bottom: var(--sp-3); }
 .detail__main { padding: var(--sp-5) var(--sp-4) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
 .detail h1 { font-size: var(--fs-h2); }
@@ -249,14 +246,49 @@ body.app .phead h2 { font-size: var(--fs-h2); }
   .panel::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--edge-h); background: var(--paper-edge) left bottom / auto 100% repeat-x; pointer-events: none; }
 }
 
-/* ── Medallones de categoría (chips superiores) ── */
-.chip--medal { flex-direction: column; justify-content: flex-start; gap: var(--sp-1); min-height: 0; padding: var(--sp-1); border: 0; border-image: none; background: none; text-shadow: none; letter-spacing: .04em; font-size: var(--fs-xs); min-width: calc(var(--medal-size) + var(--sp-4)); }
-.chip--medal img { width: var(--medal-size); height: var(--medal-size); display: block; filter: drop-shadow(0 2px 2px var(--etch-lo)); transition: transform var(--dur-snap, .15s) var(--ease-out, ease); }
-.chip--medal span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; overflow: visible; text-overflow: clip; font-size: var(--fs-xs); letter-spacing: 0; font-weight: 600; }
+/* ── Medallones de categoría (chips superiores): solo imagen, centrados ── */
+.chips { align-items: center; justify-content: center; flex-wrap: wrap; overflow: visible; margin: 0; padding: var(--sp-1) 0 var(--sp-2); gap: var(--sp-1); }
+.chip--medal { min-height: 0; padding: var(--sp-1); border: 0; border-image: none; background: none; }
+.chip--medal img { width: var(--medal-size); height: var(--medal-size); display: block; filter: drop-shadow(0 2px 2px var(--etch-lo)); transition: transform var(--dur-2) var(--ease-out); }
 .chip--medal:hover { border-image: none; }
 .chip--medal:hover img { transform: translateY(-2px); }
 .chip--medal[aria-pressed="true"], .chip--medal.is-on { border-image: none; background: none; }
-.chip--medal[aria-pressed="true"] img { transform: scale(1.08); filter: drop-shadow(0 0 0 var(--text)) drop-shadow(0 3px 3px var(--etch-lo)); }
-.chip--medal[aria-pressed="true"] span { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
-.chips { align-items: flex-start; flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--sp-3) * -1); padding: 0 var(--sp-3) var(--sp-2); }
-.chip--toggle { align-self: center; }
+.chip--medal[aria-pressed="true"] img { transform: scale(1.1); filter: drop-shadow(0 3px 3px var(--etch-lo)); }
+.chip--medal[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 22px; height: 3px; margin-left: -11px; border-radius: 2px; background: var(--text); }
+.chip--medal { position: relative; }
+/* "Abierto ahora": etiqueta de papel rasgado, igual que el buscador */
+.chip--toggle { align-self: center; min-height: 0; height: 52px; padding: 0 var(--sp-1); margin: var(--sp-1) 0 0; border: var(--label-bw) solid transparent; border-image: var(--paper-label) 40 fill / var(--label-bw) stretch; filter: var(--shadow-label-f); font: 600 var(--fs-xs)/1 var(--font-title); letter-spacing: .08em; text-transform: uppercase; text-shadow: none; }
+.chip--toggle:hover { border-image-source: var(--paper-label); }
+.chip--toggle[aria-pressed="true"] { border-image-source: var(--paper-label); background: none; color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; filter: var(--shadow-label-f) sepia(.35) brightness(.93); }
+
+/* ── Me gusta: corazón con relleno y confeti ───────────────────────────────
+   From Uiverse.io by waleedlh10 - https://uiverse.io/waleedlh10/modern-moth-61
+   MIT License, Copyright (c) catraco, catraco (Catraco), waleedlh10
+   Mismo dibujo y misma animación (0,5 s). Cambios: sin <input> (el botón ya trae aria-pressed), el color sale del tema
+   (--primary) y la animación solo corre al dar "me gusta" (clase .pop que pone main.js), no al volver a pintar la lista. */
+.like .like-ico { position: relative; display: grid; place-items: center; width: 24px; height: 24px; pointer-events: none; }
+.like .like-ico svg { position: absolute; }
+.like .outline, .like .filled { width: 100%; height: 100%; }
+.like .outline { fill: currentColor; }
+.like .filled { display: none; fill: var(--primary); }
+.like .celebrate { display: none; left: 50%; top: 50%; margin: -50px 0 0 -50px; overflow: visible; }
+.like .poly { stroke: var(--primary); fill: var(--primary); }
+.like[aria-pressed="true"] .outline { fill: var(--primary); }
+.like[aria-pressed="true"] .filled { display: block; }
+.like.pop .filled { animation: kfr-filled .5s; }
+.like.pop .celebrate { display: block; animation: kfr-celebrate .5s forwards; }
+@keyframes kfr-filled { 0% { opacity: 0; transform: scale(0); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes kfr-celebrate { 0% { transform: scale(0); } 50% { opacity: .8; } 100% { transform: scale(1.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .like.pop .filled, .like.pop .celebrate { animation: none; } .like.pop .celebrate { display: none; } }
+
+/* ── Me gusta como lacre: liso = sin guardar, sellado con corazón = guardado ── */
+.like .like-ico { width: var(--wax-size); height: var(--wax-size); }
+.like .like-ico svg { display: none !important; }
+.like .like-ico::before, .like .like-ico::after { content: ''; position: absolute; inset: 0; background: center / contain no-repeat; filter: drop-shadow(0 1px 1px var(--etch-lo)); }
+.like .like-ico::before { background-image: var(--wax-blank); opacity: .6; filter: grayscale(.55) drop-shadow(0 1px 1px var(--etch-lo)); }
+.like .like-ico::after { background-image: var(--wax-stamp); opacity: 0; transform: scale(.7) rotate(-8deg); }
+.like[aria-pressed="true"] .like-ico::before { opacity: 0; }
+.like[aria-pressed="true"] .like-ico::after { opacity: 1; transform: none; }
+.like.pop .like-ico::after { animation: kfr-stamp .45s var(--ease-spring); }
+@keyframes kfr-stamp { 0% { opacity: 0; transform: scale(1.9) rotate(-14deg); } 60% { opacity: 1; transform: scale(.9) rotate(-8deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .like.pop .like-ico::after { animation: none; } }

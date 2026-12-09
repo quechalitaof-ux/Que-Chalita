@@ -25,6 +25,7 @@ export async function createMap({ container, onSelect, onMoveEnd, onUserGesture,
 
   // Aguadas + tinta sepia sobre el pergamino (colores en tokens.css). En style.load: antes del primer dibujo, sin destello gris.
   map.once('style.load', () => applyColonial(map));
+  window.addEventListener('chalita:theme', () => { if (map.isStyleLoaded()) applyColonial(map); });   // modo claro/oscuro: se repintan las aguadas con los tokens --map-* del tema
   map.on('load', async () => {
     await addPinImages(map);
     map.addSource('places', { type: 'geojson', data: toGeo([]), cluster: true, clusterRadius: 42, clusterMaxZoom: 14 });

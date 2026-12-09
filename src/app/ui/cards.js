@@ -1,5 +1,5 @@
 import { html, raw } from '../../lib/dom.js';
-import { I } from '../../lib/icons.js';
+import { I, likeHeart } from '../../lib/icons.js';
 import { CAT, catColor, token } from '../../config/categories.js';
 import { openStatus, fmtDist, distance } from '../../lib/geo.js';
 
@@ -32,7 +32,7 @@ export function placeCard(p, { fav = false, from = null } = {}) {
         <div class="pcard__row">${statusEl(p)}${d != null ? html`<span class="t-muted t-sm">· ${fmtDist(d)}</span>` : ''}</div>
       </div>
     </a>
-    <button class="icon-btn pcard__fav" data-act="fav" data-id="${p.id}" aria-pressed="${String(fav)}" aria-label="${fav ? 'Quitar de guardados' : 'Guardar'}">${raw(I.heart)}</button>
+    <button class="icon-btn like pcard__fav" data-act="fav" data-id="${p.id}" aria-pressed="${String(fav)}" aria-label="${fav ? 'Quitar de guardados' : 'Guardar'}">${raw(likeHeart)}</button>
   </li>`;
 }
 

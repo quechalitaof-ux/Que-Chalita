@@ -3,7 +3,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
-const ALLOW = new Set(['src/styles/tokens.css']);
+// theme-switch.css: interruptor de Uiverse (MIT), una ilustración cerrada cuyos colores no son del tema de la app.
+const ALLOW = new Set(['src/styles/tokens.css', 'src/styles/theme-switch.css']);
 const bad = [];
 const walk = (d) => readdirSync(d).forEach((f) => {
   const p = join(d, f); if (statSync(p).isDirectory()) return walk(p);

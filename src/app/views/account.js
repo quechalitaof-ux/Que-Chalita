@@ -6,6 +6,7 @@ import { COPY } from '../../config/copy.js';
 import { APP } from '../../config/brand.js';
 import { auth, businesses, mode } from '../../services/backend/index.js';
 import { consent } from '../../services/analytics.js';
+import { themeSwitch } from '../../lib/theme.js';
 
 const AGES = ['Menos de 18', '18–24', '25–34', '35–44', '45 o más'];
 const TURNSTILE = import.meta.env.VITE_TURNSTILE_SITEKEY;
@@ -100,13 +101,14 @@ export async function view(route, ctx) {
   if (!u) return html`<div class="profile-hero"><img src="/brand/isotipo.webp" alt="Chalita: la ciudad en tus manos" width="160" height="164"><h2 class="t-h3">${COPY.welcome}</h2>
     <div style="display:grid;gap:8px;width:100%;max-width:340px"><button class="btn btn--primary btn--lg btn--block" data-act="open-auth" data-tab="up">Crear cuenta gratis</button><button class="btn btn--block" data-act="open-auth" data-tab="in">Ingresar</button></div></div>
     <div class="card card--pad" style="display:grid;gap:10px"><b class="t-h3" style="font-family:var(--font-display)">${COPY.bizInvite}</b><p class="t-muted t-sm">${COPY.bizSub}</p><a class="btn btn--accent" href="#/registrar">Registrar mi negocio</a></div>
-    <div class="menu-list" style="margin-top:12px"><button data-act="privacy-prefs">${raw(I.shield)}Mi privacidad</button><a href="#/legal/privacidad">${raw(I.info)}Cómo cuidamos tus datos</a></div>`;
+    <div class="menu-list" style="margin-top:12px"><div class="theme-row">${raw(I.moon)}<span>Modo oscuro<small>Descansa la vista de noche</small></span>${raw(themeSwitch())}</div><button data-act="privacy-prefs">${raw(I.shield)}Mi privacidad</button><a href="#/legal/privacidad">${raw(I.info)}Cómo cuidamos tus datos</a></div>`;
   const mine = await businesses.mine().catch(() => []);
   return html`<div class="profile-hero" style="padding-bottom:8px"><span class="avatar-btn is-in" style="width:72px;height:72px;font-size:28px">${(u.alias || '?').slice(0, 1).toUpperCase()}</span><div><h2 class="t-h3">${u.alias}</h2><p class="t-muted t-sm">${u.email}</p></div>${u.role === 'admin' ? raw('<span class="pill pill--ok">Equipo Chalita</span>') : ''}</div>
     <div class="menu-list">
       <a href="#/guardados">${raw(I.heart)}Mis guardados<span class="go">${raw(I.back.replace('m15 18-6-6 6-6', 'm9 18 6-6-6-6'))}</span></a>
       <a href="#/mi-negocio">${raw(I.store)}${mine.length ? 'Mi negocio' : 'Registrar mi negocio'}<span class="go">${raw(I.back.replace('m15 18-6-6 6-6', 'm9 18 6-6-6-6'))}</span></a>
       ${u.role === 'admin' ? html`<a href="#/admin">${raw(I.shield)}Panel del equipo<span class="go">${raw(I.back.replace('m15 18-6-6 6-6', 'm9 18 6-6-6-6'))}</span></a>` : ''}
+      <div class="theme-row">${raw(I.moon)}<span>Modo oscuro<small>Descansa la vista de noche</small></span>${raw(themeSwitch())}</div>
       <button data-act="privacy-prefs">${raw(I.eye)}Mi privacidad</button>
       <a href="#/legal/privacidad">${raw(I.info)}Cómo cuidamos tus datos</a>
       <button data-act="logout">${raw(I.logout)}Cerrar sesión</button>

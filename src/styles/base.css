@@ -34,29 +34,47 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .t-muted { color: var(--text-muted); }
 .t-sm { font-size: var(--fs-sm); } .t-xs { font-size: var(--fs-xs); }
 
-/* ── Botones (Montserrat 600, 13–15 px, píldora) ───────────────────────── */
+/* ── Botones: placas colonial en 9 cortes (ver tokens --plate-*) ────────── */
+/* Animación de pulsado 3D: se levanta al pasar el cursor, se hunde al tocar y vuelve con rebote al soltar.
+   Adaptada de Uiverse.io by zymantas-katinas - https://uiverse.io/zymantas-katinas/pink-lizard-56
+   MIT License, Copyright (c) Josh Comeau - https://www.joshwcomeau.com/animation/3d-button/, zymantas-katinas (Zymantas Katinas)
+   Aquí solo se toma el movimiento (tiempos y curvas); el aspecto es el de las placas de Chalita. El "canto" y la sombra
+   siguen la silueta de la placa (drop-shadow), así que no hace falta cambiar el HTML. */
 .btn {
-  --btn-bg: var(--surface); --btn-fg: var(--text); --btn-bd: var(--border-strong);
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  min-height: var(--tap); padding: 0 var(--sp-6); border-radius: var(--r-pill);
-  background: var(--btn-bg); color: var(--btn-fg); border: 1.5px solid var(--btn-bd);
-  font: 600 var(--fs-sm)/1 var(--font-display); letter-spacing: var(--ls-label); text-transform: uppercase; white-space: nowrap;
-  transition: transform var(--dur-2) var(--ease-out), background-color var(--dur-2), box-shadow var(--dur-2), border-color var(--dur-2);
-  -webkit-tap-highlight-color: transparent; user-select: none;
+  --p-img: var(--plate-secondary);
+  --p-t: var(--plate-secondary-t); --p-r: var(--plate-secondary-r); --p-b: var(--plate-secondary-b); --p-l: var(--plate-secondary-l);
+  --h: var(--btn-h);
+  --bw-t: calc(var(--h) * var(--p-t) / var(--plate-src-h)); --bw-r: calc(var(--h) * var(--p-r) / var(--plate-src-h));
+  --bw-b: calc(var(--h) * var(--p-b) / var(--plate-src-h)); --bw-l: calc(var(--h) * var(--p-l) / var(--plate-src-h));
+  --btn-fg: var(--text-inverse); --btn-shadow: 0 1px 2px var(--brand-ink);
+  position: relative; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  height: var(--h); min-width: var(--h);
+  border-style: solid; border-width: var(--bw-t) var(--bw-r) var(--bw-b) var(--bw-l); background: none; border-radius: 0;
+  border-image: var(--p-img) var(--p-t) var(--p-r) var(--p-b) var(--p-l) fill / var(--bw-t) var(--bw-r) var(--bw-b) var(--bw-l) stretch;
+  padding: 0 var(--plate-pad); color: var(--btn-fg); text-shadow: var(--btn-shadow);
+  font: 700 var(--fs-sm)/1 var(--font-display); letter-spacing: var(--ls-label); text-transform: uppercase; white-space: nowrap;
+  --lift: var(--btn-lift-rest); --edge: var(--btn-edge-rest); --cast: var(--btn-cast-rest); --bright: 1;
+  transform: translateY(calc(var(--lift) * -1));
+  filter: brightness(var(--bright)) drop-shadow(0 -1px 0 var(--btn-rim)) drop-shadow(0 var(--edge) 0 var(--btn-edge)) drop-shadow(0 var(--cast) calc(var(--cast) * .9) var(--btn-cast));
+  transition: transform var(--btn-t-rest) var(--btn-ease), filter var(--btn-t-rest) var(--btn-ease);
+  -webkit-tap-highlight-color: transparent; user-select: none; cursor: pointer;
 }
-.btn:hover { --btn-bd: var(--text); }
-.btn:active { transform: scale(.97); }
-.btn[disabled], .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
-.btn--primary { --btn-bg: var(--primary); --btn-fg: var(--on-primary); --btn-bd: var(--primary); box-shadow: inset 0 1px 0 var(--btn-hi), inset 0 -2px 0 var(--btn-lo), var(--shadow-1); }
-.btn--primary:hover { --btn-bg: var(--primary-hover); --btn-bd: var(--primary-hover); box-shadow: inset 0 1px 0 var(--btn-hi), inset 0 -2px 0 var(--btn-lo), var(--shadow-2); }
-.btn--accent { --btn-bg: var(--accent); --btn-fg: var(--on-accent); --btn-bd: var(--brand-gold-600); }
-.btn--ink { --btn-bg: var(--bg-inverse); --btn-fg: var(--text-inverse); --btn-bd: var(--bg-inverse); }
-.btn--ghost { --btn-bg: transparent; --btn-bd: transparent; }
-.btn--ghost:hover { --btn-bg: var(--bg-muted); --btn-bd: transparent; }
-.btn--sm { min-height: 36px; padding: 0 var(--sp-4); font-size: var(--fs-xs); }
-.btn--lg { min-height: 54px; padding: 0 var(--sp-8); font-size: var(--fs-md); }
-.btn--block { width: 100%; }
-.btn--icon { width: var(--tap); padding: 0; }
+.btn:active { --lift: var(--btn-lift-press); --edge: var(--btn-edge-press); --cast: var(--btn-cast-press); --bright: .94; transition-duration: var(--btn-t-press); transition-timing-function: linear; }
+@media (hover: hover) {   /* en pantallas táctiles no hay "pasar el cursor": evita que quede levantado tras tocar */
+  .btn:hover:not(:active) { --lift: var(--btn-lift-hover); --edge: var(--btn-edge-hover); --cast: var(--btn-cast-hover); --bright: 1.06; transition-duration: var(--btn-t-hover); transition-timing-function: var(--btn-ease-spring); }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition-duration: 0ms !important; } }
+.btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; filter: grayscale(.4); transform: none; }
+/* Variantes: solo cambian la placa, sus cortes y el color del texto */
+.btn--primary { --p-img: var(--plate-primary); --p-t: var(--plate-primary-t); --p-r: var(--plate-primary-r); --p-b: var(--plate-primary-b); --p-l: var(--plate-primary-l); --btn-fg: var(--text); --btn-shadow: 0 1px 0 var(--paper-hi); }
+.btn--ghost   { --p-img: var(--plate-tertiary); --p-t: var(--plate-tertiary-t); --p-r: var(--plate-tertiary-r); --p-b: var(--plate-tertiary-b); --p-l: var(--plate-tertiary-l); --btn-fg: var(--text); --btn-shadow: 0 1px 0 var(--paper-hi); }
+.btn--ink     { --p-img: var(--plate-secondary); --p-t: var(--plate-secondary-t); --p-r: var(--plate-secondary-r); --p-b: var(--plate-secondary-b); --p-l: var(--plate-secondary-l); }
+.btn--accent  { --btn-edge: var(--btn-edge-special); --p-img: var(--plate-special); --p-t: var(--plate-special-t); --p-r: var(--plate-special-r); --p-b: var(--plate-special-b); --p-l: var(--plate-special-l); padding-right: calc(var(--plate-pad) + 6px); }
+.btn--sm { --h: var(--btn-h-sm); font-size: var(--fs-xs); }
+.btn--lg { --h: var(--btn-h-lg); font-size: var(--fs-md); }
+.btn--block { display: flex; width: 100%; }
+.btn--icon { padding: 0; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 
 /* ── Chips de categoría: pin + NOMBRE siempre (a11y daltonismo, manual §08) */

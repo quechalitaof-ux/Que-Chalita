@@ -29,7 +29,7 @@ export async function view(route, ctx) {
 async function dashboard(route, ctx) {
   const mine = await businesses.mine();
   if (route.id) { const b = mine.find((x) => x.id === route.id); return form(b); }
-  if (!mine.length) return html`<div class="empty"><img src="/brand/isotipo.webp" alt="" width="140" height="144"><h3>Aún no tienes un negocio</h3><p>${COPY.bizInvite}</p><a class="btn btn--primary" href="#/registrar">Registrar mi negocio</a></div>`;
+  if (!mine.length) return html`<div class="empty"><img src="/brand/isotipo.webp" alt="" width="140" height="144"><h3>Aún no tienes un negocio</h3><p>${COPY.bizInvite}</p><a class="btn btn--accent" href="#/registrar">Registrar mi negocio</a></div>`;
   const cards = await Promise.all(mine.map(async (b) => {
     const st = b.status === 'approved' ? await stats(b.id).catch(() => null) : null;
     return html`<div class="card card--pad" style="display:grid;gap:12px">

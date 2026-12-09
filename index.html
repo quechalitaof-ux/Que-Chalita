@@ -10,6 +10,7 @@
   <meta property="og:description" content="El mapa de negocios y eventos de Sucre. Gratis para negocios y para ti.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_BO">
+  <script>try{var t=localStorage.getItem('chalita:theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').setAttribute('content','#2D2419')}}catch(e){}</script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -31,6 +32,7 @@
         <a href="#preguntas">Preguntas</a>
       </nav>
       <div class="nav__cta">
+        <span class="nav__theme" id="nav-theme"></span>
         <a class="btn btn--primary btn--sm" href="/app.html">Abrir el mapa</a>
         <button class="icon-btn nav__burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
@@ -119,7 +121,7 @@
           <h2 class="t-h1">Registra tu negocio gratis y que Sucre te encuentre</h2>
           <p class="t-lead">Perfil, menú, ubicación y contacto en un solo lugar. Sin costo de entrada ni de mantenimiento.</p>
           <ul class="ticks"><li>Tu perfil con logo, ubicación, WhatsApp y redes</li><li>Tres carpetas de fotos: menú y dos a tu gusto</li><li>Verificado por el equipo de Chalita en pocos pasos</li><li>Para emprendimientos y pequeñas empresas</li></ul>
-          <div class="biz__cta"><a class="btn btn--primary btn--lg" href="/app.html#/registrar">Registrar mi negocio</a><a class="btn btn--lg" href="#preguntas">Tengo dudas</a></div>
+          <div class="biz__cta"><a class="btn btn--accent btn--lg" href="/app.html#/registrar">Registrar mi negocio</a><a class="btn btn--lg" href="#preguntas">Tengo dudas</a></div>
         </div>
         <div class="plans">
           <article class="plan" data-reveal><span class="pill">Gratis</span><h3>Presencia en el mapa</h3><p class="t-muted">Para siempre. Lo básico para que te encuentren.</p><ul class="ticks ticks--sm"><li>Perfil con marca y ubicación</li><li>Contacto y redes</li><li>3 carpetas de imágenes</li></ul></article>

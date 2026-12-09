@@ -1,7 +1,11 @@
 import '../styles/base.css';
 import '../styles/landing.css';
+import { initTheme, themeSwitch } from '../lib/theme.js';
 
 document.documentElement.classList.add('js');
+initTheme();
+document.addEventListener('touchstart', () => {}, { passive: true });   // iOS Safari: sin esto :active no se dispara al tocar
+document.getElementById('nav-theme')?.insertAdjacentHTML('beforeend', themeSwitch());
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Navegación: sombra al hacer scroll + menú móvil

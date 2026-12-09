@@ -14,6 +14,10 @@ import { track, startAnalytics, consent } from '../services/analytics.js';
 import { createSheet } from './sheet.js';
 import { exploreView, eventsView, savedView, detailView } from './views/places.js';
 import { skeletonCards } from './ui/cards.js';
+import { initTheme } from '../lib/theme.js';
+
+// Animación del corazón: se dispara solo al dar "me gusta" (el panel se vuelve a pintar y el botón nuevo arranca con .pop)
+const popLike = (id) => document.querySelectorAll(`[data-act="fav"][data-id="${CSS.escape(id)}"]`).forEach((b) => { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 650); });
 
 const el = { panel: $('#panel'), body: $('#panel-body'), grab: $('#grab'), q: $('#q'), clear: $('#q-clear'), chips: $('#chips'), nav: $('#nav'), me: $('#me-btn'), suggest: $('#suggest'), fab: $('#mapfab') };
 const mqDesktop = matchMedia('(min-width: 900px)');
@@ -68,7 +72,7 @@ function compute() {
 // ── Chrome: chips, nav, avatar ─────────────────────────────────────────────
 function renderChrome() {
   const s = store.get();
-  render(el.chips, html`${CATEGORIES.map((c) => html`<button class="chip chip--medal" data-cat="${c.id}" aria-pressed="${String(s.cats.has(c.id))}"><img src="/brand/colonial/medallon-${c.id}.webp" alt="" width="64" height="64" draggable="false"><span>${c.name}</span></button>`)}<button class="chip chip--toggle" data-open aria-pressed="${String(s.openNow)}">Abierto ahora</button>`);
+  render(el.chips, html`${CATEGORIES.map((c) => html`<button class="chip chip--medal" data-cat="${c.id}" aria-label="${c.name}" title="${c.name}" aria-pressed="${String(s.cats.has(c.id))}"><img src="/brand/colonial/medallon-${c.id}.webp" alt="" width="64" height="64" draggable="false"></button>`)}<button class="chip chip--toggle" data-open aria-pressed="${String(s.openNow)}">Abierto ahora</button>`);
   const r = s.route.name;
   const items = [['#/', 'map', 'Explorar', ['explore', 'detail']], ['#/eventos', 'calendar', 'Eventos', ['events']], ['#/guardados', 'heart', 'Guardados', ['saved']], ['#/perfil', 'user', 'Perfil', ['profile', 'bizform', 'dash', 'admin', 'legal']]];
   render(el.nav, html`${items.map(([h, ic, label, names]) => html`<a href="${h}" ${names.includes(r) ? raw('aria-current="page"') : ''}>${raw(I[ic])}<span>${label}</span></a>`)}`);
@@ -192,6 +196,7 @@ const act = {
   async fav(_e, t) {
     const id = t.dataset.id, favs = new Set(store.get().favs), was = favs.has(id);
     was ? favs.delete(id) : favs.add(id); store.set({ favs }); renderPanel();
+    if (!was) popLike(id);
     try { await favorites.toggle(id); if (!was) { track('save', { place: id }); toast('Guardado ♥'); } }
     catch (err) { was ? favs.add(id) : favs.delete(id); store.set({ favs }); renderPanel(); toast(err.message); ctx.openAuth('in'); }
   },
@@ -225,8 +230,7 @@ on(document, 'click', '[data-act]', async (e, t) => {
   if (act[a]) { if (t.tagName === 'A' && a !== 'contact') e.preventDefault(); return act[a](e, t); }
   for (const m of Object.values(mods)) if (m.acts?.[a]) return m.acts[a](e, t, ctx);
 });
-// Tarjetas: el corazón vive fuera del enlace, pero evita que el clic navegue
-on(el.body, 'click', '.pcard__fav', (e) => e.stopPropagation());
+// Tarjetas: el corazón vive fuera del enlace, así que no navega; su clic lo atiende la delegación [data-act] de arriba.
 
 el.me.addEventListener('click', () => ctx.go('#/perfil'));
 
@@ -289,6 +293,8 @@ function showConsent() {
 
 // ── Arranque ───────────────────────────────────────────────────────────────
 async function boot() {
+  initTheme();
+  document.addEventListener('touchstart', () => {}, { passive: true });   // iOS Safari: sin esto :active no se dispara al tocar
   renderChrome(); render(el.body, html`<ul class="plist">${skeletonCards(6)}</ul>`);
   const qs = new URLSearchParams(location.search);
   if (qs.get('q')) { el.q.value = qs.get('q'); store.set({ q: qs.get('q') }); }
