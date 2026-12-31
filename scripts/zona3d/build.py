@@ -3,15 +3,19 @@ Chalita · datos para la Vista 3D de Sucre (Three.js) — se ejecuta una sola ve
 Entradas (datos abiertos, todas con licencia que permite este uso):
   · Overture Maps (edificios, calles, usos del suelo, árboles). Edificios de Google Open Buildings, Microsoft ML y OSM.
         Atribución: © Overture Maps Foundation / © OpenStreetMap contributors (ODbL) / Google Open Buildings / Microsoft.
-  · Terrain Tiles (Mapzen/AWS, formato Terrarium) para el relieve.
+  · Copernicus GLO-30 (Copernicus DEM, vía AWS Open Data, sin cuenta) para el relieve.
+Alturas de edificio: el atributo `height`/`num_floors` de Overture cuando existe (real); si no, una estimación
+  según el reglamento del centro histórico + distancia a la plaza (marcada como estimada, campo `real` del JSON).
 Salida: public/data/zona/  →  index.json, terrain.json y un JSON por zona (chunk) de 500 m x 500 m.
 La Vista 3D los carga zona por zona (lazy) y construye la geometría en el navegador, así el estilo se cambia en código/tokens.
 
-Uso:  python scripts/zona3d/build.py            (requiere: pip install overturemaps pillow numpy)
+Uso:  python scripts/zona3d/build.py        (requiere: pip install overturemaps pillow numpy rasterio)
 """
-import json, math, os, subprocess, sys, urllib.request, io
+import json, math, os, subprocess, sys
 import numpy as np
-from PIL import Image
+import rasterio
+from affine import Affine
+from rasterio.windows import Window, from_bounds
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, '.cache', 'zona3d')
@@ -45,44 +49,53 @@ def overture(kind, half):
     return json.load(open(path, encoding='utf-8'))['features']
 
 
-# ───────────────────────── relieve (Terrarium) ─────────────────────────
-Z = 13
+# ───────────────────────── relieve (Copernicus GLO-30, AWS Open Data) ─────────────────────────
+COP_BUCKET = 'https://copernicus-dem-30m.s3.amazonaws.com'
 
 
-def merc(lon, lat):
-    n = 256 * 2 ** Z
-    return (lon + 180) / 360 * n, (1 - math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat))) / math.pi) / 2 * n
+def cop_tile_name(lat, lon):                                         # tesela de 1°x1° que contiene (lat, lon)
+    la, lo = int(math.floor(lat)), int(math.floor(lon))
+    return f"{'S' if la < 0 else 'N'}{abs(la):02d}_00_{'W' if lo < 0 else 'E'}{abs(lo):03d}_00"
+
+
+def cop_window(half):                                                 # lee solo el recorte necesario (vsicurl: sin bajar la tesela entera)
+    t = cop_tile_name(LAT0, LON0)
+    cache = os.path.join(CACHE, f'copernicus_{t}_{half}.npz')
+    if os.path.exists(cache):
+        d = np.load(cache)
+        return d['arr'], Affine(*d['tr'])
+    url = f'/vsicurl/{COP_BUCKET}/Copernicus_DSM_COG_10_{t}_DEM/Copernicus_DSM_COG_10_{t}_DEM.tif'
+    w, s, e, n = bbox_deg(half)
+    with rasterio.open(url) as ds:
+        win = from_bounds(w, s, e, n, transform=ds.transform)
+        win = Window(math.floor(win.col_off) - 2, math.floor(win.row_off) - 2, math.ceil(win.width) + 5, math.ceil(win.height) + 5)
+        arr = ds.read(1, window=win, boundless=True, fill_value=np.nan).astype(np.float32)
+        tr = ds.window_transform(win)
+    np.savez(cache, arr=arr, tr=tuple(tr)[:6])
+    return arr, tr
 
 
 def build_terrain():
-    w, s, e, n = bbox_deg(T_HALF + 120)
-    x0, y1 = merc(w, s); x1, y0 = merc(e, n)
-    tx0, tx1, ty0, ty1 = int(x0 // 256), int(x1 // 256), int(y0 // 256), int(y1 // 256)
-    mos = np.zeros(((ty1 - ty0 + 1) * 256, (tx1 - tx0 + 1) * 256), np.float32)
-    for tx in range(tx0, tx1 + 1):
-        for ty in range(ty0, ty1 + 1):
-            p = os.path.join(CACHE, f'terr_{Z}_{tx}_{ty}.png')
-            if not os.path.exists(p):
-                urllib.request.urlretrieve(f'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{Z}/{tx}/{ty}.png', p)
-            a = np.array(Image.open(p).convert('RGB')).astype(np.float32)
-            mos[(ty - ty0) * 256:(ty - ty0 + 1) * 256, (tx - tx0) * 256:(tx - tx0 + 1) * 256] = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+    arr, tr = cop_window(T_HALF + 120)
+    inv = ~tr
 
-    def sample(lon, lat):
-        px, py = merc(lon, lat); px -= tx0 * 256; py -= ty0 * 256
-        i, j = int(py), int(px); fy, fx = py - i, px - j
-        return (mos[i, j] * (1 - fx) * (1 - fy) + mos[i, j + 1] * fx * (1 - fy) + mos[i + 1, j] * (1 - fx) * fy + mos[i + 1, j + 1] * fx * fy)
+    def sample(lon, lat):                                              # bilinear sobre el recorte Copernicus (EPSG:4326, lon/lat directos)
+        col, row = inv * (lon, lat)
+        j, i = int(col), int(row); fx, fy = col - j, row - i
+        i = min(max(i, 0), arr.shape[0] - 2); j = min(max(j, 0), arr.shape[1] - 2)
+        return float(arr[i, j] * (1 - fx) * (1 - fy) + arr[i, j + 1] * fx * (1 - fy) + arr[i + 1, j] * (1 - fx) * fy + arr[i + 1, j + 1] * fx * fy)
 
     g = np.zeros((T_N, T_N), np.float32)
     for r in range(T_N):
         for c in range(T_N):
             x = -T_HALF + 2 * T_HALF * c / (T_N - 1); z = -T_HALF + 2 * T_HALF * r / (T_N - 1)
             g[r, c] = sample(LON0 + x / KX, LAT0 - z / KZ)
-    k = np.pad(g, 1, mode='edge')                                    # suaviza el ruido del DEM (3x3)
+    k = np.pad(g, 1, mode='edge')                                    # suaviza el ruido del DEM (3x3); GLO-30 es un DSM: incluye techos y copas de árbol
     g = (k[:-2, 1:-1] + k[2:, 1:-1] + k[1:-1, :-2] + k[1:-1, 2:] + 4 * k[1:-1, 1:-1]) / 8
     base = float(g[T_N // 2, T_N // 2])
     rel = g - base
-    json.dump({'half': T_HALF, 'n': T_N, 'base': round(base, 1), 'h': [int(round(v * DM)) for v in rel.ravel()]}, open(os.path.join(OUT, 'terrain.json'), 'w'), separators=(',', ':'))
-    print('relieve: base %.0f m, rango %.0f..%.0f m' % (base, rel.min(), rel.max()))
+    json.dump({'half': T_HALF, 'n': T_N, 'base': round(base, 1), 'h': [int(round(v * DM)) for v in rel.ravel()]}, open(os.path.join(OUT, 'terrain.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+    print('relieve (Copernicus GLO-30): base %.0f m, rango %.0f..%.0f m' % (base, rel.min(), rel.max()))
     return rel
 
 
@@ -147,8 +160,10 @@ def main():
     def bag(ij):
         return chunks.setdefault(ij, {'b': [], 'r': [], 'p': [], 't': []})
 
-    # edificios
-    n_all = 0
+    # edificios. Altura "real" = viene de un atributo medido/declarado (height o num_floors de Overture,
+    # que a su vez toma OSM/Microsoft/Google cuando lo traen); si no hay dato, se estima con el reglamento
+    # del centro histórico (2 plantas/8 m en el casco, más plantas lejos) y queda marcada como estimada (real=0).
+    n_all = n_real = 0
     for f in overture('building', HALF + 150):
         pr = f['properties']
         for ring in rings(f['geometry']):
@@ -167,11 +182,13 @@ def main():
             d = math.hypot(cx, cz)                                                       # pisos: casco colonial más bajo y homogéneo
             wts = [.35, .5, .15, 0] if d < 350 else [.5, .4, .1, 0] if d < 800 else [.7, .27, .03, 0]
             floors = int(rng.choice([1, 2, 3, 4], p=wts)) + (1 if area > 450 and rng.random() < .4 else 0)
+            real = 1 if (pr.get('height') or pr.get('num_floors')) else 0
             if pr.get('num_floors'): floors = int(pr['num_floors'])
             h = float(pr['height']) if pr.get('height') else floors * 3.1 + 0.4
+            n_real += real
             gz = min(ground(rel, px, pz) for px, pz in p)
-            bag(ij)['b'].append([int(gz * DM), int(h * DM), roof, int(ox * DM), int(oz * DM), int(hw * DM), int(hd * DM), int(a * 1000), ints(p)])
-    print('edificios:', n_all)
+            bag(ij)['b'].append([int(gz * DM), int(h * DM), roof, int(ox * DM), int(oz * DM), int(hw * DM), int(hd * DM), int(a * 1000), real, ints(p)])
+    print('edificios: %d (%d con altura real medida, %.0f%%)' % (n_all, n_real, 100 * n_real / max(n_all, 1)))
 
     # calles
     code = {'primary': 0, 'trunk': 0, 'secondary': 1, 'tertiary': 2, 'residential': 3, 'service': 3, 'unclassified': 3, 'pedestrian': 4, 'footway': 5, 'steps': 5, 'path': 5, 'living_street': 3}
@@ -220,11 +237,12 @@ def main():
     for (i, j), d in sorted(chunks.items()):
         name = f'c_{i}_{j}.json'
         s = json.dumps(d, separators=(',', ':'))
-        open(os.path.join(OUT, name), 'w').write(s); total += len(s)
+        open(os.path.join(OUT, name), 'w', encoding='utf-8').write(s); total += len(s)
         idx.append({'id': name[:-5], 'i': i, 'j': j, 'cx': -HALF + (i + .5) * CH, 'cz': -HALF + (j + .5) * CH, 'b': len(d['b'])})
     json.dump({'origin': {'lat': LAT0, 'lon': LON0}, 'ch': CH, 'half': HALF, 'dm': DM, 'chunks': idx,
-               'attribution': 'Edificios © Overture Maps (Google Open Buildings, Microsoft, OpenStreetMap contributors – ODbL); relieve: Mapzen Terrain Tiles'},
-              open(os.path.join(OUT, 'index.json'), 'w'), separators=(',', ':'))
+               'heights': {'n': n_all, 'real': n_real, 'realPct': round(100 * n_real / max(n_all, 1))},
+               'attribution': 'Edificios © Overture Maps (Google Open Buildings, Microsoft, OpenStreetMap contributors – ODbL); relieve © Copernicus DEM GLO-30 (Unión Europea / Copernicus)'},
+              open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8'), separators=(',', ':'))
     print('zonas:', len(idx), '| %.1f MB sin comprimir' % (total / 1e6))
 
 
