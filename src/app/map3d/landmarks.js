@@ -16,6 +16,7 @@ const SANFELIPE = [[-191.8, 247.4], [-152.5, 283.5], [-150.3, 285.5], [-124.6, 2
 const MERCADO = [[-18.2, -267.7], [-7.5, -259.6], [2.8, -272.6], [38.0, -244.5], [60.9, -272.4], [77.9, -294.7], [79.2, -296.9], [128.5, -258.0], [133.7, -264.6], [121.8, -273.9], [109.8, -293.4], [99.6, -306.0], [93.8, -299.1], [81.0, -309.1], [93.8, -326.4], [87.7, -331.6], [55.3, -357.4], [34.3, -331.8]];
 const RECOLETA_TORRE = { c: [622, 776], ang: 0.5 };
 const EIFFEL = [-489, -663];
+const SANFRANCISCO = [[60.2, -202.3], [74.1, -190.5], [108.6, -233.1], [95.0, -244.7], [61.4, -203.8]];   // huella real OSM/Overture (ODbL)
 
 const area = (p) => 0.5 * p.reduce((s, [x, z], i) => { const [x2, z2] = p[(i + 1) % p.length]; return s + x * z2 - x2 * z; }, 0);
 const ccw = (p) => (area(p) < 0 ? p.slice().reverse() : p);
@@ -33,12 +34,13 @@ function obb(p) {
 const R = (c, a, u, v) => { const ca = Math.cos(a), sa = Math.sin(a); return [c[0] + u * ca - v * sa, c[1] + u * sa + v * ca]; };
 
 /** Huellas que reemplazan a los edificios genéricos (centroide dentro = se omite). */
-export const footprints = [CATEDRAL, CASA, SANFELIPE, MERCADO].map(ccw);
+export const footprints = [CATEDRAL, CASA, SANFELIPE, MERCADO, SANFRANCISCO].map(ccw);
 export const skipBuilding = (x, z) => footprints.some((p) => inPoly(p, x, z)) || (Math.hypot(x - RECOLETA_TORRE.c[0], z - RECOLETA_TORRE.c[1]) < 6);
 export const skipPark = (x, z) => { const l = R([0, 0], 0, x - PLAZA.c[0], z - PLAZA.c[1]); return Math.hypot(l[0], l[1]) < 70; };
 export const LANDMARKS = [
   { id: 'plaza', name: 'Plaza 25 de Mayo', at: [9.4, 13.3] }, { id: 'catedral', name: 'Catedral Metropolitana', at: [-55, 90] },
   { id: 'casa', name: 'Casa de la Libertad', at: [-80, -38] }, { id: 'sanfelipe', name: 'San Felipe Neri', at: [-158, 250] },
+  { id: 'sanfrancisco', name: 'San Francisco', at: [80, -210] },
 ];
 
 /** Construye todos los monumentos en una malla. ctx = { pal, groundAt }. Devuelve { group, grow }. */
@@ -201,6 +203,48 @@ export function buildLandmarks(ctx) {
       const p = poly[i]; B.set({ m: M.PLASTER }); box(B, p[0], H + 1, p[1], 0.9, 2.6, 0.9, an, C.plaster, C.plaster);
       B.set({ m: M.ROOF }); pyramid(B, p[0], H + 3.6, p[1], 1.05, 1.05, 1.3, an, C.tile);
     }
+  }
+
+  /* ───────── San Francisco: fachada barroca sobria, dos torres desiguales (izquierda de 3 cuerpos y
+     cúpula, derecha de 2 cuerpos con la Campana de la Libertad) unidas por una espadaña ─────────
+     Huella real (OSM/Overture); altura y proporción de las torres estimadas de la descripción de la
+     Wikipedia en español (sin foto propia todavía — ver "fotos que me faltan" en PROGRESO.md). */
+  {
+    const poly = ccw(SANFRANCISCO), g = gmin(poly), H = g + 10.5, o = obb(poly);
+    start(g, [80, -210]);
+    B.set({ m: M.PLASTER }); walls(B, poly, g - 2.5, H, mixc(C.plaster, [0, 0, 0], 0.22), C.plaster);
+    const L = Math.max(o.hu, o.hv) * 0.9, W = Math.min(o.hu, o.hv) * 0.8, ang = o.hu >= o.hv ? o.a : o.a + Math.PI / 2;
+    B.set({ m: M.ROOF }); gable(B, o.c[0], H, o.c[1], L, W, 4.4, ang, C.tile, C.plaster);
+    // fachada: el lado corto de la nave lleva las dos torres y, entre ellas, la espadaña (orientación
+    // estimada: la huella no deja claro cuál lado da a la calle — falta una foto para confirmarlo)
+    const E0 = poly[3], E1 = poly[4], fx = E1[0] - E0[0], fz = E1[1] - E0[1], fl = Math.hypot(fx, fz) || 1, ux = fx / fl, uz = fz / fl, nx = -uz, nz = ux;
+    const mid = [(E0[0] + E1[0]) / 2, (E0[1] + E1[1]) / 2], an = Math.atan2(uz, ux);
+    const inward = (mid[0] - o.c[0]) * nx + (mid[1] - o.c[1]) * nz < 0 ? 1 : -1;                   // normal que mira afuera de la iglesia
+    const front = (d) => [mid[0] + nx * d * inward, mid[1] + nz * d * inward];
+    const tower = (side, bodies, topH) => {                                                        // side: -1 izq (3 cuerpos+cúpula), 1 der (2 cuerpos)
+      const base = front(2.6), [tx, tz] = [base[0] + ux * side * 6.2, base[1] + uz * side * 6.2];
+      let y = g, s = 2.5;
+      for (let k = 0; k < bodies; k++) {
+        const h = k === 0 ? 5.5 : 4.2;
+        B.set({ m: M.PLASTER }); box(B, tx, y, tz, s, h, s, an, C.plaster, C.plaster);
+        B.set({ m: M.STONE }); for (const d of [-1, 1]) { const q = R([tx, tz], an, d * (s + 0.05), 0); box(B, q[0], y, q[1], 0.35, h, s * 0.9, an, C.stone, C.stoneL); }  // pilastras
+        y += h; s -= 0.35;
+      }
+      B.set({ m: M.PLASTER }); box(B, tx, y, tz, s + 0.4, 0.5, s + 0.4, an, C.stoneL, C.stoneL);     // cornisa de remate
+      B.set({ m: M.ROOF });
+      if (topH) lathe(B, tx, y + 0.5, tz, [[s, 0], [s, 0.3], [s * 0.7, 1.2], [s * 0.35, 2.2], [0, topH]], 14, C.tile);  // cúpula (torre izquierda)
+      else pyramid(B, tx, y + 0.5, tz, s, s, 2.6, an, C.tile);                                        // remate piramidal (torre derecha, más baja)
+      return [tx, tz, y + 0.5];
+    };
+    const [lx, lz] = tower(-1, 3, 3.4);
+    tower(1, 2, 0);
+    // espadaña: paño decorativo que une las torres en su primer cuerpo, con la silueta escalonada típica
+    const sp0 = front(2.6), spx0 = sp0[0] + ux * -3.2, spz0 = sp0[1] + uz * -3.2, spx1 = sp0[0] + ux * 3.2, spz1 = sp0[1] + uz * 3.2;
+    B.set({ m: M.PLASTER });
+    box(B, (spx0 + spx1) / 2, g + 5.5, (spz0 + spz1) / 2, 3.3, 2.2, 0.5, an, C.plaster, C.plaster);
+    box(B, (spx0 + spx1) / 2, g + 7.4, (spz0 + spz1) / 2, 2.0, 1.6, 0.5, an, C.plaster, C.plaster);
+    // puerta principal, entre las torres
+    B.set({ m: M.FLAT }); const doorC = front(0.3); box(B, doorC[0], g + 1.5, doorC[1], 1.5, 3.0, 0.3, an, C.wood, C.wood);
   }
 
   /* ───────── Mercado Central ───────── */
