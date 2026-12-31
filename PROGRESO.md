@@ -38,16 +38,27 @@ Reglas fijas: sin datos copiados de Google Maps/Street View (solo "mirar", nunca
 - [x] Verificado con `npm run check`, `npm run build` y un smoke test con Playwright + Chromium headless: el 3D carga sin errores de consola, el botón de alturas tiñe/destiñe correctamente y el toast muestra el % real. Screenshots revisados a mano (no se guardan en el repo).
 - [x] `docs/VISTA-3D.md` actualizado con la nueva fuente de relieve, el campo `real` y los pendientes vigentes.
 
+## Intento de ampliar el área (2026-12-31) — revertido, con hallazgo importante
+Probé subir `HALF`/`T_HALF` en `build.py` directamente. Costo de datos, nada preocupante:
+
+| Radio (±) | Edificios | Zonas | Árboles | Tamaño | Tiempo total |
+|---|---|---|---|---|---|
+| 1,5 km (actual) | 25 846 | 36 | 1 848 | 2,5 MB | — |
+| 2,5 km | 49 792 | 100 | 2 832 | 5,1 MB | 1m25s |
+| 4 km | 76 525 | 253 | 3 861 | 8,0 MB | 1m36s |
+
+**Pero lo revertí a 1,5 km antes de commitear los datos.** Razón: `SLAB = 1500` en `src/app/map3d/world.js` fija el tamaño de la "isla" visual del diorama (suelo, paredes de estrato, plinto) **sin importar cuántos datos haya** — `buildSlab()` recorta el relieve a esa ventana fija. Si se amplía solo `HALF` en `build.py`, las zonas más allá de 1,5 km igual se cargan (el gestor de zonas de `diorama.js` no filtra por `SLAB`) y se dibujan **flotando, sin suelo debajo**, porque la malla de terreno visible no llega hasta ahí. No es un problema nuevo de rendimiento: es que "más datos" y "isla más grande" son dos cambios distintos y hay que hacerlos juntos.
+
 ## Pendiente (por prioridad, no empezado todavía)
-- **P1 resto:** ampliar el área cubierta (hoy ±1,5 km desde Plaza 25 de Mayo) hacia el resto del casco urbano — aumentar `HALF`/`T_HALF` en `build.py` y volver a correr; medir cuánto tarda la descarga de Overture y el tamaño resultante antes de ir a la ciudad completa. Mostrar en pantalla la atribución (`index.json.attribution`) — hoy solo vive en el JSON, no se ve en la UI (gap legal ODbL). Confirmar con Overpass el conteo real de edificios con altura en toda Sucre (tarea para Pablo, ver su informe).
+- **P1 resto — ampliar cobertura (el paso real):** agrandar `SLAB` en `world.js` (ground mesh, paredes de estrato, plinto, filete dorado — todo lo que depende de esa constante) y recién después subir `HALF`/`T_HALF` en `build.py` a juego. Revisar de paso: costo de la malla de terreno más grande (hoy 171×171 puntos a 1,5 km; a 4 km con la misma resolución de 20 m serían 421×421 ≈ 177 k vértices solo para el suelo, more allá de lo que se ve hoy — puede que convenga bajar la resolución del relieve lejos del centro, o cargar el suelo también por zonas en vez de una sola malla). Probar en celular real antes de fijar el tamaño final. Mostrar en pantalla la atribución (`index.json.attribution`) — hoy solo vive en el JSON, no se ve en la UI (gap legal ODbL). Confirmar con Overpass el conteo real de edificios con altura en toda Sucre (tarea para Pablo, ver su informe).
 - **P2 Realismo:** materiales/tejas/paredes con texturas Poly Haven en vez de shader procedural puro; medir FPS/memoria en un celular real (hoy solo probado con GPU por software / Chromium headless).
 - **P3 Interactividad:** tocar un edificio del diorama (no solo negocios) para ver info básica; mejorar búsqueda/filtros dentro del 3D.
 - **P4 Panel de negocios como app separada:** nueva entrada (ej. `negocio.html` o subdominio) que comparta `src/services/backend` (cuentas/datos) con el mapa; hoy todo vive dentro de `app.html` (`views/business.js`, `views/admin.js`, `views/account.js`). Planificar separación de shell/router sin duplicar lógica de negocio.
 - **Legal/datos:** pedir a la Jefatura de Catastro de Sucre parcelas, pisos y usos (por escrito, con permiso de uso) — tarea para Pablo, no para la IA. Decidir si Chalita será comercial (cambia el cuidado con ODbL). Google Open Buildings 2.5D (altura medida real en toda la ciudad) requiere cuenta de Google Earth Engine/Cloud — no se integró sin autorización de Pablo.
 
 ## Siguiente paso exacto
-En `scripts/zona3d/build.py`, subir `HALF` (hoy 1500) y `T_HALF` (hoy 1700) en pasos moderados (p. ej. 2500/2700, luego 3500/3700…), correr `python scripts/zona3d/build.py` después de cada salto y anotar en este archivo: tiempo de descarga de Overture, tamaño final de `public/data/zona/` y si el diorama sigue fluido al entrar (zona por zona, carga perezosa). Cuando el tamaño/tiempo deje de ser razonable, parar ahí y documentar el límite alcanzado — no hace falta llegar a "toda la ciudad" de una sola vez.
-Luego: mostrar `index.json.attribution` en pantalla (requisito ODbL) — un texto pequeño visible solo en modo 3D, junto al botón de alturas.
+En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que depende de esa constante en `buildSlab()` (ventana de relieve, paredes de estrato por `BAND`, plinto y filete dorado a `S=SLAB+18`) y en `diorama.js` (recorte de pines `SLAB-25`, `radius()` con tope 2600). Probar primero con un valor intermedio (p. ej. 2500) antes de ir a 4000, y verificar con Playwright (como en esta sesión) que no haya zonas flotando ni caída de rendimiento. Recién después subir `HALF`/`T_HALF` en `build.py` al mismo valor y regenerar datos (ya medido: ~1,5 min, pocos MB, no es el cuello de botella).
+Aparte, más simple y sin esta dependencia: mostrar `index.json.attribution` en pantalla (requisito ODbL) — un texto pequeño visible solo en modo 3D, junto al botón de alturas.
 
 ## Notas técnicas de esta máquina
 - `rasterio` 1.4.4 instalado (vía pip) — permite leer los COG de Copernicus por HTTP sin GDAL aparte.
