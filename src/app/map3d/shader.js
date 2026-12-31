@@ -6,23 +6,30 @@ import { token } from '../../config/categories.js';
    2) superficie por material (aMat): ventanas, portones y balcones coloniales, tejas, sillería, adoquines, tierra.
    El detalle se desvanece con la distancia (fwidth) para no parpadear. Colores: tokens --scene-*. */
 
+/* Alturas reales vs. estimadas: un único objeto compartido (por referencia) entre todos los materiales del
+   diorama, así un cambio desde la UI (setShowEstimated) se ve en todas las zonas ya cargadas sin reconstruirlas. */
+export const showEst = { value: 0 };
+export const setShowEstimated = (on) => { showEst.value = on ? 1 : 0; };
+
 export const sceneUniforms = () => ({
   uGrow: { value: 3 },
   uGlass: { value: new THREE.Color(token('--scene-glass')) },
   uShutter: { value: new THREE.Color(token('--scene-shutter')) },
   uWood: { value: new THREE.Color(token('--scene-wood')) },
   uIron: { value: new THREE.Color(token('--scene-iron')) },
+  uEstColor: { value: new THREE.Color(token('--scene-estimated')) },
+  uShowEst: showEst,
 });
 
-const VERT_DECL = `uniform float uGrow; attribute float aBase; attribute float aDelay; attribute float aMat; attribute float aRnd;
-varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase;`;
+const VERT_DECL = `uniform float uGrow; attribute float aBase; attribute float aDelay; attribute float aMat; attribute float aRnd; attribute float aEst;
+varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst;`;
 const VERT_BODY = `
   float rr = clamp((uGrow - aDelay) / 0.9, 0.0, 1.0); rr = 1.0 - pow(1.0 - rr, 3.0);
   transformed.y = aBase + (transformed.y - aBase) * rr;
-  vWP = transformed; vWN = normal; vMat = aMat; vRnd = aRnd; vBase = aBase;`;
+  vWP = transformed; vWN = normal; vMat = aMat; vRnd = aRnd; vBase = aBase; vEst = aEst;`;
 
-const FRAG_DECL = `uniform vec3 uGlass; uniform vec3 uShutter; uniform vec3 uWood; uniform vec3 uIron;
-varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase;
+const FRAG_DECL = `uniform vec3 uGlass; uniform vec3 uShutter; uniform vec3 uWood; uniform vec3 uIron; uniform vec3 uEstColor; uniform float uShowEst;
+varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
@@ -92,9 +99,10 @@ export function sceneMaterial(shared, extra = {}) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_DECL}`).replace('#include <begin_vertex>', `#include <begin_vertex>${VERT_BODY}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_DECL}`).replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = surface(diffuseColor.rgb);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_DECL}`).replace('#include <color_fragment>',
+      `#include <color_fragment>\n  diffuseColor.rgb = surface(diffuseColor.rgb);\n  diffuseColor.rgb = mix(diffuseColor.rgb, uEstColor, uShowEst * (1.0 - vEst) * 0.5);`);
   };
-  m.customProgramCacheKey = () => 'chalita-diorama-v2';
+  m.customProgramCacheKey = () => 'chalita-diorama-v3';
   return m;
 }
 

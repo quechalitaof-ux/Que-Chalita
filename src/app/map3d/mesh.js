@@ -13,8 +13,8 @@ export const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1])
 export const hash = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
 
 export class MeshBuilder {
-  constructor() { this.pos = []; this.nor = []; this.col = []; this.base = []; this.dly = []; this.mat = []; this.rnd = []; this.s = { g: 0, d: 0, m: 0, r: 0 }; }
-  /** Estado que se aplica a las siguientes caras: g (base), d (retraso), m (material), r (azar). */
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.base = []; this.dly = []; this.mat = []; this.rnd = []; this.est = []; this.s = { g: 0, d: 0, m: 0, r: 0, est: 1 }; }
+  /** Estado que se aplica a las siguientes caras: g (base), d (retraso), m (material), r (azar), est (1 = altura real, 0 = estimada). */
   set(o) { Object.assign(this.s, o); return this; }
   triN(a, b, c, na, nb, nc, ca, cb = ca, cc = ca) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -25,7 +25,7 @@ export class MeshBuilder {
     this.nor.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
     this.col.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]);
     const s = this.s;
-    for (let i = 0; i < 3; i++) { this.base.push(s.g); this.dly.push(s.d); this.mat.push(s.m); this.rnd.push(s.r); }
+    for (let i = 0; i < 3; i++) { this.base.push(s.g); this.dly.push(s.d); this.mat.push(s.m); this.rnd.push(s.r); this.est.push(s.est); }
   }
   tri(a, b, c, n, ca, cb = ca, cc = ca) { this.triN(a, b, c, n, n, n, ca, cb, cc); }
   quad(a, b, c, d, n, ca, cb = ca, cc = cb, cd = ca) { this.tri(a, b, c, n, ca, cb, cc); this.tri(a, c, d, n, ca, cc, cd); }
@@ -35,7 +35,7 @@ export class MeshBuilder {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-    g.setAttribute('aBase', f(this.base)); g.setAttribute('aDelay', f(this.dly)); g.setAttribute('aMat', f(this.mat)); g.setAttribute('aRnd', f(this.rnd));
+    g.setAttribute('aBase', f(this.base)); g.setAttribute('aDelay', f(this.dly)); g.setAttribute('aMat', f(this.mat)); g.setAttribute('aRnd', f(this.rnd)); g.setAttribute('aEst', f(this.est));
     return g;
   }
 }

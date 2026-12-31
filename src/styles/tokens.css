@@ -261,6 +261,7 @@
   --scene-iron:         #26282B;
   --scene-water:        #6FA3B0;
   --scene-pin-shadow:   #1C1C1C;
+  --scene-estimated:    var(--brand-red);     /* marca los edificios sin altura medida (botón "Alturas") */
 }
 
 /* ==========================================================================

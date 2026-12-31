@@ -82,7 +82,7 @@ function renderChrome() {
 }
 const SVG = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const ICON3D = SVG('<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>'), ICON2D = SVG('<path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/>');
-el.fab.innerHTML = `<button class="icon-btn icon-btn--solid" data-fab="locate" aria-label="Mi ubicación">${I.locate}</button><button class="icon-btn icon-btn--solid" data-fab="surprise" aria-label="Sorpréndeme">${I.sparkle}</button><button class="icon-btn icon-btn--solid" data-fab="tilt" data-3d hidden aria-label="Inclinar la vista" title="Inclinar">${SVG('<path d="M4 17 12 7l8 10"/><path d="M4 21h16"/>')}</button><button class="icon-btn icon-btn--solid" data-fab="rotate" data-3d hidden aria-label="Girar la vista" title="Girar">${SVG('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>')}</button><button class="icon-btn icon-btn--solid" data-fab="3d" aria-pressed="false" aria-label="Ver Sucre en 3D" title="Sucre en 3D">${ICON3D}</button>`;
+el.fab.innerHTML = `<button class="icon-btn icon-btn--solid" data-fab="locate" aria-label="Mi ubicación">${I.locate}</button><button class="icon-btn icon-btn--solid" data-fab="surprise" aria-label="Sorpréndeme">${I.sparkle}</button><button class="icon-btn icon-btn--solid" data-fab="tilt" data-3d hidden aria-label="Inclinar la vista" title="Inclinar">${SVG('<path d="M4 17 12 7l8 10"/><path d="M4 21h16"/>')}</button><button class="icon-btn icon-btn--solid" data-fab="rotate" data-3d hidden aria-label="Girar la vista" title="Girar">${SVG('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>')}</button><button class="icon-btn icon-btn--solid" data-fab="alturas" data-3d hidden aria-pressed="false" aria-label="Marcar alturas estimadas" title="Alturas: real o estimada">${SVG('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>')}</button><button class="icon-btn icon-btn--solid" data-fab="3d" aria-pressed="false" aria-label="Ver Sucre en 3D" title="Sucre en 3D">${ICON3D}</button>`;
 
 on(el.chips, 'click', '[data-cat]', (e, t) => {
   if (!t.matches('button')) return;
@@ -239,8 +239,14 @@ on(el.fab, 'click', '[data-fab]', (e, t) => {
   const k = t.dataset.fab;
   if (k === 'locate') locate(); else if (k === 'surprise') surprise();
   else if (k === 'rotate') mapCtl?.rotate3D(); else if (k === 'tilt') mapCtl?.tilt3D();
-  else if (k === '3d') toggle3D();
+  else if (k === '3d') toggle3D(); else if (k === 'alturas') toggleEstimated(t);
 });
+function toggleEstimated(btn) {
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', String(on)); mapCtl?.markEstimated(on);
+  const h = mapCtl?.heights();
+  if (on && h) toast(`En rojo, lo estimado: ${100 - h.realPct}% de los edificios no tiene altura medida y se calculó con el reglamento del centro histórico.`);
+}
 async function toggle3D() {
   if (!mapCtl) return;
   try { await mapCtl.set3D(!mapCtl.is3D()); } catch (err) { console.error(err); toast('No pudimos armar el 3D en este dispositivo.'); mapCtl.set3D(false).catch(() => {}); }

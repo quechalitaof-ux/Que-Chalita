@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { palette, buildSlab, shadowPlane, buildChunk, SLAB } from './world.js';
 import { buildLandmarks, skipBuilding, skipPark } from './landmarks.js';
-import { pinMaterial } from './shader.js';
+import { pinMaterial, setShowEstimated } from './shader.js';
 import { pinSvgDataUrl } from '../map/pins.js';
 
 /* Sucre en 3D DENTRO del mapa: una capa personalizada de MapLibre dibujada con Three.js.
@@ -210,10 +210,13 @@ export async function createDiorama({ map, maplibregl, onPick }) {
     repaint();
   }
 
+  function markEstimated(on) { setShowEstimated(on); map.triggerRepaint(); }
+
   return {
-    layer, enter, leave, setPlaces, setSelected, pick, groundAt, slabPolygon, flyCam, adjust,
+    layer, enter, leave, setPlaces, setSelected, pick, groundAt, slabPolygon, flyCam, adjust, markEstimated,
     get on() { return visible; },
     get stats() { return { chunks: chunks.size, total, pins: pins.size }; },
+    get heights() { return index.heights; },
     internals: { scene, camera, renderer: () => renderer, chunks, lm },
   };
 }

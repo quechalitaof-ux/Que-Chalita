@@ -92,6 +92,8 @@ export async function createMap({ container, onSelect, onMoveEnd, onUserGesture,
     set3D, is3D: () => on3d,
     rotate3D(deg = 45) { if (dio?.on) dio.flyCam({ anchor: 'seen', bearing: map.getBearing() + deg }, 1.1); },
     tilt3D() { if (dio?.on) dio.flyCam({ anchor: 'seen', pitch: map.getPitch() > 40 ? 28 : 57 }, 1.0); },
+    markEstimated(on) { dio?.markEstimated(on); },
+    heights() { return dio?.heights; },
     setPlaces(list) { places = list; list.forEach((p) => byId.set(p.id, p)); dio?.setPlaces(list); whenReady(() => map.getSource('places').setData(toGeo(list))); },
     select(p, { fly = true, padding } = {}) {
       selId = p?.id ?? null; dio?.setSelected(selId);
