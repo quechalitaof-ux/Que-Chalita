@@ -106,6 +106,10 @@ Evaluado con criterio, no solo "porque lo pidió Pablo en ese orden". Conclusió
 
 **Si se retoma más adelante**, el plan concreto sería: (a) elegir 3-4 texturas tileable chicas (1K, CC0 de Poly Haven: `roof_tiles`, `white_plaster_02`, `cobblestone_floor_001`), comprimirlas a WebP ≤40 KB cada una; (b) añadir UV real solo a techos y calles primero (son las primitivas más simples de mapear: quads planos), dejando paredes procedurales (son las que más variedad necesitan, y el shader ya las resuelve bien); (c) medir peso y FPS en celular real antes de decidir si vale la pena para fachadas también. No se descarta, se pospone con criterio.
 
+### 6. Créditos en pantalla — hecho
+`src/app/map/map.js`: se suma `customAttribution` al `AttributionControl` de MapLibre que ya existía (antes solo mostraba lo del estilo OpenFreeMap/OSM). Al ser el mismo control persistente del mapa, se ve igual en 2D y en 3D — no hace falta un indicador aparte para la Vista 3D. Verificado leyendo el texto del panel de atribución expandido: `"Vista 3D: © Overture Maps Foundation, © OpenStreetMap contributors (ODbL), Google Open Buildings, Microsoft · Relieve: Copernicus DEM GLO-30 (UE/Copernicus) | OpenFreeMap © OpenMapTiles Data from OpenStreetMap"` — las dos fuentes aparecen juntas, como corresponde.
+**Nota:** hoy la app no muestra ninguna foto de Wikimedia Commons (los hitos de `landmarks.js` están modelados a mano, las fotos solo se usaron como referencia visual al programar, no se insertan en la app) — por eso no hay crédito de fotógrafo/licencia individual todavía. **Si en algún momento se agrega una foto real de Commons** (p. ej. en la ficha de un lugar turístico), hay que sumar su autor/licencia específica en ese momento, no alcanza con el crédito genérico de arriba.
+
 ### Orden de trabajo decidido para esta fase (por impacto visual observado, no por la lista original)
 1. Árboles con más variedad.
 2. Cielo + niebla de distancia (los tokens ya existen, falta conectar).

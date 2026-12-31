@@ -17,7 +17,12 @@ export async function createMap({ container, onSelect, onMoveEnd, onUserGesture,
     cooperativeGestures: false, localIdeographFontFamily: false,
   });
   map.touchZoomRotate.disableRotation();
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+  // Créditos: el control ya trae los del estilo (OpenFreeMap/OSM); se suman los de la Vista 3D (datos abiertos,
+  // ninguno de Google Maps/Street View) aunque el 3D no esté activo, para que estén siempre a un toque.
+  map.addControl(new maplibregl.AttributionControl({
+    compact: true,
+    customAttribution: 'Vista 3D: © Overture Maps Foundation, © OpenStreetMap contributors (ODbL), Google Open Buildings, Microsoft · Relieve: Copernicus DEM GLO-30 (UE/Copernicus)',
+  }), 'bottom-right');
 
   let ready = false, pending = [];
   const whenReady = (fn) => (ready ? fn() : pending.push(fn));
