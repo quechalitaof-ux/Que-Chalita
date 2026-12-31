@@ -56,9 +56,35 @@ Probé subir `HALF`/`T_HALF` en `build.py` directamente. Costo de datos, nada pr
 - **P4 Panel de negocios como app separada:** nueva entrada (ej. `negocio.html` o subdominio) que comparta `src/services/backend` (cuentas/datos) con el mapa; hoy todo vive dentro de `app.html` (`views/business.js`, `views/admin.js`, `views/account.js`). Planificar separación de shell/router sin duplicar lógica de negocio.
 - **Legal/datos:** pedir a la Jefatura de Catastro de Sucre parcelas, pisos y usos (por escrito, con permiso de uso) — tarea para Pablo, no para la IA. Decidir si Chalita será comercial (cambia el cuidado con ODbL). Google Open Buildings 2.5D (altura medida real en toda la ciudad) requiere cuenta de Google Earth Engine/Cloud — no se integró sin autorización de Pablo.
 
+## Fase 2 — Realismo y rendimiento en celular (2026-12-31, continúa)
+
+### Capturas base (antes de tocar nada)
+3 capturas con Playwright + Chromium headless, `?3d=1`, sin cambios: vista general (la que trae por defecto al entrar), plaza 25 de Mayo (un salto de cámara con `flyCam`) y una calle/plaza de cerca (otro salto, pitch dentro de `maxPitch=62`). FPS medido con Chromium headless (software, sin GPU real): **~2 fps** — no es una cifra absoluta útil (no hay aceleración por hardware en este entorno), pero sirve de referencia relativa para comparar antes/después en esta misma máquina.
+
+### Qué se ve más falso, de mayor a menor impacto
+1. **Árboles.** Son esferas/icosaedros verdes repetidos sin variación de forma real (ver `treeGeometry` en `world.js`): misma silueta "brócoli", incluso en tono. A media y corta distancia es lo que más rompe la ilusión — más que las fachadas, que a esa distancia ya se ven razonables (variación de color, ventanas/balcones por código).
+2. **Sin cielo real ni niebla de distancia.** El diorama es una capa sobre el mismo canvas del mapa, sin domo de cielo ni `scene.fog`; si la cámara mira hacia arriba se vería el fondo del mapa 2D, no un cielo. Dato curioso: `tokens.css` ya tiene `--scene-sky-top`, `--scene-sky-bottom` y `--scene-fog` definidos (para esto, se nota) pero **ningún archivo de `map3d/` los usa todavía** — quedó a medio hacer. Sin niebla, lo lejano no se "hunde" en la distancia: todo el casco se ve con la misma nitidez plana.
+3. **Fachadas.** Ya tienen variación de color y detalle por código (ventanas, balcón, portón), pero sin zócalo oscuro ni sombra de alero; de cerca se nota un poco plano y sin oclusión en las esquinas.
+4. **Monumentos.** Sorpresa positiva: la torre de la Catedral que sale en la foto de la plaza ya se ve bien (arcos, remate cónico). No es la prioridad más urgente comparado con árboles/cielo, pero conviene reforzar el que esté más pelado una vez atendido lo anterior.
+5. **Modo noche.** Hoy el diorama no reacciona al cambio de tema oscuro de la app (confirmé que ningún `--scene-*` se redefine en el bloque `:root[data-theme="dark"]` de `tokens.css`).
+6. **Texturas CC0 reales (teja/estuco/adoquín/piedra).** El material actual es 100 % procedural (shader con ruido, sin UV — `mesh.js` incluso borra el atributo `uv` de los árboles). Montar un pipeline de texturas de verdad es un cambio de arquitectura grande (hay que generar UVs por primitiva: cajas, techos a dos/cuatro aguas, muros con arcos…), no un ajuste rápido. Se evalúa aparte (ver más abajo) en vez de asumir que es lo primero que hay que hacer solo porque lo pidió Pablo en ese orden — las capturas dicen que los árboles y el cielo pesan más en "se ve falso" que la falta de textura de teja.
+
+### Orden de trabajo decidido para esta fase (por impacto visual observado, no por la lista original)
+1. Árboles con más variedad.
+2. Cielo + niebla de distancia (los tokens ya existen, falta conectar).
+3. Fachadas: zócalo, sombra de alero, oclusión en esquinas, más variedad de puertas/balcones.
+4. Modo noche sincronizado con el tema oscuro.
+5. Reforzar el monumento más pelado.
+6. Evaluar texturas CC0 reales (decisión documentada, puede quedar para otra sesión dado el costo).
+7. Veredas/jardines/fuentes de plaza, variedad de cerros — si alcanza el tiempo.
+8. Créditos en pantalla (OSM/Overture/Copernicus/OpenFreeMap + fuentes de fotos/texturas si se usan).
+9. Ampliar `SLAB` (world.js) y después `HALF` (build.py) — ya documentado en la Fase 1 que esto va al final porque es el cambio más riesgoso (toda la geometría de la "isla").
+
 ## Siguiente paso exacto
-En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que depende de esa constante en `buildSlab()` (ventana de relieve, paredes de estrato por `BAND`, plinto y filete dorado a `S=SLAB+18`) y en `diorama.js` (recorte de pines `SLAB-25`, `radius()` con tope 2600). Probar primero con un valor intermedio (p. ej. 2500) antes de ir a 4000, y verificar con Playwright (como en esta sesión) que no haya zonas flotando ni caída de rendimiento. Recién después subir `HALF`/`T_HALF` en `build.py` al mismo valor y regenerar datos (ya medido: ~1,5 min, pocos MB, no es el cuello de botella).
-Aparte, más simple y sin esta dependencia: mostrar `index.json.attribution` en pantalla (requisito ODbL) — un texto pequeño visible solo en modo 3D, junto al botón de alturas.
+Reemplazar `treeGeometry()` en `src/app/map3d/world.js` por una geometría con más variedad real (no solo una malla fija escalada distinto): 2-3 siluetas de copa distintas elegidas por hash del índice, tronco con leve inclinación/grosor variable, mezcla de verdes más amplia. Mantener instanciado (sin tocar `build.py` ni la red). Comparar capturas antes/después en los mismos 3 ángulos (`node shot3d.mjs` ya deja el script listo), medir FPS y el peso del bundle (`npm run build`), commit. Después seguir con cielo+niebla (sección "Orden de trabajo" arriba).
+
+### Nota sobre `SLAB`/ampliar el área (Fase 1, sigue pendiente)
+En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que depende de esa constante en `buildSlab()` (ventana de relieve, paredes de estrato por `BAND`, plinto y filete dorado a `S=SLAB+18`) y en `diorama.js` (recorte de pines `SLAB-25`, `radius()` con tope 2600). Probar primero con un valor intermedio (p. ej. 2500) antes de ir a 4000, y verificar con Playwright que no haya zonas flotando ni caída de rendimiento. Recién después subir `HALF`/`T_HALF` en `build.py` al mismo valor y regenerar datos (ya medido: ~1,5 min, pocos MB, no es el cuello de botella). Este paso queda al final de la Fase 2 a propósito.
 
 ## Notas técnicas de esta máquina
 - `rasterio` 1.4.4 instalado (vía pip) — permite leer los COG de Copernicus por HTTP sin GDAL aparte.
