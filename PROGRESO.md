@@ -174,3 +174,10 @@ En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que de
 - Sol más bajo y fuerte, menos luz de relleno (`diorama.js`).
 - Sin medir: rendimiento en celular y modo noche tras este cambio.
 - Siguiente: monumentos de la plaza con formas reales (faltan fotos en `design-src/fotos-sucre/`).
+
+## Landing profesional (rama `landing-profesional`, 2026-12-31)
+- Los 10 pasos (0–9) del encargo están hechos. HTML en `index.html`; estilos en `src/styles/landing.css` + tokens de la sección 7 de `tokens.css`.
+- JS en `src/landing/`: `landing.js` (menú, carrusel, preguntas, entradas, Lenis) y módulos que se cargan al acercarse su sección: `magnet.js`, `route.js` (GSAP Flip), `layers.js`, `cta.js`.
+- Las entradas son CSS; GSAP solo mueve lo ligado al scroll. Sin JS o con `prefers-reduced-motion` se ve todo, quieto.
+- Intro: clase `.intro` puesta por el `<head>`, 0,9 s, una vez por sesión (`sessionStorage chalita:intro`). Para volver a verla: pestaña nueva.
+- `_referencia/` sigue en disco y sin subir: no borrar sin permiso de Erick.

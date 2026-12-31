@@ -16,6 +16,7 @@ export default defineConfig({
           if (id.includes('maplibre-gl')) return 'vendor-map';
           if (id.includes('node_modules/three')) return 'vendor-three';
           if (id.includes('@supabase')) return 'vendor-supabase';
+          if (id.includes('gsap/Flip')) return 'vendor-flip';   // solo lo usa la ruta de "Cómo funciona"
           if (id.includes('gsap') || id.includes('lenis')) return 'vendor-motion';
         },
       },

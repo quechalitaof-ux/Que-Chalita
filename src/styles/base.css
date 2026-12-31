@@ -77,6 +77,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .btn--icon { padding: 0; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 
+/* ── Botón de ícono y píldora de estado (app y landing) ─────────────────── */
+.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--text); transition: background-color var(--dur-2), transform var(--dur-2) var(--ease-out); flex: none; }
+.icon-btn:hover { background: var(--bg-muted); } .icon-btn:active { transform: scale(.9); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn--solid { background: var(--surface); box-shadow: var(--shadow-2); width: 44px; height: 44px; }
+.pill { font: 700 var(--fs-xs)/1 var(--font-display); padding: 5px 9px; border-radius: var(--r-pill); background: var(--bg-muted); text-transform: uppercase; letter-spacing: var(--ls-label); }
+.pill--pending { background: var(--warning-soft); color: var(--warning); } .pill--ok { background: var(--success-soft); color: var(--success); }
+
 /* ── Chips de categoría: pin + NOMBRE siempre (a11y daltonismo, manual §08) */
 .chip {
   display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 40px; padding: 0 var(--sp-4) 0 var(--sp-3);

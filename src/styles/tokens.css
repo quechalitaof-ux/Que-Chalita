@@ -263,6 +263,37 @@
   --scene-water:        #6FA3B0;
   --scene-pin-shadow:   #1C1C1C;
   --scene-estimated:    var(--brand-red);     /* marca los edificios sin altura medida (botón "Alturas") */
+
+  /* ── 7 · LANDING ───────────────────────────────────────────────────── */
+  --fs-menu:       clamp(2.1rem, 11.4vw, 4.5rem);          /* enlaces del menú a pantalla completa */
+  --fs-cta:        clamp(2.25rem, 7vw, 5.5rem);          /* "¿Ya viste" del cierre */
+  --shine:         var(--brand-white);                   /* brillo que recorre el borde del plan Premium */
+  --shine-edge:    var(--brand-gold-600);
+  --route-pin-w:   36px;  --route-pin-h: 48px;
+  --layer-peek:    16px;                                 /* cuánto asoma cada capa de privacidad en la pila */
+  /* Mapa dentro de las letras del cierre: siempre de día, para que se lea sobre el rojo en ambos temas */
+  --win-bg:        #FFFDF7;
+  --win-park:      #CFDDB4;
+  --win-water:     #A9CBD0;
+  --win-street:    #E6D6B2;
+  /* Landing "Sucre se despliega como un mapa de papel" (landing-cine.css + src/landing/) */
+  --fs-hero-xl:    clamp(3.25rem, 8.6vw, 8.25rem);
+  --fs-count:      clamp(6rem, 24vw, 20rem);             /* contador de la intro */
+  --foto-gastronomia:     url('/brand/landing/foto-gastronomia.webp');      /* autores y licencias: docs/CREDITOS-FOTOS.md */
+  --foto-entretenimiento: url('/brand/landing/foto-entretenimiento.webp');
+  --foto-turismo:         url('/brand/landing/foto-turismo.webp');
+  --foto-deporte:         url('/brand/landing/foto-deporte.webp');
+  --foto-eventos:         url('/brand/landing/foto-eventos.webp');
+  --street-thin:   var(--rule);
+  --street-wide:   color-mix(in srgb, var(--rule) 70%, var(--map-road-casing));
+  --burn-warm:     #C88A45;                              /* borde de papel quemado: tostado, carbón, brasa y llama */
+  --burn-char:     #1A0F08;
+  --burn-ember:    #FF5A12;
+  --burn-hot:      #FFD75E;
+  --cats-bg:       #1C1C1C;                              /* mesa sobre la que caen las categorías (tinta) */
+  --glow-gold:     0 0 40px rgba(252, 206, 5, .55);
+  --shadow-card:   0 30px 60px rgba(0, 0, 0, .42), 0 8px 18px rgba(0, 0, 0, .3);
+  --phone-shell:   #2B2622;
 }
 
 /* ==========================================================================
@@ -310,6 +341,7 @@
   --stage-bg-landscape:   url('/brand/pergamino/pergamino-landscape-noche.webp');
   --cartela:              url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M5%20.5H35A4.5%204.5%200%200%200%2039.5%205V35A4.5%204.5%200%200%200%2035%2039.5H5A4.5%204.5%200%200%200%20.5%2035V5A4.5%204.5%200%200%200%205%20.5Z%22%20fill=%22%233A2F21%22%20stroke=%22%23C9B48F%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M7%204H33A3%203%200%200%200%2036%207V33A3%203%200%200%200%2033%2036H7A3%203%200%200%200%204%2033V7A3%203%200%200%200%207%204Z%22%20fill=%22none%22%20stroke=%22%23C9B48F%22%20stroke-width=%22.7%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3C/svg%3E");
   --cartela-on:           url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2040%2040%22%3E%3Cpath%20d=%22M5%20.5H35A4.5%204.5%200%200%200%2039.5%205V35A4.5%204.5%200%200%200%2035%2039.5H5A4.5%204.5%200%200%200%20.5%2035V5A4.5%204.5%200%200%200%205%20.5Z%22%20fill=%22%23524433%22%20stroke=%22%23C9B48F%22%20stroke-width=%221%22/%3E%3Cpath%20d=%22M7%204H33A3%203%200%200%200%2036%207V33A3%203%200%200%200%2033%2036H7A3%203%200%200%200%204%2033V7A3%203%200%200%200%207%204Z%22%20fill=%22none%22%20stroke=%22%23C9B48F%22%20stroke-width=%22.7%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%222.6%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%222.6%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3Ccircle%20cx=%2237.4%22%20cy=%2237.4%22%20r=%221.1%22%20fill=%22%23C9B48F%22/%3E%3C/svg%3E");
+  --street-wide:          color-mix(in srgb, var(--rule) 60%, var(--text));
   --art-ink:              var(--text);
   --art-opacity:          .35;
 

@@ -10,16 +10,36 @@
   <meta property="og:description" content="El mapa de negocios y eventos de Sucre. Gratis para negocios y para ti.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_BO">
-  <script>try{var t=localStorage.getItem('chalita:theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').setAttribute('content','#2D2419')}}catch(e){}</script>
+  <script>try{var t=localStorage.getItem('chalita:theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').setAttribute('content','#2D2419')}}catch(e){}
+  try{if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('chalita:intro')){sessionStorage.setItem('chalita:intro','1');document.documentElement.classList.add('intro');setTimeout(function(){document.documentElement.classList.add('intro-done')},8000)}}catch(e){}</script>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="preload" as="image" href="/brand/isotipo.webp" type="image/webp">
+  <link rel="preload" as="image" href="/brand/landing/manos.webp" type="image/webp">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Chalita","description":"Mapa de negocios y eventos de Sucre, Bolivia","inLanguage":"es-BO"}</script>
+  <link rel="stylesheet" href="/src/styles/base.css">
+  <link rel="stylesheet" href="/src/styles/landing.css">
+  <link rel="stylesheet" href="/src/styles/landing-cine.css">
   <script type="module" src="/src/landing/landing.js"></script>
 </head>
 <body class="landing">
   <a class="skip" href="#main">Saltar al contenido</a>
+  <!-- Intro (una vez por sesión; la clase .intro la pone el <head>). La anima src/landing/intro.js -->
+  <div class="cine" id="cine">
+    <div class="cine__art" aria-hidden="true">
+      <img class="cine__foto" alt="" data-src="/brand/landing/sucre-aerea.webp">
+      <div class="cine__grid"></div>
+      <svg class="cine__map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg>
+      <span class="cine__pin" data-cat="gastronomia"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><span class="cine__pin" data-cat="entretenimiento"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><span class="cine__pin" data-cat="turismo"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><span class="cine__pin" data-cat="deporte"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><span class="cine__pin" data-cat="eventos"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span>
+      <img class="cine__corona" src="/brand/landing/corona.webp" alt="" width="720" height="738">
+      <span class="cine__num">0</span>
+    </div>
+    <button class="cine__skip" type="button">Saltar</button>
+  </div>
+  <!-- Pin guía: acompaña todo el recorrido (src/landing/guide.js) -->
+  <div class="guide" id="guide" aria-hidden="true"><span><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span></div>
+  <!-- Transición 2: cinco capas de color -->
+  <div class="sweep" id="sweep" aria-hidden="true"><div data-cat="gastronomia"><img src="/brand/colonial/medallon-gastronomia.webp" alt="" width="256" height="256" loading="lazy"><b>Gastronomía</b></div><div data-cat="entretenimiento"><img src="/brand/colonial/medallon-entretenimiento.webp" alt="" width="256" height="256" loading="lazy"><b>Entretenimiento</b></div><div data-cat="turismo"><img src="/brand/colonial/medallon-turismo.webp" alt="" width="256" height="256" loading="lazy"><b>Turismo</b></div><div data-cat="deporte"><img src="/brand/colonial/medallon-deporte.webp" alt="" width="256" height="256" loading="lazy"><b>Deporte</b></div><div data-cat="eventos"><img src="/brand/colonial/medallon-eventos.webp" alt="" width="256" height="256" loading="lazy"><b>Eventos</b></div></div>
 
   <header class="nav" id="nav">
     <div class="container nav__in">
@@ -33,39 +53,56 @@
       </nav>
       <div class="nav__cta">
         <span class="nav__theme" id="nav-theme"></span>
-        <a class="btn btn--primary btn--sm" href="/app.html">Abrir el mapa</a>
-        <button class="icon-btn nav__burger" id="burger" aria-label="Menú" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        <span class="magnet nav__open" data-magnet><a class="btn btn--primary btn--sm" href="/app.html">Abrir el mapa</a></span>
+        <button class="icon-btn nav__burger" id="burger" type="button" aria-label="Menú" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
   </header>
 
+  <!-- Menú a pantalla completa (celular): <dialog> nativo, con foco atrapado y tecla Escape -->
+  <dialog class="menu" id="menu" aria-label="Menú">
+    <div class="menu__in">
+      <div class="menu__top container"><a class="nav__logo logo" href="/" aria-label="Chalita, inicio"><img src="/brand/logo.webp" alt="Chalita" width="139" height="36"></a><button class="icon-btn nav__burger" type="button" data-menu-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <nav class="menu__links container" aria-label="Secciones">
+        <a href="#categorias" style="--i:0"><span>Categorías</span></a>
+        <a href="#como" style="--i:1"><span>Cómo funciona</span></a>
+        <a href="#negocios" style="--i:2"><span>Para negocios</span></a>
+        <a href="#privacidad" style="--i:3"><span>Privacidad</span></a>
+        <a href="#preguntas" style="--i:4"><span>Preguntas</span></a>
+      </nav>
+      <div class="menu__foot container"><div class="menu__theme"><span>Modo oscuro</span><span id="menu-theme"></span></div><a class="btn btn--accent btn--lg" href="/app.html">Abrir el mapa</a></div>
+    </div>
+  </dialog>
+
   <main id="main">
     <!-- ───────── HERO ───────── -->
-    <section class="hero container">
+    <section class="hero container" id="portada">
       <div class="hero__copy">
-        <span class="eyebrow" data-hero>Mapa de Sucre</span>
-        <h1 class="t-hero" data-hero>¿Ya viste <span class="hl">Chalita</span>?</h1>
-        <p class="t-lead hero__lead" data-hero>Descubre dónde comer, salir, pasear, hacer deporte y qué eventos hay en Sucre hoy. Todo en un solo mapa, gratis.</p>
-        <form class="capsule" action="/app.html" method="get" role="search" data-hero>
+        <span class="eyebrow" data-hero style="--i:0">Mapa de Sucre</span>
+        <h1 class="t-hero" data-hero style="--i:1">¿Ya viste <span class="hl">Chalita</span>?</h1><i class="guide-at" data-guide="hero" aria-hidden="true"></i>
+        <p class="t-lead hero__lead" data-hero style="--i:2">Descubre dónde comer, salir, pasear, hacer deporte y qué eventos hay en Sucre hoy. Todo en un solo mapa, gratis.</p>
+        <div class="finder" id="finder" data-hero style="--i:3"><form class="capsule" action="/app.html" method="get" role="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <label class="sr-only" for="hq">Buscar en Chalita</label>
           <input id="hq" name="q" type="search" placeholder="¿Qué se te antoja?" autocomplete="off" enterkeyhint="search">
-          <button class="btn btn--primary" type="submit">Buscar</button>
+          <span class="magnet" data-magnet><button class="btn btn--primary" type="submit">Buscar</button></span>
         </form>
-        <ul class="quick" aria-label="Categorías rápidas" data-hero>
-          <li><a class="chip" href="/app.html?cat=gastronomia"><i class="chip__dot" data-cat="gastronomia"></i>Gastronomía</a></li>
-          <li><a class="chip" href="/app.html?cat=entretenimiento"><i class="chip__dot" data-cat="entretenimiento"></i>Entretenimiento</a></li>
-          <li><a class="chip" href="/app.html?cat=turismo"><i class="chip__dot" data-cat="turismo"></i>Turismo</a></li>
-          <li><a class="chip" href="/app.html?cat=deporte"><i class="chip__dot" data-cat="deporte"></i>Deporte</a></li>
-          <li><a class="chip" href="/app.html?cat=eventos"><i class="chip__dot" data-cat="eventos"></i>Eventos</a></li>
-        </ul>
-        <p class="hero__trust" data-hero><span>Gratis</span><span>Hecho en Sucre</span><span>Sin letra chica</span></p>
+        <ul class="quick" aria-label="Categorías rápidas">
+          <li style="--i:0"><a class="chip" data-cat="gastronomia" href="/app.html?cat=gastronomia"><i class="chip__dot" data-cat="gastronomia"></i>Gastronomía</a></li>
+          <li style="--i:1"><a class="chip" data-cat="entretenimiento" href="/app.html?cat=entretenimiento"><i class="chip__dot" data-cat="entretenimiento"></i>Entretenimiento</a></li>
+          <li style="--i:2"><a class="chip" data-cat="turismo" href="/app.html?cat=turismo"><i class="chip__dot" data-cat="turismo"></i>Turismo</a></li>
+          <li style="--i:3"><a class="chip" data-cat="deporte" href="/app.html?cat=deporte"><i class="chip__dot" data-cat="deporte"></i>Deporte</a></li>
+          <li style="--i:4"><a class="chip" data-cat="eventos" href="/app.html?cat=eventos"><i class="chip__dot" data-cat="eventos"></i>Eventos</a></li>
+        </ul></div>
+        <p class="hero__trust" data-hero style="--i:5"><span>Gratis</span><span>Hecho en Sucre</span><span>Sin letra chica</span></p>
       </div>
 
       <div class="hero__art" aria-hidden="true">
-        <div class="art">
-          <svg class="art__map" viewBox="0 0 520 520" preserveAspectRatio="xMidYMid slice"><rect class="a-bg" width="520" height="520"/><g class="a-park"><rect x="40" y="60" width="130" height="80" rx="18"/><rect x="330" y="360" width="150" height="100" rx="18"/></g><g class="a-street"><path d="M-20 170 L540 120" stroke-width="30"/><path d="M-20 360 L540 330" stroke-width="22"/><path d="M190 -20 L230 540" stroke-width="26"/><path d="M380 -20 L330 540" stroke-width="18"/><path d="M-20 270 L540 250" stroke-width="12"/></g></svg>
-          <img class="art__iso" src="/brand/isotipo.webp" alt="" width="360" height="370" fetchpriority="high">
+        <div class="art" id="art">
+          <div class="art__frame"><svg class="art__map" id="art-map" viewBox="0 0 520 520" preserveAspectRatio="xMidYMid slice"><rect class="a-bg" width="520" height="520"/><g class="a-park"><rect x="40" y="60" width="130" height="80" rx="18"/><rect x="330" y="360" width="150" height="100" rx="18"/></g><g class="a-street"><path d="M-20 170 L540 120" stroke-width="30"/><path d="M-20 360 L540 330" stroke-width="22"/><path d="M190 -20 L230 540" stroke-width="26"/><path d="M380 -20 L330 540" stroke-width="18"/><path d="M-20 270 L540 250" stroke-width="12"/></g></svg>
+            <img class="art__foto" src="/brand/landing/sucre-aerea-m.webp" alt="" width="960" height="540"><i class="art__lens"></i></div>
+          <img class="art__iso art__manos" src="/brand/landing/manos.webp" alt="" width="720" height="738" fetchpriority="high">
+          <img class="art__iso art__corona" src="/brand/landing/corona.webp" alt="" width="720" height="738">
           <span class="art__pin p1" data-cat="gastronomia"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span>
           <span class="art__pin p2" data-cat="entretenimiento"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span>
           <span class="art__pin p3" data-cat="turismo"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span>
@@ -77,45 +114,61 @@
     </section>
 
     <!-- ───────── CATEGORÍAS ───────── -->
-    <section class="section" id="categorias">
+    <section class="section cats-sec" id="categorias">
+      <div class="seam" data-seam="burn" aria-hidden="true"></div>
+      <div class="cats-stage"><div class="tints" aria-hidden="true"><i data-cat="gastronomia"></i><i data-cat="entretenimiento"></i><i data-cat="turismo"></i><i data-cat="deporte"></i><i data-cat="eventos"></i></div>
       <div class="container">
-        <header class="section__head" data-reveal><span class="eyebrow">Cinco categorías</span><h2 class="t-h1">Todo lo que Sucre tiene para ti</h2><p class="t-lead">Cada categoría tiene su color en el mapa, siempre el mismo.</p></header>
-        <ul class="cats">
-          <li class="cat" data-reveal data-cat="gastronomia"><a href="/app.html?cat=gastronomia"><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Gastronomía</h3><p>Cafeterías, restaurantes, pensiones, pizzerías, bares y más.</p><span class="cat__go">Ver en el mapa →</span></a></li>
-          <li class="cat" data-reveal data-cat="entretenimiento"><a href="/app.html?cat=entretenimiento"><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Entretenimiento</h3><p>Cines, discotecas, salas de juego y planes para salir.</p><span class="cat__go">Ver en el mapa →</span></a></li>
-          <li class="cat" data-reveal data-cat="turismo"><a href="/app.html?cat=turismo"><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Turismo</h3><p>Museos, iglesias, plazas, parques y miradores de la Ciudad Blanca.</p><span class="cat__go">Ver en el mapa →</span></a></li>
-          <li class="cat" data-reveal data-cat="deporte"><a href="/app.html?cat=deporte"><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Deporte</h3><p>Canchas de fútbol, futsal, vóley, básquet, gimnasios y más.</p><span class="cat__go">Ver en el mapa →</span></a></li>
-          <li class="cat" data-reveal data-cat="eventos"><a href="/app.html?cat=eventos"><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Eventos</h3><p>Lo que pasa esta semana en la ciudad, con día y hora.</p><span class="cat__go">Ver en el mapa →</span></a></li>
+        <header class="section__head" data-reveal><span class="eyebrow">Cinco categorías</span><h2 class="t-h1">Todo lo que Sucre tiene para ti</h2><i class="guide-at" data-guide="cats" aria-hidden="true"></i><p class="t-lead">Cada categoría tiene su color en el mapa, siempre el mismo.</p></header>
+        <ul class="cats" id="cats">
+          <li class="cat" data-cat="gastronomia"><a href="/app.html?cat=gastronomia"><span class="cat__foto" aria-hidden="true"><img src="/brand/landing/foto-gastronomia.webp" alt="" loading="lazy" draggable="false"></span><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Gastronomía</h3><p>Cafeterías, restaurantes, pensiones, pizzerías, bares y más.</p><span class="cat__go">Ver en el mapa →</span></a></li>
+          <li class="cat" data-cat="entretenimiento"><a href="/app.html?cat=entretenimiento"><span class="cat__foto" aria-hidden="true"><img src="/brand/landing/foto-entretenimiento.webp" alt="" loading="lazy" draggable="false"></span><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Entretenimiento</h3><p>Cines, discotecas, salas de juego y planes para salir.</p><span class="cat__go">Ver en el mapa →</span></a></li>
+          <li class="cat" data-cat="turismo"><a href="/app.html?cat=turismo"><span class="cat__foto" aria-hidden="true"><img src="/brand/landing/foto-turismo.webp" alt="" loading="lazy" draggable="false"></span><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Turismo</h3><p>Museos, iglesias, plazas, parques y miradores de la Ciudad Blanca.</p><span class="cat__go">Ver en el mapa →</span></a></li>
+          <li class="cat" data-cat="deporte"><a href="/app.html?cat=deporte"><span class="cat__foto" aria-hidden="true"><img src="/brand/landing/foto-deporte.webp" alt="" loading="lazy" draggable="false"></span><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Deporte</h3><p>Canchas de fútbol, futsal, vóley, básquet, gimnasios y más.</p><span class="cat__go">Ver en el mapa →</span></a></li>
+          <li class="cat" data-cat="eventos"><a href="/app.html?cat=eventos"><span class="cat__foto" aria-hidden="true"><img src="/brand/landing/foto-eventos.webp" alt="" loading="lazy" draggable="false"></span><span class="cat__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><h3>Eventos</h3><p>Lo que pasa esta semana en la ciudad, con día y hora.</p><span class="cat__go">Ver en el mapa →</span></a></li>
         </ul>
-      </div>
+      </div></div>
     </section>
 
     <!-- ───────── CÓMO FUNCIONA ───────── -->
     <section class="section section--soft" id="como">
-      <div class="container">
+      <div class="how" id="how"><div class="how__stage container">
         <header class="section__head" data-reveal><span class="eyebrow">Así de fácil</span><h2 class="t-h1">Del “¿qué hacemos?” al “ya llegué”</h2></header>
+        <div class="route" id="route">
+          <i class="route__rail" aria-hidden="true"></i>
+          <span class="route__pin" data-guide="route" aria-hidden="true"></span>
         <ol class="steps">
-          <li class="step" data-reveal><span class="step__n">1</span><h3>Busca o filtra</h3><p>Escribe lo que se te antoja o toca una categoría. La búsqueda es instantánea, sin esperas.</p></li>
-          <li class="step" data-reveal><span class="step__n">2</span><h3>Mira si está abierto</h3><p>Horario, fotos, menú y contacto en un solo lugar. Sabes al toque si abre ahora.</p></li>
-          <li class="step" data-reveal><span class="step__n">3</span><h3>Llega o escribe</h3><p>Abre la ruta en tu app de mapas o pide por WhatsApp. Chalita te lleva hasta la puerta.</p></li>
+          <li class="step"><i class="step__slot" aria-hidden="true"></i><span class="step__n">1</span><h3>Busca o filtra</h3><p>Escribe lo que se te antoja o toca una categoría. La búsqueda es instantánea, sin esperas.</p></li>
+          <li class="step"><i class="step__slot" aria-hidden="true"></i><span class="step__n">2</span><h3>Mira si está abierto</h3><p>Horario, fotos, menú y contacto en un solo lugar. Sabes al toque si abre ahora.</p></li>
+          <li class="step"><i class="step__slot" aria-hidden="true"></i><span class="step__n">3</span><h3>Llega o escribe</h3><p>Abre la ruta en tu app de mapas o pide por WhatsApp. Chalita te lleva hasta la puerta.</p></li>
         </ol>
-        <div class="compare" data-reveal>
+        </div>
+        <div class="phone" id="phone" aria-hidden="true"><div class="phone__in">
+          <div class="scr scr--1"><img class="scr__logo" src="/brand/logo.webp" alt="" width="139" height="36" loading="lazy"><p class="scr__search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="scr__ph">¿Qué se te antoja?</span><span class="scr__typed"></span></p>
+            <ul class="scr__cats"><li data-cat="gastronomia"><img src="/brand/colonial/medallon-gastronomia.webp" alt="" width="256" height="256" loading="lazy"></li><li data-cat="entretenimiento"><img src="/brand/colonial/medallon-entretenimiento.webp" alt="" width="256" height="256" loading="lazy"></li><li data-cat="turismo"><img src="/brand/colonial/medallon-turismo.webp" alt="" width="256" height="256" loading="lazy"></li><li data-cat="deporte"><img src="/brand/colonial/medallon-deporte.webp" alt="" width="256" height="256" loading="lazy"></li><li data-cat="eventos"><img src="/brand/colonial/medallon-eventos.webp" alt="" width="256" height="256" loading="lazy"></li></ul>
+            <ul class="scr__list"><li data-cat="turismo"><i class="scr__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></i><span><em></em><em></em></span></li><li data-cat="gastronomia"><i class="scr__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></i><span><em></em><em></em></span></li><li data-cat="deporte"><i class="scr__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></i><span><em></em><em></em></span></li><li data-cat="gastronomia"><i class="scr__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></i><span><em></em><em></em></span></li><li data-cat="eventos"><i class="scr__pin"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></i><span><em></em><em></em></span></li></ul></div>
+          <div class="scr scr--2"><img class="scr__foto" src="/brand/landing/foto-gastronomia.webp" alt="" loading="lazy"><div class="scr__sheet"><b>Café del Patio</b><p><span class="scr__open">Abierto</span> · 120 m</p><ul><li>Horario</li><li>Menú</li><li>Contacto</li></ul></div></div>
+          <div class="scr scr--3"><svg class="scr__map" viewBox="60 440 780 420" preserveAspectRatio="xMidYMid slice"></svg><span class="scr__dest" data-cat="gastronomia"><svg viewBox="0 0 24 32"><path d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle cx="12" cy="11.5" r="4.2"/></svg></span><p class="scr__bar"><b>Café del Patio</b><span>120 m</span></p></div>
+        </div></div>
+      </div></div>
+      <div class="container">
+        <div class="compare" id="compare">
           <h3 class="t-h3">¿Por qué Chalita?</h3>
-          <div class="compare__tbl" role="table" aria-label="Comparación">
-            <div role="row" class="compare__h"><span></span><b>Chalita</b><span>Mapas generales</span><span>Redes sociales</span></div>
-            <div role="row"><span>Pensado solo para Sucre</span><i class="y">Sí</i><i>No</i><i>Parcial</i></div>
-            <div role="row"><span>Eventos de hoy y de la semana</span><i class="y">Sí</i><i>Parcial</i><i>Disperso</i></div>
-            <div role="row"><span>Menú, horario y WhatsApp juntos</span><i class="y">Sí</i><i>Parcial</i><i>Disperso</i></div>
-            <div role="row"><span>“Abierto ahora” al instante</span><i class="y">Sí</i><i class="y">Sí</i><i>No</i></div>
-            <div role="row"><span>Privacidad explicada en simple</span><i class="y">Sí</i><i>—</i><i>—</i></div>
+          <div class="compare__tbl" role="table" aria-label="Comparación"><i class="compare__beam" aria-hidden="true"></i>
+            <div role="row" class="compare__h"><span role="columnheader"></span><b role="columnheader">Chalita</b><span role="columnheader">Mapas generales</span><span role="columnheader">Redes sociales</span></div>
+            <div role="row"><span role="rowheader">Pensado solo para Sucre</span><i role="cell" class="y">Sí</i><i role="cell">No</i><i role="cell">Parcial</i></div>
+            <div role="row"><span role="rowheader">Eventos de hoy y de la semana</span><i role="cell" class="y">Sí</i><i role="cell">Parcial</i><i role="cell">Disperso</i></div>
+            <div role="row"><span role="rowheader">Menú, horario y WhatsApp juntos</span><i role="cell" class="y">Sí</i><i role="cell">Parcial</i><i role="cell">Disperso</i></div>
+            <div role="row"><span role="rowheader">“Abierto ahora” al instante</span><i role="cell" class="y">Sí</i><i role="cell" class="y">Sí</i><i role="cell">No</i></div>
+            <div role="row"><span role="rowheader">Privacidad explicada en simple</span><i role="cell" class="y">Sí</i><i role="cell">—</i><i role="cell">—</i></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ───────── NEGOCIOS ───────── -->
-    <section class="section" id="negocios">
-      <div class="container biz">
+    <section class="section biz-sec" id="negocios">
+      <svg class="waves" id="waves" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34C25 14 60 48 100 22V100H0Z"/><path d="M0 52C30 72 65 30 100 48V100H0Z"/><path d="M0 74C30 52 62 92 100 66V100H0Z"/><path d="M0 92C30 78 66 100 100 86V100H0Z"/></svg>
+      <div class="biz-pin" id="biz-pin"><div class="container biz">
         <div class="biz__copy" data-reveal>
           <span class="eyebrow">Para negocios</span>
           <h2 class="t-h1">Registra tu negocio gratis y que Sucre te encuentre</h2>
@@ -123,31 +176,45 @@
           <ul class="ticks"><li>Tu perfil con logo, ubicación, WhatsApp y redes</li><li>Tres carpetas de fotos: menú y dos a tu gusto</li><li>Verificado por el equipo de Chalita en pocos pasos</li><li>Para emprendimientos y pequeñas empresas</li></ul>
           <div class="biz__cta"><a class="btn btn--accent btn--lg" href="/app.html#/registrar">Registrar mi negocio</a><a class="btn btn--lg" href="#preguntas">Tengo dudas</a></div>
         </div>
-        <div class="plans">
-          <article class="plan" data-reveal><span class="pill">Gratis</span><h3>Presencia en el mapa</h3><p class="t-muted">Para siempre. Lo básico para que te encuentren.</p><ul class="ticks ticks--sm"><li>Perfil con marca y ubicación</li><li>Contacto y redes</li><li>3 carpetas de imágenes</li></ul></article>
-          <article class="plan plan--gold" data-reveal><span class="badge-crown"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M2 14 1 3l6 4 5-6 5 6 6-4-1 11Z"/></svg> Premium · pronto</span><h3>Más herramientas</h3><p>Cuando veas visitas reales, tú decides si das el paso.</p><ul class="ticks ticks--sm"><li>Enlaces directos a WhatsApp y redes</li><li>Galería ampliada y agenda de eventos</li><li>Estadísticas de tu perfil</li><li><b>Pin con corona</b> y mejor posición</li></ul></article>
+        <div class="ficha" id="ficha" aria-hidden="true"><i class="guide-at" data-guide="biz"></i>
+          <div class="fp fp--logo"><img src="/brand/colonial/medallon-gastronomia.webp" alt="" width="256" height="256" loading="lazy"></div>
+          <div class="fp fp--name"><b>Café del Patio</b><span class="scr__open">Abierto</span></div>
+          <div class="fp fp--map"><svg viewBox="480 380 520 260" preserveAspectRatio="xMidYMid slice"></svg><span>Ubicación</span></div>
+          <div class="fp fp--wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8Z"/></svg>WhatsApp</div>
+          <div class="fp fp--red">Redes</div>
+          <div class="fp fp--dir fp--d1"><i style="background-image:var(--foto-gastronomia)"></i><span>Menú</span></div><div class="fp fp--dir fp--d2"><i></i><span>Fotos</span></div><div class="fp fp--dir fp--d3"><i></i><span>Fotos</span></div>
+          <div class="fp fp--seal"><span>Verificado</span></div>
+        </div>
+        </div></div>
+        <div class="container">
+        <div class="plans" id="plans">
+          <article class="plan"><span class="pill">Gratis</span><h3>Presencia en el mapa</h3><p class="t-muted">Para siempre. Lo básico para que te encuentren.</p><ul class="ticks ticks--sm"><li>Perfil con marca y ubicación</li><li>Contacto y redes</li><li>3 carpetas de imágenes</li></ul></article>
+          <article class="plan plan--gold"><i class="plan__shine" aria-hidden="true" data-live></i><img class="plan__corona" src="/brand/landing/corona.webp" alt="" width="720" height="738" loading="lazy"><span class="badge-crown"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M2 14 1 3l6 4 5-6 5 6 6-4-1 11Z"/></svg> Premium · pronto</span><h3>Más herramientas</h3><p>Cuando veas visitas reales, tú decides si das el paso.</p><ul class="ticks ticks--sm"><li>Enlaces directos a WhatsApp y redes</li><li>Galería ampliada y agenda de eventos</li><li>Estadísticas de tu perfil</li><li><b>Pin con corona</b> y mejor posición</li></ul></article>
         </div>
       </div>
+      <i class="dusk" aria-hidden="true"></i>
     </section>
 
     <!-- ───────── PRIVACIDAD ───────── -->
     <section class="section section--ink" id="privacidad">
-      <div class="container">
-        <header class="section__head" data-reveal><span class="eyebrow eyebrow--gold">Claro con tu privacidad</span><h2 class="t-h1">Tus datos, en cuatro capas</h2><p class="t-lead">Compartir tu ubicación es opcional. Y si lo haces, te explicamos para qué en una frase.</p></header>
-        <ol class="layers">
-          <li data-reveal><b>1</b><h3>Un código, no tu nombre</h3><p>Tu actividad se guarda con un código, sin tu nombre ni tu correo.</p></li>
-          <li data-reveal><b>2</b><h3>Solo grupos grandes</h3><p>Los reportes de mercado muestran grupos de al menos 20 personas. Nunca una sola.</p></li>
-          <li data-reveal><b>3</b><h3>Guardamos poco</h3><p>El detalle se conserva como máximo 90 días.</p></li>
-          <li data-reveal><b>4</b><h3>Después, solo totales</h3><p>Pasado el plazo, el detalle se destruye. Solo queda el total del grupo.</p></li>
+      <svg class="curve" id="curve" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true"><path d="M0 240V170Q720 30 1440 170V240Z"/></svg>
+      <div class="container privacy">
+        <header class="section__head" data-reveal><span class="eyebrow eyebrow--gold">Claro con tu privacidad</span><h2 class="t-h1">Tus datos, en cuatro capas</h2><i class="guide-at" data-guide="priv" aria-hidden="true"></i><p class="t-lead">Compartir tu ubicación es opcional. Y si lo haces, te explicamos para qué en una frase.</p></header>
+        <ol class="layers" id="layers">
+          <li style="--i:0"><div class="layer"><div aria-hidden="true" class="viz viz--code"><span>Tu nombre</span></div><b class="layer__n">1</b><h3>Un código, no tu nombre</h3><p>Tu actividad se guarda con un código, sin tu nombre ni tu correo.</p></div></li>
+          <li style="--i:1"><div class="layer"><div aria-hidden="true" class="viz viz--group"><b>20</b></div><b class="layer__n">2</b><h3>Solo grupos grandes</h3><p>Los reportes de mercado muestran grupos de al menos 20 personas. Nunca una sola.</p></div></li>
+          <li style="--i:2"><div class="layer"><div aria-hidden="true" class="viz viz--days"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="84" pathLength="90"/></svg><p><b>90</b>días</p></div><b class="layer__n">3</b><h3>Guardamos poco</h3><p>El detalle se conserva como máximo 90 días.</p></div></li>
+          <li style="--i:3"><div class="layer"><div aria-hidden="true" class="viz viz--total"><canvas></canvas></div><b class="layer__n">4</b><h3>Después, solo totales</h3><p>Pasado el plazo, el detalle se destruye. Solo queda el total del grupo.</p></div></li>
         </ol>
       </div>
     </section>
 
     <!-- ───────── FAQ ───────── -->
-    <section class="section" id="preguntas">
+    <section class="section faq-sec" id="preguntas">
+      <div class="seam" data-seam="ink" aria-hidden="true"></div>
       <div class="container faq">
-        <header class="section__head" data-reveal><span class="eyebrow">Preguntas</span><h2 class="t-h1">Lo que más nos preguntan</h2></header>
-        <div class="faq__list" data-reveal>
+        <header class="section__head" data-reveal><span class="eyebrow">Preguntas</span><h2 class="t-h1">Lo que más nos preguntan</h2><i class="guide-at" data-guide="faq" aria-hidden="true"></i></header>
+        <div class="faq__list" id="faq">
           <details><summary>¿Chalita cuesta algo?</summary><p>No. Ver el mapa y registrar tu negocio es gratis. Más adelante habrá herramientas Premium para negocios que quieran más, siempre opcionales.</p></details>
           <details><summary>¿Cómo sé que un negocio es real?</summary><p>El equipo verifica la ubicación y confirma que el contacto responda antes de publicarlo. Además, cualquiera puede reportar un perfil y lo revisamos a mano.</p></details>
           <details><summary>¿Tengo que crear una cuenta para mirar el mapa?</summary><p>No. Puedes explorar sin cuenta. Con cuenta guardas tus lugares favoritos y personalizas lo que ves.</p></details>
@@ -159,12 +226,13 @@
     </section>
 
     <!-- ───────── CTA FINAL ───────── -->
-    <section class="cta">
-      <div class="container cta__in" data-reveal>
+    <section class="cta" id="cierre">
+      <div class="cta__rain" id="rain" aria-hidden="true"></div><i class="cta__sky" aria-hidden="true"></i>
+      <div class="container cta__in">
         <img src="/brand/logo-white.webp" alt="Chalita" width="240" height="62" loading="lazy">
-        <h2 class="t-h1">¿Ya viste Chalita?</h2>
+        <h2 class="cta__title">¿Ya viste <span class="cta__win"><span class="sr-only">Chalita?</span><svg viewBox="0 0 1000 250" aria-hidden="true" focusable="false"><defs><clipPath id="cta-clip"><text x="8" y="196">Chalita</text></clipPath></defs><g clip-path="url(#cta-clip)"><g id="cta-map"><rect class="w-bg" x="-120" y="-120" width="1240" height="500"/><g class="w-park"><rect x="20" y="60" width="118" height="84" rx="14"/><rect x="330" y="118" width="100" height="100" rx="14"/><rect x="640" y="20" width="130" height="92" rx="14"/></g><path class="w-water" d="M-120 236C60 150 210 250 400 190S760 214 1120 96"/><g class="w-street"><path stroke-width="16" d="M-120 96 1120 24"/><path stroke-width="12" d="M-120 176 1120 128"/><path stroke-width="9" d="M-120 36 1120-30M-120 262 1120 214"/><path stroke-width="14" d="M168-120 214 380M470-120 508 380M792-120 824 380"/><path stroke-width="8" d="M66-120 98 380M306-120 330 380M618-120 640 380M930-120 958 380"/></g><g data-cat="gastronomia" transform="translate(58 66) scale(2.3)"><path class="w-pin" d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle class="w-dot" cx="12" cy="11.5" r="4.2"/></g><g data-cat="entretenimiento" transform="translate(232 104) scale(2)"><path class="w-pin" d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle class="w-dot" cx="12" cy="11.5" r="4.2"/></g><g data-cat="turismo" transform="translate(372 70) scale(2.2)"><path class="w-pin" d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle class="w-dot" cx="12" cy="11.5" r="4.2"/></g><g data-cat="deporte" transform="translate(556 112) scale(2)"><path class="w-pin" d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle class="w-dot" cx="12" cy="11.5" r="4.2"/></g><g data-cat="eventos" transform="translate(716 86) scale(2.3)"><path class="w-pin" d="M12 31S1 19 1 11.5a11 11 0 0 1 22 0C23 19 12 31 12 31Z"/><circle class="w-dot" cx="12" cy="11.5" r="4.2"/></g></g></g><text class="cta__q" x="846" y="196">?</text></svg></span></h2>
         <p class="t-lead">Descubre qué hay en Sucre hoy.</p>
-        <a class="btn btn--accent btn--lg" href="/app.html">Abrir el mapa</a>
+        <span class="cta__btn magnet" data-magnet><i class="guide-at" data-guide="end" aria-hidden="true"></i><a class="btn btn--accent btn--lg" href="/app.html">Abrir el mapa</a></span>
       </div>
     </section>
   </main>
@@ -175,6 +243,7 @@
       <p>El mapa de negocios y eventos de Sucre.<br>Hecho en Sucre, para Sucre.</p>
       <nav aria-label="Pie de página"><a href="/app.html">Mapa</a><a href="/app.html#/registrar">Registrar negocio</a><a href="/app.html#/legal/privacidad">Privacidad</a><a href="/app.html#/legal/terminos">Términos</a></nav>
       <small>© 2026 Chalita · Sucre, Bolivia</small>
+      <small class="footer__cred">Fotos (recortadas): <a href="https://commons.wikimedia.org/wiki/File:Mercado_Central_-_Sucre.jpg" rel="noopener">Mx. Granger</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license noopener">CC0</a> · <a href="https://commons.wikimedia.org/wiki/File:Teatro_Gran_Mariscal_Sucre_%28Sucre_-_Bolivia%29.jpg" rel="noopener">Valdiney Pimenta</a>, <a href="https://creativecommons.org/licenses/by/2.0/" rel="license noopener">CC BY 2.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Catedral_de_Sucre_vista_principal.jpg" rel="noopener">AbbyCF12</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Sucre_Square.jpg" rel="noopener">Parallelepiped09 (plaza)</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Estadio_Ol%C3%ADmpico_Patria_Sucre.jpg" rel="noopener">Parallelepiped09 (estadio)</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noopener">CC BY-SA 4.0</a> · <a href="https://commons.wikimedia.org/wiki/File:Frontis_Nocturna_UMRPSFXCH.jpg" rel="noopener">Banessa Thenier</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license noopener">CC BY-SA 3.0</a>. Calles: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>, Overture Maps.</small>
     </div>
   </footer>
 </body>

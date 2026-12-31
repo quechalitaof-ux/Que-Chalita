@@ -42,10 +42,6 @@ body.side-hidden .side__tab::before { transform: translateX(-2px) rotate(-135deg
 .searchcap__input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: 500 var(--fs-md)/1 var(--font-body); }
 .searchcap__input::placeholder { color: var(--text-muted); font-weight: 400; }
 .searchcap__input::-webkit-search-cancel-button { display: none; }
-.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--text); transition: background-color var(--dur-2), transform var(--dur-2) var(--ease-out); flex: none; }
-.icon-btn:hover { background: var(--bg-muted); } .icon-btn:active { transform: scale(.9); }
-.icon-btn svg { width: 20px; height: 20px; }
-.icon-btn--solid { background: var(--surface); box-shadow: var(--shadow-2); width: 44px; height: 44px; }
 .avatar-btn { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--bg-muted); color: var(--text); font: 800 var(--fs-sm)/1 var(--font-display); overflow: hidden; }
 .avatar-btn svg { width: 20px; height: 20px; }
 .avatar-btn.is-in { background: var(--primary); color: var(--on-primary); }
@@ -181,8 +177,6 @@ details.hours[open] .hours__tbl { display: grid; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
 .listrow { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .listrow > div { flex: 1; min-width: 0; } .listrow h4 { font-size: var(--fs-md); }
-.pill { font: 700 var(--fs-xs)/1 var(--font-display); padding: 5px 9px; border-radius: var(--r-pill); background: var(--bg-muted); text-transform: uppercase; letter-spacing: var(--ls-label); }
-.pill--pending { background: var(--warning-soft); color: var(--warning); } .pill--ok { background: var(--success-soft); color: var(--success); }
 .profile-hero { display: grid; justify-items: center; text-align: center; gap: var(--sp-3); padding: var(--sp-6) 0; }
 .profile-hero img { height: 168px; width: auto; }
 .menu-list { display: grid; }
