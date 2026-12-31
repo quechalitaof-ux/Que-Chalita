@@ -167,3 +167,10 @@ En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que de
 - `rasterio` 1.4.4 instalado (vía pip) — permite leer los COG de Copernicus por HTTP sin GDAL aparte.
 - `numpy` y `overturemaps` instalados vía pip (no estaban).
 - Red abierta hacia S3 (Terrarium, Copernicus, Overture) verificada el 2026-12-31.
+
+## Realismo: texturas visibles y luz (2026-12-31, sesión de la cuenta principal)
+- Causa de que las texturas no se notaran: `detail()` las dividía por su propia luminancia (anulaba el relieve) y el `lod` las apagaba a la distancia normal de cámara. Corregido en `shader.js`.
+- Añadido: envejecimiento y musgo por techo, canales gruesos de teja, humedad en muros, oclusión al pie, manchas en suelo y calles, ventanas visibles desde más lejos.
+- Sol más bajo y fuerte, menos luz de relleno (`diorama.js`).
+- Sin medir: rendimiento en celular y modo noche tras este cambio.
+- Siguiente: monumentos de la plaza con formas reales (faltan fotos en `design-src/fotos-sucre/`).

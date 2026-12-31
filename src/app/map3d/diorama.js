@@ -34,8 +34,8 @@ export async function createDiorama({ map, maplibregl, onPick }) {
   const scene = new THREE.Scene(), camera = new THREE.Camera(), uView = { value: new THREE.Vector2(1, 1) };
   const sky = skyDome(pal); scene.add(sky);                                     // cielo real (antes no había: se veía el fondo del mapa 2D)
   scene.fog = new THREE.Fog(pal.fog, SLAB * 0.55, SLAB * 1.75);                 // bruma a la distancia, lo lejano se "hunde" en vez de verse plano
-  const hemi = new THREE.HemisphereLight(pal.ambSky, pal.ambGround, 1.35); scene.add(hemi);
-  const SUN_OFF = new THREE.Vector3(-620, 800, 440), sun = new THREE.DirectionalLight(pal.sun, 3.4);
+  const hemi = new THREE.HemisphereLight(pal.ambSky, pal.ambGround, 1.0); scene.add(hemi);
+  const SUN_OFF = new THREE.Vector3(-720, 600, 380), sun = new THREE.DirectionalLight(pal.sun, 3.9);
   sun.position.copy(SUN_OFF); scene.add(sun, sun.target);
 
   /* Modo noche: lo que es uniform/luz se puede retintar en vivo (cielo, niebla, luz, ventanas); lo que es
@@ -48,7 +48,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
     hemi.color.copy(p.ambSky); hemi.groundColor.copy(p.ambGround);
     sun.color.copy(p.sun);
     const night = document.documentElement.dataset.theme === 'dark';
-    hemi.intensity = night ? 0.55 : 1.35; sun.intensity = night ? 0.85 : 3.4;
+    hemi.intensity = night ? 0.55 : 1.0; sun.intensity = night ? 0.85 : 3.9;
     setFacadeTint();
     map.triggerRepaint();
   }

@@ -21,7 +21,7 @@ let started = null;
 export function loadSceneTextures() {
   return (started ||= Promise.all(NAMES.map((n) => new Promise((res) => {
     new THREE.TextureLoader().load(`/brand/textures/${n}.webp`, (tex) => {
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
       sceneTextures[`u${n[0].toUpperCase()}${n.slice(1)}Tex`].value = tex; res();
     }, undefined, () => res());
   }))));
