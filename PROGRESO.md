@@ -98,6 +98,14 @@ En la práctica esto se nota poco: bajar la intensidad de la luz ambiental/sol (
 **Pendiente si se quiere terminar del todo**: redefinir también `--scene-wall-*/--scene-roof-*/--scene-ground-*` para de noche, y un mecanismo para recolorear zonas ya cargadas (guardar el JSON crudo por zona o reconstruir `buildChunk` al cambiar de tema).
 Peso: diorama 18,13 → 18,35 kB gzip (+0,22 kB). `npm run check` y `npm run build` pasan.
 
+### 5. Texturas CC0 reales — decisión: no esta sesión, queda planeado
+Evaluado con criterio, no solo "porque lo pidió Pablo en ese orden". Conclusión: **no vale la pena en esta pasada**, por tres razones:
+1. **Impacto ya logrado sin ellas.** Árboles, cielo/niebla, zócalo/alero y modo noche —todo gratis en bytes (0 peticiones nuevas)— ya resolvieron la mayoría de lo que se veía "falso" en las capturas base. Las texturas CC0 (teja/estuco/adoquín/piedra) suman realismo pero de una categoría más sutil (micro-detalle de superficie) que silueta/atmósfera.
+2. **Costo de arquitectura real, no cosmético.** Hoy ninguna geometría del diorama tiene UV (`mesh.js` arma los árboles e incluso borra el atributo `uv`; `MeshBuilder.geometry()` no genera UV en absoluto). Montar texturas de verdad pide: generar UV por primitiva (cajas, muros con arcos, techos a dos/cuatro aguas, adoquinado de calles — cada una con su propio mapeo), cargar y comprimir las imágenes (KTX2/WebP, mip-maps), y decidir atlas vs. texturas repetidas con `repeat`/`wrap`. Es un cambio de varias sesiones, no un ajuste.
+3. **Compite con el presupuesto de peticiones de `docs/ARQUITECTURA.md`.** El 3D ya es "se baja solo al activarlo"; cualquier textura agregada debe pesar poco y cachearse bien (el service worker ya cachea `/data/zona/`, habría que sumar las texturas ahí). No es gratis solo por ser CC0 en licencia — también cuesta en KB.
+
+**Si se retoma más adelante**, el plan concreto sería: (a) elegir 3-4 texturas tileable chicas (1K, CC0 de Poly Haven: `roof_tiles`, `white_plaster_02`, `cobblestone_floor_001`), comprimirlas a WebP ≤40 KB cada una; (b) añadir UV real solo a techos y calles primero (son las primitivas más simples de mapear: quads planos), dejando paredes procedurales (son las que más variedad necesitan, y el shader ya las resuelve bien); (c) medir peso y FPS en celular real antes de decidir si vale la pena para fachadas también. No se descarta, se pospone con criterio.
+
 ### Orden de trabajo decidido para esta fase (por impacto visual observado, no por la lista original)
 1. Árboles con más variedad.
 2. Cielo + niebla de distancia (los tokens ya existen, falta conectar).
