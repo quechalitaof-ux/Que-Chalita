@@ -11,12 +11,26 @@ import { token } from '../../config/categories.js';
 export const showEst = { value: 0 };
 export const setShowEstimated = (on) => { showEst.value = on ? 1 : 0; };
 
-export const sceneUniforms = () => ({
-  uGrow: { value: 3 },
+/* Modo noche: ventanas/postigos/madera/herrajes son uniforms (no color de vértice horneado), así que SÍ se
+   pueden retintar en vivo al cambiar de tema sin reconstruir ninguna zona ya cargada. Lo que sí queda fijo
+   (color de pared/techo/suelo, horneado por zona) se explica en PROGRESO.md. */
+const nightTint = {
   uGlass: { value: new THREE.Color(token('--scene-glass')) },
   uShutter: { value: new THREE.Color(token('--scene-shutter')) },
   uWood: { value: new THREE.Color(token('--scene-wood')) },
   uIron: { value: new THREE.Color(token('--scene-iron')) },
+};
+/** Vuelve a leer los tokens --scene-glass/-shutter/-wood/-iron (la cascada ya resuelve el tema actual). */
+export function setFacadeTint() {
+  nightTint.uGlass.value.set(token('--scene-glass'));
+  nightTint.uShutter.value.set(token('--scene-shutter'));
+  nightTint.uWood.value.set(token('--scene-wood'));
+  nightTint.uIron.value.set(token('--scene-iron'));
+}
+
+export const sceneUniforms = () => ({
+  uGrow: { value: 3 },
+  ...nightTint,
   uEstColor: { value: new THREE.Color(token('--scene-estimated')) },
   uShowEst: showEst,
 });

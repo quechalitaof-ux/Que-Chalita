@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { palette, buildSlab, shadowPlane, buildChunk, skyDome, SLAB } from './world.js';
 import { buildLandmarks, skipBuilding, skipPark } from './landmarks.js';
-import { pinMaterial, setShowEstimated } from './shader.js';
+import { pinMaterial, setShowEstimated, setFacadeTint } from './shader.js';
 import { pinSvgDataUrl } from '../map/pins.js';
 
 /* Sucre en 3D DENTRO del mapa: una capa personalizada de MapLibre dibujada con Three.js.
@@ -31,11 +31,28 @@ export async function createDiorama({ map, maplibregl, onPick }) {
 
   /* ── escena ── */
   const scene = new THREE.Scene(), camera = new THREE.Camera(), uView = { value: new THREE.Vector2(1, 1) };
-  scene.add(skyDome(pal));                                                     // cielo real (antes no había: se veía el fondo del mapa 2D)
+  const sky = skyDome(pal); scene.add(sky);                                     // cielo real (antes no había: se veía el fondo del mapa 2D)
   scene.fog = new THREE.Fog(pal.fog, SLAB * 0.55, SLAB * 1.75);                 // bruma a la distancia, lo lejano se "hunde" en vez de verse plano
-  scene.add(new THREE.HemisphereLight(pal.ambSky, pal.ambGround, 1.35));
+  const hemi = new THREE.HemisphereLight(pal.ambSky, pal.ambGround, 1.35); scene.add(hemi);
   const SUN_OFF = new THREE.Vector3(-620, 800, 440), sun = new THREE.DirectionalLight(pal.sun, 3.4);
   sun.position.copy(SUN_OFF); scene.add(sun, sun.target);
+
+  /* Modo noche: lo que es uniform/luz se puede retintar en vivo (cielo, niebla, luz, ventanas); lo que es
+     color de vértice horneado por zona (pared/techo/suelo/calle/árbol) se queda con el tono de día — ver
+     PROGRESO.md. Sigue al interruptor de tema de la app (evento 'chalita:theme' que ya usa el mapa 2D). */
+  function applyTheme() {
+    const p = palette();
+    sky.material.uniforms.top.value.copy(p.skyTop); sky.material.uniforms.bottom.value.copy(p.skyBottom);
+    scene.fog.color.copy(p.fog);
+    hemi.color.copy(p.ambSky); hemi.groundColor.copy(p.ambGround);
+    sun.color.copy(p.sun);
+    const night = document.documentElement.dataset.theme === 'dark';
+    hemi.intensity = night ? 0.55 : 1.35; sun.intensity = night ? 0.85 : 3.4;
+    setFacadeTint();
+    map.triggerRepaint();
+  }
+  applyTheme();
+  window.addEventListener('chalita:theme', applyTheme);
   const { group: slab, groundAt, off } = buildSlab(terrainData, pal);
   scene.add(slab, shadowPlane(pal));
   const lm = buildLandmarks({ pal, groundAt }); scene.add(lm.group);

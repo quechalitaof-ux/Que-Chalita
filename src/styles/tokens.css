@@ -326,6 +326,15 @@
   --map-road:         #6A5640;
   --map-road-casing:  #17120D;
   --map-road-minor:   #54442F;
+
+  /* diorama 3D: modo noche (cielo, niebla, luz y ventanas encendidas; paredes/techos/suelo quedan como de día) */
+  --scene-sky-top:      #0E1A2E;
+  --scene-sky-bottom:   #3A3A52;
+  --scene-fog:          #1C1A24;
+  --scene-amb-sky:      #2A3550;
+  --scene-amb-ground:   #14121A;
+  --scene-sun:          #8CA0D6;          /* luna: fría y tenue */
+  --scene-glass:        #F6CB6A;          /* ventanas encendidas */
 }
 
 @media (prefers-reduced-motion: reduce) {

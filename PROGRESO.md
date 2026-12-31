@@ -89,6 +89,15 @@ Bug real encontrado y corregido en el camino: `h21(vRnd * 3.0 + 11.0)` le pasaba
 Comparado antes/después en los 3 ángulos + la vista panorámica: se nota el zócalo y la línea de sombra bajo el techo incluso a la distancia de la vista general. Sin errores de consola tras el arreglo. Peso: diorama 17,89 → 18,13 kB gzip (+0,24 kB).
 `npm run check` y `npm run build` pasan.
 
+### 4. Modo noche — hecho (con un límite real, documentado)
+Sigue al interruptor de tema de la app (evento `chalita:theme`, el mismo que ya usa el mapa 2D). `tokens.css`: nuevas redefiniciones dentro del bloque `:root[data-theme="dark"]` ya existente — `--scene-sky-top/-bottom`, `--scene-fog`, `--scene-amb-sky/-ground`, `--scene-sun` (luna fría y tenue) y `--scene-glass` (ventana encendida, cálida).
+Técnicamente hay dos tipos de color en el diorama:
+- **Uniforms de material** (cristal/postigo/madera/herraje, cielo, niebla, luz): viven en objetos JS compartidos por referencia entre todas las zonas (`shader.js`: `setFacadeTint()`; `diorama.js`: `applyTheme()`). Cambian **en vivo**, sin reconstruir nada, incluidas las zonas ya cargadas — por eso las ventanas y el cielo si reaccionan al toque.
+- **Color de vértice horneado por zona** (pared, techo, suelo, calle, árbol): se calcula una sola vez en `build.py`/al construir cada chunk (`buildChunk`) y queda fijo en el `BufferGeometry`. **No cambia con el tema** en esta sesión — haría falta reconstruir/recolorear cada zona ya cargada (`diorama.js` no guarda el JSON crudo de cada zona después de construirla, solo la geometría ya armada).
+En la práctica esto se nota poco: bajar la intensidad de la luz ambiental/sol (1.35→0.55 y 3.4→0.85) ya oscurece todo lo suficiente para que se lea como de noche aunque el tono de pared no cambie. Probado forzando `localStorage['chalita:theme']='dark'` antes de cargar: cielo oscuro, niebla oscura, ciudad tenue, UI de la app también en modo oscuro (ya existente). Sin errores de consola.
+**Pendiente si se quiere terminar del todo**: redefinir también `--scene-wall-*/--scene-roof-*/--scene-ground-*` para de noche, y un mecanismo para recolorear zonas ya cargadas (guardar el JSON crudo por zona o reconstruir `buildChunk` al cambiar de tema).
+Peso: diorama 18,13 → 18,35 kB gzip (+0,22 kB). `npm run check` y `npm run build` pasan.
+
 ### Orden de trabajo decidido para esta fase (por impacto visual observado, no por la lista original)
 1. Árboles con más variedad.
 2. Cielo + niebla de distancia (los tokens ya existen, falta conectar).
