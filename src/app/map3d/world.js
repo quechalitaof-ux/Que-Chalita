@@ -159,17 +159,18 @@ function addRoads(B, roads, groundAt, pal) {
       }
       for (let k = 0; k < dense.length - 1; k++) B.quad(left[k], right[k], right[k + 1], left[k + 1], up, col);
     };
-    if (!foot) strip(w + 1.7, 0.22, sc, M.PLASTER);                // vereda
+    if (!foot) strip(w + 1.7, 0.22, sc, M.SIDEWALK);                // vereda
     strip(w, 0.5, c, foot ? M.PAVE : M.PLASTER);
   }
 }
 
 function addParks(B, parks, groundAt, pal, skip) {
-  const up = [0, 1, 0]; B.set({ g: 0, d: 0, m: M.PLASTER, r: 0 });
+  const up = [0, 1, 0]; B.set({ g: 0, d: 0, r: 0 });
   for (const [kind, flat] of parks) {
     const pts = []; for (let k = 0; k < flat.length; k += 2) pts.push(new THREE.Vector2(flat[k] / DM, flat[k + 1] / DM));
     const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cz = pts.reduce((a, p) => a + p.y, 0) / pts.length;
     if (skip?.(cx, cz)) continue;
+    B.set({ m: kind === 1 ? M.PLASTER : M.GRASS });
     const tris = THREE.ShapeUtils.triangulateShape(pts, []), c = rgb(kind === 1 ? pal.pitch : pal.grass);
     const v = (p) => [p.x, groundAt(p.x, p.y) + 0.32, p.y];
     for (const t of tris) B.tri(v(pts[t[0]]), v(pts[t[1]]), v(pts[t[2]]), up, c);

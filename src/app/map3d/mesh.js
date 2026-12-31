@@ -5,7 +5,7 @@ import * as THREE from 'three';
    (aBase), retraso (aDelay) y un número aleatorio por edificio (aRnd). El shader (shader.js) usa M.* para
    dibujar ventanas, balcones, tejas, sillería y adoquines por código, sin texturas. */
 
-export const M = { FLAT: 0, FACADE: 1, ROOF: 2, STONE: 3, PLASTER: 4, PAVE: 5, GROUND: 7 };
+export const M = { FLAT: 0, FACADE: 1, ROOF: 2, STONE: 3, PLASTER: 4, PAVE: 5, SIDEWALK: 6, GROUND: 7, GRASS: 8 };
 
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 export const rgb = (c, k = 1) => [c.r * k, c.g * k, c.b * k];

@@ -98,13 +98,28 @@ En la práctica esto se nota poco: bajar la intensidad de la luz ambiental/sol (
 **Pendiente si se quiere terminar del todo**: redefinir también `--scene-wall-*/--scene-roof-*/--scene-ground-*` para de noche, y un mecanismo para recolorear zonas ya cargadas (guardar el JSON crudo por zona o reconstruir `buildChunk` al cambiar de tema).
 Peso: diorama 18,13 → 18,35 kB gzip (+0,22 kB). `npm run check` y `npm run build` pasan.
 
-### 5. Texturas CC0 reales — decisión: no esta sesión, queda planeado
-Evaluado con criterio, no solo "porque lo pidió Pablo en ese orden". Conclusión: **no vale la pena en esta pasada**, por tres razones:
-1. **Impacto ya logrado sin ellas.** Árboles, cielo/niebla, zócalo/alero y modo noche —todo gratis en bytes (0 peticiones nuevas)— ya resolvieron la mayoría de lo que se veía "falso" en las capturas base. Las texturas CC0 (teja/estuco/adoquín/piedra) suman realismo pero de una categoría más sutil (micro-detalle de superficie) que silueta/atmósfera.
-2. **Costo de arquitectura real, no cosmético.** Hoy ninguna geometría del diorama tiene UV (`mesh.js` arma los árboles e incluso borra el atributo `uv`; `MeshBuilder.geometry()` no genera UV en absoluto). Montar texturas de verdad pide: generar UV por primitiva (cajas, muros con arcos, techos a dos/cuatro aguas, adoquinado de calles — cada una con su propio mapeo), cargar y comprimir las imágenes (KTX2/WebP, mip-maps), y decidir atlas vs. texturas repetidas con `repeat`/`wrap`. Es un cambio de varias sesiones, no un ajuste.
-3. **Compite con el presupuesto de peticiones de `docs/ARQUITECTURA.md`.** El 3D ya es "se baja solo al activarlo"; cualquier textura agregada debe pesar poco y cachearse bien (el service worker ya cachea `/data/zona/`, habría que sumar las texturas ahí). No es gratis solo por ser CC0 en licencia — también cuesta en KB.
+### 5. Texturas CC0 reales — revisado: Pablo pidió hacerlo ya, y se encontró un camino más barato que el planeado
+La pasada anterior de esta fase había quedado en "se pospone" porque parecía necesitar UV nuevo por primitiva (cambio grande). Pablo pidió explícitamente no posponerlo más, y al implementarlo apareció un atajo real: **no hizo falta agregar UV a la geometría**. Cada material del shader (`surface()` en `shader.js`) ya calculaba una coordenada local plana para su ruido procedural (p. ej. `uv` de la sillería, `(cc,s)` de la teja, `(u,v)` de la fachada) — esa misma coordenada sirve para muestrear una textura real con `texture2D`. Cero cambios en `mesh.js`/`build.py`.
 
-**Si se retoma más adelante**, el plan concreto sería: (a) elegir 3-4 texturas tileable chicas (1K, CC0 de Poly Haven: `roof_tiles`, `white_plaster_02`, `cobblestone_floor_001`), comprimirlas a WebP ≤40 KB cada una; (b) añadir UV real solo a techos y calles primero (son las primitivas más simples de mapear: quads planos), dejando paredes procedurales (son las que más variedad necesitan, y el shader ya las resuelve bien); (c) medir peso y FPS en celular real antes de decidir si vale la pena para fachadas también. No se descarta, se pospone con criterio.
+**Fuentes (Poly Haven, todas CC0 — sin atribución obligatoria por licencia, pero quedan anotadas igual):**
+| Uso | Textura Poly Haven | Archivo final |
+|---|---|---|
+| Teja | `roof_tiles` | `public/brand/textures/teja.webp` |
+| Pared/estuco | `painted_plaster_wall` | `pared.webp` |
+| Piedra (sillería) | `large_sandstone_blocks` | `piedra.webp` |
+| Calle/adoquín | `cobblestone_floor_001` | `calle.webp` |
+| Vereda | `rectangular_paving` | `vereda.webp` |
+| Pasto | `grass_ground` | `pasto.webp` |
+| Tierra/suelo | `dry_ground_01` | `tierra.webp` |
+
+Bajadas a 1K JPG y convertidas a WebP 512×512 (Pillow, calidad 72): **~185 KB en total para las 7**. Se cargan una sola vez al activar el 3D (`src/app/map3d/textures.js`, `loadSceneTextures()`), cacheadas por el service worker igual que el resto de `public/`.
+
+**Técnica (`shader.js`):** función `detail(tex, uv, col, amt)` — normaliza el brillo de la textura (para no solo oscurecer) y la mezcla como "capa de detalle" sobre el color procedural existente (`amt` controla cuánto, y se atenúa con `lod` para no parpadear a la distancia, igual que ya hacía el ruido). Así se mantiene toda la variedad ya lograda (manchas por edificio, zócalo, alero, juntas de adoquín) y se le suma encima el detalle fotográfico real de la textura.
+Se separaron **vereda** y **pasto** de la bolsa genérica `M.PLASTER` en la que venían mezclados con techos planos (nuevos índices `M.SIDEWALK` y `M.GRASS` en `mesh.js`), para no ponerles la misma textura por error.
+
+Dos bugs reales de shader atrapados y corregidos por el chequeo de errores de consola del script de capturas (no a simple vista): `h21()` recibiendo un `float` en vez de `vec2`, y `mix(float, vec3, float)` sin overload válido en GLSL ES 1.00 (corregido a `mix(vec3(1.0), ...)`).
+
+Comparado antes/después en los 3 ángulos de referencia: se ve el moteado real de la teja en los techos, piedra/adoquín con más variación orgánica en vez del patrón geométrico puro de antes. Sin errores de consola tras los arreglos. `npm run check`/`npm run build` pasan.
 
 ### 6. Créditos en pantalla — hecho
 `src/app/map/map.js`: se suma `customAttribution` al `AttributionControl` de MapLibre que ya existía (antes solo mostraba lo del estilo OpenFreeMap/OSM). Al ser el mismo control persistente del mapa, se ve igual en 2D y en 3D — no hace falta un indicador aparte para la Vista 3D. Verificado leyendo el texto del panel de atribución expandido: `"Vista 3D: © Overture Maps Foundation, © OpenStreetMap contributors (ODbL), Google Open Buildings, Microsoft · Relieve: Copernicus DEM GLO-30 (UE/Copernicus) | OpenFreeMap © OpenMapTiles Data from OpenStreetMap"` — las dos fuentes aparecen juntas, como corresponde.
@@ -121,16 +136,21 @@ Evaluado con criterio, no solo "porque lo pidió Pablo en ese orden". Conclusió
 8. Créditos en pantalla (OSM/Overture/Copernicus/OpenFreeMap + fuentes de fotos/texturas si se usan).
 9. Ampliar `SLAB` (world.js) y después `HALF` (build.py) — ya documentado en la Fase 1 que esto va al final porque es el cambio más riesgoso (toda la geometría de la "isla").
 
-## Estado de la Fase 2 al 2026-12-31 (tarde)
-Hecho y verificado (con capturas antes/después, `npm run check` + `npm run build`, sin errores de consola): árboles con 3 siluetas (#1), cielo + niebla (#2), zócalo/alero/postigos variados en fachadas (#3), modo noche sincronizado (#4), decisión documentada de posponer texturas CC0 (#5), créditos en pantalla (#6). Todo commiteado en `3d-realismo-datos-abiertos` (rama de `main`, sin mergear).
+## Estado de la Fase 2 al 2026-12-31 (tarde) — primera pasada
+Hecho y verificado (con capturas antes/después, `npm run check` + `npm run build`, sin errores de consola): árboles con 3 siluetas (#1), cielo + niebla (#2), zócalo/alero/postigos variados en fachadas (#3), modo noche sincronizado (#4), créditos en pantalla (#6). Todo commiteado en `3d-realismo-datos-abiertos` (rama de `main`, sin mergear, empujada a `origin`).
 
-Sin empezar todavía, en orden de lo que queda:
-- **Reforzar un monumento** (Catedral/Casa de la Libertad/San Felipe Neri/Recoleta/San Francisco/Gobernación/Parque Bolívar — ya se ven razonablemente bien en las capturas, no es urgente pero Pablo lo pidió explícito). Mirar `src/app/map3d/landmarks.js` y elegir el que esté más simple hoy.
-- **Veredas/jardines/fuentes de plaza/cerros alrededor** — el "cerros" en particular depende de ampliar el relieve (ver siguiente punto) para que se vean más allá del borde actual de datos.
-- **Ampliar `SLAB` (world.js) y luego `HALF` (build.py)** — el cambio más riesgoso, queda al final a propósito (ver nota abajo). Ahora que hay cielo+niebla, el borde del área cargada se disimula mejor que antes (la niebla ya tapa el corte), lo que baja un poco la urgencia de ampliarla.
+## Fase 2, segunda pasada: comparar contra fotos reales (2026-12-31, noche)
+Pablo pidió explícitamente ya no posponer las texturas (hecho, ver punto 5 arriba) y agregó disciplina nueva: comparar cada monumento/calle contra una foto real (propias en `fotos-sucre/`, o Wikimedia Commons) desde el mismo ángulo, y anotar lo que falta en vez de inventar.
+
+**Bloqueo real encontrado:** la carpeta `fotos-sucre/` que Pablo menciona **no existe todavía** en ningún lado accesible (se buscó en el proyecto, Descargas, Escritorio, Imágenes). Creé `design-src/fotos-sucre/` (vacía, seguro el patrón de `design-src/colonial/`) para que cuando Pablo ponga sus fotos ahí, se puedan usar. Mientras tanto, la comparación "foto real vs. 3D" para monumentos depende de fotos de Wikimedia Commons (con su autor/licencia anotados), nunca de Google Maps/Street View.
+
+### Lista de fotos que me faltan (ir sumando acá, no inventar sin esto)
+- Todo lo que esté en `fotos-sucre/`: **la carpeta está vacía**. Sin fotos propias de Pablo todavía para ningún monumento ni calle.
+- Fotos de ángulo específico (frontal, de calle, a la altura de una persona) de cada monumento — Wikimedia Commons trae sobre todo tomas generales o aéreas, no siempre el ángulo que hace falta para comparar 1 a 1 con la cámara del diorama.
+- Fachadas de casas comunes del centro (no monumentos): sin cobertura abierta confirmada, ya lo señalaba el informe de Pablo — acá sí o sí hacen falta fotos propias para no inventar cantidad de pisos/balcones/puertas como si fueran reales.
 
 ## Siguiente paso exacto
-Elegir un monumento (candidato: el que tenga menos geometría/detalle hoy en `landmarks.js`) y sumarle más fidelidad con huellas OSM + fotos de Wikimedia Commons como referencia (sin insertar las fotos ni derivarlas pixel a pixel — se modela a mano, igual que los demás). Comparar antes/después con captura cerrada sobre ese monumento específico, commit. Script de capturas reutilizable: recrear `shot3d.mjs` (se borró al cerrar la sesión, el patrón queda documentado arriba en "Capturas base") apuntando la cámara (`flyCam`) a las coordenadas del hito elegido.
+Entrar a `src/app/map3d/landmarks.js`, elegir el monumento con menos detalle hoy, buscar 1-2 fotos libres de Wikimedia Commons del mismo (anotar autor/licencia), recrear el script de capturas (`shot3d.mjs`, se limpia al final de cada sesión — el patrón de cámara queda documentado arriba en "Capturas base") apuntando `flyCam` a las coordenadas de ese hito, poner captura y foto lado a lado, anotar diferencias concretas (altura de torre, número de arcos, color de techo, etc.), corregir la geometría en `landmarks.js`, repetir la comparación, commit.
 
 ### Nota sobre `SLAB`/ampliar el área (Fase 1, sigue pendiente)
 En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que depende de esa constante en `buildSlab()` (ventana de relieve, paredes de estrato por `BAND`, plinto y filete dorado a `S=SLAB+18`) y en `diorama.js` (recorte de pines `SLAB-25`, `radius()` con tope 2600). Probar primero con un valor intermedio (p. ej. 2500) antes de ir a 4000, y verificar con Playwright que no haya zonas flotando ni caída de rendimiento. Recién después subir `HALF`/`T_HALF` en `build.py` al mismo valor y regenerar datos (ya medido: ~1,5 min, pocos MB, no es el cuello de botella). Este paso queda al final de la Fase 2 a propósito.

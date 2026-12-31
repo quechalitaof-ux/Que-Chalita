@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { token } from '../../config/categories.js';
+import { sceneTextures } from './textures.js';
 
 /* Material del diorama: MeshLambert + dos extensiones por código (sin texturas):
    1) "crece": los edificios suben desde su base (uniform uGrow, lo anima GSAP)
@@ -31,6 +32,7 @@ export function setFacadeTint() {
 export const sceneUniforms = () => ({
   uGrow: { value: 3 },
   ...nightTint,
+  ...sceneTextures,
   uEstColor: { value: new THREE.Color(token('--scene-estimated')) },
   uShowEst: showEst,
 });
@@ -43,11 +45,13 @@ const VERT_BODY = `
   vWP = transformed; vWN = normal; vMat = aMat; vRnd = aRnd; vBase = aBase; vEst = aEst; vTop = aTop;`;
 
 const FRAG_DECL = `uniform vec3 uGlass; uniform vec3 uShutter; uniform vec3 uWood; uniform vec3 uIron; uniform vec3 uEstColor; uniform float uShowEst;
+uniform sampler2D uTejaTex; uniform sampler2D uParedTex; uniform sampler2D uPiedraTex; uniform sampler2D uCalleTex; uniform sampler2D uVeredaTex; uniform sampler2D uPastoTex; uniform sampler2D uTierraTex;
 varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst; varying float vTop;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
 float bx(vec2 q, vec2 lo, vec2 hi, float aa){ vec2 s = smoothstep(lo - aa, lo + aa, q) * (1.0 - smoothstep(hi - aa, hi + aa, q)); return s.x * s.y; }
+vec3 detail(sampler2D tex, vec2 uv, vec3 col, float amt){ vec3 t = texture2D(tex, uv).rgb; float l = dot(t, vec3(0.333)); return col * mix(vec3(1.0), t / max(l, 0.08) * (0.65 + l * 0.7), amt); }
 
 vec3 surface(vec3 base){
   float m = vMat; if (m < 0.5) return base;
@@ -64,6 +68,7 @@ vec3 surface(vec3 base){
     base = mix(base, base * 0.6, zoc);
     vec3 shutterTone = mix(uShutter, uWood * 1.15, step(0.5, h21(vec2(vRnd * 3.0, 11.0))));  // la mitad de los edificios con postigos de madera, la otra mitad verdes
     vec3 col = base * (0.95 + 0.1 * h21(floor(vec2(u, v) * 0.8)));          // enlucido con manchas suaves
+    col = detail(uParedTex, vec2(u, v) / 2.6, col, 0.55 * lod);
     vec3 mix0 = col;
     if (c.y < 0.5) {
       if (r > 0.45) { float d = bx(f, vec2(0.2, 0.0), vec2(0.8, 0.74), aa); col = mix(col, uWood * (0.8 + 0.3 * fract(f.x * 7.0)), d); float lt = bx(f, vec2(0.24, 0.55), vec2(0.76, 0.72), aa); col = mix(col, uGlass, lt * 0.8); }
@@ -88,6 +93,7 @@ vec3 surface(vec3 base){
     float aa = clamp(fwidth(cc) + fwidth(s), 0.003, 2.0), lod = 1.0 - smoothstep(0.25, 0.8, aa);
     float tile = 0.5 + 0.5 * sin(cc * 6.2832), row = fract(s + 0.5 * floor(cc));
     vec3 col = base * (0.78 + 0.22 * tile) * (0.9 + 0.1 * smoothstep(0.0, 0.25, row)) * (0.9 + 0.2 * h21(floor(vec2(cc, s))));
+    col = detail(uTejaTex, vec2(cc, s) * 0.6, col, 0.6 * lod);
     return mix(base * 0.93, col, lod);
   }
   if (m < 3.5) {                                   // SILLERÍA ocre: hiladas con juntas y bloques desiguales
@@ -97,19 +103,35 @@ vec3 surface(vec3 base){
     float aa = clamp(fwidth(uv.x) + fwidth(uv.y), 0.003, 3.0), lod = 1.0 - smoothstep(0.4, 1.6, aa);
     float mort = 1.0 - smoothstep(0.0, 0.07, min(min(g.x, 1.0 - g.x) * 1.15, min(g.y, 1.0 - g.y) * 0.55));
     vec3 col = base * (0.84 + 0.3 * h21(vec2(bl, row) + vRnd)) * (1.0 - 0.28 * mort);
+    col = detail(uPiedraTex, uv / 1.4, col, 0.55 * lod);
     return mix(base * 0.95, col, lod);
   }
   if (m < 4.5) { return base * (0.95 + 0.1 * vnoise(P.xz * 1.3 + P.y * 0.7)); }   // ENLUCIDO / grava de azotea
-  if (m < 5.5) {                                   // ADOQUÍN de plazas y patios
+  if (m < 5.5) {                                   // ADOQUÍN de calles y plazas
     vec2 uv = P.xz / vec2(1.5, 0.75); float row = floor(uv.y); uv.x += 0.5 * mod(row, 2.0);
     vec2 g = fract(uv), id = vec2(floor(uv.x), row);
     float aa = clamp(fwidth(P.x) + fwidth(P.z), 0.003, 3.0), lod = 1.0 - smoothstep(0.5, 2.0, aa);
     float mort = 1.0 - smoothstep(0.0, 0.06, min(min(g.x, 1.0 - g.x), min(g.y, 1.0 - g.y)) * 0.9);
     vec3 col = base * (0.88 + 0.22 * h21(id)) * (1.0 - 0.3 * mort);
+    col = detail(uCalleTex, P.xz / 2.2, col, 0.6 * lod);
     return mix(base * 0.96, col, lod);
   }
-  float nz = vnoise(P.xz * 0.045) * 0.55 + vnoise(P.xz * 0.19) * 0.3 + vnoise(P.xz * 0.9) * 0.15;   // TIERRA: manchas de terreno
-  return base * (0.86 + 0.28 * nz);
+  if (m < 6.5) {                                   // VEREDA: losas de piedra clara
+    vec2 uv = P.xz / vec2(1.0, 1.0); float row = floor(uv.y); uv.x += 0.5 * mod(row, 2.0);
+    vec2 g = fract(uv);
+    float aa = clamp(fwidth(P.x) + fwidth(P.z), 0.003, 3.0), lod = 1.0 - smoothstep(0.5, 2.0, aa);
+    float mort = 1.0 - smoothstep(0.0, 0.05, min(min(g.x, 1.0 - g.x), min(g.y, 1.0 - g.y)) * 0.9);
+    vec3 col = base * (1.0 - 0.22 * mort);
+    col = detail(uVeredaTex, P.xz / 1.4, col, 0.6 * lod);
+    return mix(base * 0.97, col, lod);
+  }
+  if (m < 7.5) {                                   // TIERRA: suelo del diorama (relieve + estratos)
+    float nz = vnoise(P.xz * 0.045) * 0.55 + vnoise(P.xz * 0.19) * 0.3 + vnoise(P.xz * 0.9) * 0.15;
+    vec3 col = base * (0.86 + 0.28 * nz);
+    return detail(uTierraTex, P.xz / 9.0, col, 0.4);
+  }
+  vec3 col = base * (0.92 + 0.12 * vnoise(P.xz * 0.6));                    // PASTO: parques y jardines
+  return detail(uPastoTex, P.xz / 2.0, col, 0.55);
 }`;
 
 /** Material con crecimiento + superficies. `shared` = sceneUniforms(). */
@@ -121,7 +143,7 @@ export function sceneMaterial(shared, extra = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_DECL}`).replace('#include <color_fragment>',
       `#include <color_fragment>\n  diffuseColor.rgb = surface(diffuseColor.rgb);\n  diffuseColor.rgb = mix(diffuseColor.rgb, uEstColor, uShowEst * (1.0 - vEst) * 0.5);`);
   };
-  m.customProgramCacheKey = () => 'chalita-diorama-v4';
+  m.customProgramCacheKey = () => 'chalita-diorama-v5';
   return m;
 }
 

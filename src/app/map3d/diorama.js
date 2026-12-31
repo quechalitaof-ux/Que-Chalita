@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { palette, buildSlab, shadowPlane, buildChunk, skyDome, SLAB } from './world.js';
 import { buildLandmarks, skipBuilding, skipPark } from './landmarks.js';
 import { pinMaterial, setShowEstimated, setFacadeTint } from './shader.js';
+import { loadSceneTextures } from './textures.js';
 import { pinSvgDataUrl } from '../map/pins.js';
 
 /* Sucre en 3D DENTRO del mapa: una capa personalizada de MapLibre dibujada con Three.js.
@@ -53,6 +54,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
   }
   applyTheme();
   window.addEventListener('chalita:theme', applyTheme);
+  loadSceneTextures().then(() => map.triggerRepaint());             // texturas CC0 (teja/pared/piedra/calle/vereda/pasto/tierra), perezosas
   const { group: slab, groundAt, off } = buildSlab(terrainData, pal);
   scene.add(slab, shadowPlane(pal));
   const lm = buildLandmarks({ pal, groundAt }); scene.add(lm.group);
