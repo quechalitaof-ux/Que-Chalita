@@ -74,6 +74,11 @@ Probé subir `HALF`/`T_HALF` en `build.py` directamente. Costo de datos, nada pr
 Comparado antes/después en los 3 ángulos: en la plaza y la calle ahora se ven claramente las 3 formas mezcladas (antes, solo esferas verdes idénticas); en la vista general no cambia nada relevante (los árboles son muy chicos a esa distancia). FPS igual (~2, Chromium headless sin GPU — no es una medida absoluta). Peso: el chunk `diorama` subió de 17,40 a 17,64 kB gzip (+0,24 kB) — nada.
 `npm run check` y `npm run build` pasan.
 
+### 2. Cielo + niebla — hecho
+`src/app/map3d/world.js`: `skyDome(pal)` — esfera enorme (r=6000) con gradiente horizonte→cenit por shader (2 colores, sin textura), pintada primero y sin test de profundidad (`renderOrder=-20`) para que todo lo demás la tape, igual que ya hacía `shadowPlane`. `diorama.js`: se agrega al entrar al 3D y se fija `scene.fog = new THREE.Fog(pal.fog, SLAB*0.55, SLAB*1.75)`. Usa los tokens `--scene-sky-top/--scene-sky-bottom/--scene-fog` que ya estaban en `tokens.css` sin conectar.
+Antes: con poco pitch/zoom se veía el fondo del mapa 2D (pergamino) en vez de cielo, y lo lejano se veía tan nítido como lo cercano. Después: capturé una vista ancha (zoom 14.6, pitch 62 — cerca del máximo del 3D) y se ve un degradado de cielo real arriba y las construcciones del borde del área cargada se difuminan hacia la niebla en vez de cortar en seco. En los 3 ángulos de referencia (general/plaza/calle, todos con bastante pitch) no se nota el cielo porque la ciudad llena el cuadro — es esperable, el efecto es para las vistas más abiertas. Sin errores de consola, sin artefactos (no tapa edificios, no hay "hueco negro"). Peso: diorama 17,64 → 17,89 kB gzip (+0,25 kB).
+`npm run check` y `npm run build` pasan.
+
 ### Orden de trabajo decidido para esta fase (por impacto visual observado, no por la lista original)
 1. Árboles con más variedad.
 2. Cielo + niebla de distancia (los tokens ya existen, falta conectar).

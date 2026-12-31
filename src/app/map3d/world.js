@@ -21,6 +21,7 @@ export const palette = () => {
     groundA: c('--scene-ground-a'), groundB: c('--scene-ground-b'), groundHigh: c('--scene-ground-high'),
     grass: c('--scene-grass'), pitch: c('--scene-pitch'), treeA: c('--scene-tree-a'), treeB: c('--scene-tree-b'), treeBloom: c('--scene-tree-bloom'), trunk: c('--scene-trunk'),
     sun: c('--scene-sun'), ambSky: c('--scene-amb-sky'), ambGround: c('--scene-amb-ground'),
+    skyTop: c('--scene-sky-top'), skyBottom: c('--scene-sky-bottom'), fog: c('--scene-fog'),
     soil: ['--scene-soil-a', '--scene-soil-b', '--scene-soil-c'].map(c), plinth: c('--scene-plinth'), trim: c('--scene-trim'),
     stone: c('--scene-stone'), stoneL: c('--scene-stone-light'), plaster: c('--scene-plaster'), paving: c('--scene-paving'), water: c('--scene-water'),
     bronze: c('--scene-bronze'), iron: c('--scene-iron'), wood: c('--scene-wood'), metal: c('--scene-roof-metal'), shadow: c('--scene-pin-shadow'),
@@ -89,6 +90,19 @@ export function buildSlab(t, pal) {
     return H[k] * (1 - fu) * (1 - fv) + H[k + 1] * fu * (1 - fv) + H[k + m] * (1 - fu) * fv + H[k + m + 1] * fu * fv;
   };
   return { group, groundAt, off };
+}
+
+/** Domo de cielo: gradiente simple (horizonte → cenit) en una esfera enorme, sin texturas. Se pinta antes que
+    todo lo demás (renderOrder muy negativo, sin test de profundidad) así que el resto siempre lo tapa encima. */
+export function skyDome(pal) {
+  const geo = new THREE.SphereGeometry(6000, 20, 14);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { top: { value: pal.skyTop }, bottom: { value: pal.skyBottom } },
+    vertexShader: 'varying float vY; void main(){ vY = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying float vY; void main(){ gl_FragColor = vec4(mix(bottom, top, smoothstep(-0.05, 0.55, vY)), 1.0); }',
+    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+  });
+  const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = -20; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; return mesh;
 }
 
 /** Sombra suave de la peana sobre el pergamino (plano con alfa, dibujado en un canvas). */

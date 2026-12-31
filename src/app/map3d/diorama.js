@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { palette, buildSlab, shadowPlane, buildChunk, SLAB } from './world.js';
+import { palette, buildSlab, shadowPlane, buildChunk, skyDome, SLAB } from './world.js';
 import { buildLandmarks, skipBuilding, skipPark } from './landmarks.js';
 import { pinMaterial, setShowEstimated } from './shader.js';
 import { pinSvgDataUrl } from '../map/pins.js';
@@ -31,6 +31,8 @@ export async function createDiorama({ map, maplibregl, onPick }) {
 
   /* ── escena ── */
   const scene = new THREE.Scene(), camera = new THREE.Camera(), uView = { value: new THREE.Vector2(1, 1) };
+  scene.add(skyDome(pal));                                                     // cielo real (antes no había: se veía el fondo del mapa 2D)
+  scene.fog = new THREE.Fog(pal.fog, SLAB * 0.55, SLAB * 1.75);                 // bruma a la distancia, lo lejano se "hunde" en vez de verse plano
   scene.add(new THREE.HemisphereLight(pal.ambSky, pal.ambGround, 1.35));
   const SUN_OFF = new THREE.Vector3(-620, 800, 440), sun = new THREE.DirectionalLight(pal.sun, 3.4);
   sun.position.copy(SUN_OFF); scene.add(sun, sun.target);
