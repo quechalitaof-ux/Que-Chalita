@@ -121,8 +121,16 @@ Evaluado con criterio, no solo "porque lo pidió Pablo en ese orden". Conclusió
 8. Créditos en pantalla (OSM/Overture/Copernicus/OpenFreeMap + fuentes de fotos/texturas si se usan).
 9. Ampliar `SLAB` (world.js) y después `HALF` (build.py) — ya documentado en la Fase 1 que esto va al final porque es el cambio más riesgoso (toda la geometría de la "isla").
 
+## Estado de la Fase 2 al 2026-12-31 (tarde)
+Hecho y verificado (con capturas antes/después, `npm run check` + `npm run build`, sin errores de consola): árboles con 3 siluetas (#1), cielo + niebla (#2), zócalo/alero/postigos variados en fachadas (#3), modo noche sincronizado (#4), decisión documentada de posponer texturas CC0 (#5), créditos en pantalla (#6). Todo commiteado en `3d-realismo-datos-abiertos` (rama de `main`, sin mergear).
+
+Sin empezar todavía, en orden de lo que queda:
+- **Reforzar un monumento** (Catedral/Casa de la Libertad/San Felipe Neri/Recoleta/San Francisco/Gobernación/Parque Bolívar — ya se ven razonablemente bien en las capturas, no es urgente pero Pablo lo pidió explícito). Mirar `src/app/map3d/landmarks.js` y elegir el que esté más simple hoy.
+- **Veredas/jardines/fuentes de plaza/cerros alrededor** — el "cerros" en particular depende de ampliar el relieve (ver siguiente punto) para que se vean más allá del borde actual de datos.
+- **Ampliar `SLAB` (world.js) y luego `HALF` (build.py)** — el cambio más riesgoso, queda al final a propósito (ver nota abajo). Ahora que hay cielo+niebla, el borde del área cargada se disimula mejor que antes (la niebla ya tapa el corte), lo que baja un poco la urgencia de ampliarla.
+
 ## Siguiente paso exacto
-Reemplazar `treeGeometry()` en `src/app/map3d/world.js` por una geometría con más variedad real (no solo una malla fija escalada distinto): 2-3 siluetas de copa distintas elegidas por hash del índice, tronco con leve inclinación/grosor variable, mezcla de verdes más amplia. Mantener instanciado (sin tocar `build.py` ni la red). Comparar capturas antes/después en los mismos 3 ángulos (`node shot3d.mjs` ya deja el script listo), medir FPS y el peso del bundle (`npm run build`), commit. Después seguir con cielo+niebla (sección "Orden de trabajo" arriba).
+Elegir un monumento (candidato: el que tenga menos geometría/detalle hoy en `landmarks.js`) y sumarle más fidelidad con huellas OSM + fotos de Wikimedia Commons como referencia (sin insertar las fotos ni derivarlas pixel a pixel — se modela a mano, igual que los demás). Comparar antes/después con captura cerrada sobre ese monumento específico, commit. Script de capturas reutilizable: recrear `shot3d.mjs` (se borró al cerrar la sesión, el patrón queda documentado arriba en "Capturas base") apuntando la cámara (`flyCam`) a las coordenadas del hito elegido.
 
 ### Nota sobre `SLAB`/ampliar el área (Fase 1, sigue pendiente)
 En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que depende de esa constante en `buildSlab()` (ventana de relieve, paredes de estrato por `BAND`, plinto y filete dorado a `S=SLAB+18`) y en `diorama.js` (recorte de pines `SLAB-25`, `radius()` con tope 2600). Probar primero con un valor intermedio (p. ej. 2500) antes de ir a 4000, y verificar con Playwright que no haya zonas flotando ni caída de rendimiento. Recién después subir `HALF`/`T_HALF` en `build.py` al mismo valor y regenerar datos (ya medido: ~1,5 min, pocos MB, no es el cuello de botella). Este paso queda al final de la Fase 2 a propósito.
