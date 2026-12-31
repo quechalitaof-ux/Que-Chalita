@@ -27,7 +27,10 @@ RE = 6378137.0
 KX = math.pi / 180 * RE * math.cos(math.radians(LAT0))   # m por grado de longitud
 KZ = math.pi / 180 * RE                                   # m por grado de latitud
 CH = 500                                                  # tamaño de zona (m)
-HALF = 1500                                               # medio lado del área con edificios (m)
+HALF = 1500                                               # medio lado del área con edificios (m). OJO: no subir esto sin antes
+                                                           # agrandar SLAB en src/app/map3d/world.js (la "isla" visual del diorama
+                                                           # es de tamaño fijo ±1500 m; con más datos que isla, los edificios de
+                                                           # más allá flotan sin suelo debajo). Ver PROGRESO.md.
 T_HALF, T_N = 1700, 171                                   # relieve: medio lado (m) y nº de puntos por lado (20 m)
 DM = 10                                                   # decímetros por metro (enteros compactos)
 
