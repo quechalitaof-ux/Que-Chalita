@@ -21,15 +21,15 @@ export const sceneUniforms = () => ({
   uShowEst: showEst,
 });
 
-const VERT_DECL = `uniform float uGrow; attribute float aBase; attribute float aDelay; attribute float aMat; attribute float aRnd; attribute float aEst;
-varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst;`;
+const VERT_DECL = `uniform float uGrow; attribute float aBase; attribute float aDelay; attribute float aMat; attribute float aRnd; attribute float aEst; attribute float aTop;
+varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst; varying float vTop;`;
 const VERT_BODY = `
   float rr = clamp((uGrow - aDelay) / 0.9, 0.0, 1.0); rr = 1.0 - pow(1.0 - rr, 3.0);
   transformed.y = aBase + (transformed.y - aBase) * rr;
-  vWP = transformed; vWN = normal; vMat = aMat; vRnd = aRnd; vBase = aBase; vEst = aEst;`;
+  vWP = transformed; vWN = normal; vMat = aMat; vRnd = aRnd; vBase = aBase; vEst = aEst; vTop = aTop;`;
 
 const FRAG_DECL = `uniform vec3 uGlass; uniform vec3 uShutter; uniform vec3 uWood; uniform vec3 uIron; uniform vec3 uEstColor; uniform float uShowEst;
-varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst;
+varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst; varying float vTop;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
@@ -46,6 +46,9 @@ vec3 surface(vec3 base){
     float aa = clamp(fwidth(q.x) + fwidth(q.y), 0.003, 1.0);
     float lod = 1.0 - smoothstep(0.10, 0.38, aa);
     float r = h21(c + vRnd * 91.0), r2 = h21(c.yx + vRnd * 13.0 + 7.0);
+    float zoc = (1.0 - step(0.5, c.y)) * (1.0 - smoothstep(0.0, 0.85, v));  // zócalo oscuro de planta baja (reglamento colonial)
+    base = mix(base, base * 0.6, zoc);
+    vec3 shutterTone = mix(uShutter, uWood * 1.15, step(0.5, h21(vec2(vRnd * 3.0, 11.0))));  // la mitad de los edificios con postigos de madera, la otra mitad verdes
     vec3 col = base * (0.95 + 0.1 * h21(floor(vec2(u, v) * 0.8)));          // enlucido con manchas suaves
     vec3 mix0 = col;
     if (c.y < 0.5) {
@@ -59,9 +62,11 @@ vec3 surface(vec3 base){
     } else {
       float w = bx(f, vec2(0.3, 0.26), vec2(0.7, 0.8), aa), fr = bx(f, vec2(0.26, 0.22), vec2(0.74, 0.84), aa) - w;
       float sh = (bx(f, vec2(0.16, 0.24), vec2(0.28, 0.82), aa) + bx(f, vec2(0.72, 0.24), vec2(0.84, 0.82), aa)) * step(0.45, r);
-      col = mix(col, uGlass * (0.9 + 0.3 * f.y), w); col = mix(col, vec3(1.0), clamp(fr, 0.0, 1.0) * 0.45); col = mix(col, uShutter, sh);
+      col = mix(col, uGlass * (0.9 + 0.3 * f.y), w); col = mix(col, vec3(1.0), clamp(fr, 0.0, 1.0) * 0.45); col = mix(col, shutterTone, sh);
     }
-    return mix(mix0 * (1.0 - 0.07 * smoothstep(0.1, 0.4, aa)), col, lod);
+    vec3 outc = mix(mix0 * (1.0 - 0.07 * smoothstep(0.1, 0.4, aa)), col, lod);
+    float alero = 1.0 - smoothstep(0.0, 1.1, vTop - P.y);                   // sombra del alero justo bajo el techo
+    return mix(outc, outc * 0.72, alero * 0.85);
   }
   if (m < 2.5) {                                   // TEJA árabe: columnas curvas y filas desfasadas
     vec2 hd = normalize(n.xz + vec2(1e-4)), side = vec2(-hd.y, hd.x);
@@ -102,7 +107,7 @@ export function sceneMaterial(shared, extra = {}) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_DECL}`).replace('#include <color_fragment>',
       `#include <color_fragment>\n  diffuseColor.rgb = surface(diffuseColor.rgb);\n  diffuseColor.rgb = mix(diffuseColor.rgb, uEstColor, uShowEst * (1.0 - vEst) * 0.5);`);
   };
-  m.customProgramCacheKey = () => 'chalita-diorama-v3';
+  m.customProgramCacheKey = () => 'chalita-diorama-v4';
   return m;
 }
 

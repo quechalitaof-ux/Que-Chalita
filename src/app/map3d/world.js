@@ -126,7 +126,7 @@ function addBuilding(B, b, i, cx0, cz0, pal, off) {
   const wall = pickWall(pal, r1), wk = 0.94 + r2 * 0.1, dist = Math.hypot(ox - cx0, oz - cz0), delay = (dist / 360) * 0.7 + r3 * 0.35;
   const top = rgb(wall, wk), bot = rgb(wall, wk * 0.66), n = poly10.length / 2, poly = [];
   for (let k = 0; k < n; k++) poly.push([poly10[k * 2] / DM, poly10[k * 2 + 1] / DM]);
-  B.set({ g, d: delay, m: M.FACADE, r: r2, est: real });
+  B.set({ g, d: delay, m: M.FACADE, r: r2, est: real, top: Ht });
   const y0 = g - 2.5;
   for (let k = 0; k < n; k++) {
     const [x1, z1] = poly[k], [x2, z2] = poly[(k + 1) % n], dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz); if (L < 0.05) continue;

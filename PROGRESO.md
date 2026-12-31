@@ -79,6 +79,16 @@ Comparado antes/después en los 3 ángulos: en la plaza y la calle ahora se ven 
 Antes: con poco pitch/zoom se veía el fondo del mapa 2D (pergamino) en vez de cielo, y lo lejano se veía tan nítido como lo cercano. Después: capturé una vista ancha (zoom 14.6, pitch 62 — cerca del máximo del 3D) y se ve un degradado de cielo real arriba y las construcciones del borde del área cargada se difuminan hacia la niebla en vez de cortar en seco. En los 3 ángulos de referencia (general/plaza/calle, todos con bastante pitch) no se nota el cielo porque la ciudad llena el cuadro — es esperable, el efecto es para las vistas más abiertas. Sin errores de consola, sin artefactos (no tapa edificios, no hay "hueco negro"). Peso: diorama 17,64 → 17,89 kB gzip (+0,25 kB).
 `npm run check` y `npm run build` pasan.
 
+### 3. Fachadas: zócalo, alero, variedad de postigos — hecho
+`src/app/map3d/shader.js` + `mesh.js` + `world.js`: nuevo atributo por vértice `aTop` (altura del alero de cada edificio, paralelo a `aBase`) para poder oscurecer el fragmento según su distancia al techo. En la fachada (`surface()`, material FACHADA):
+- **Zócalo**: la planta baja se oscurece ~40% en su primer metro (regla del reglamento de áreas históricas: zócalo/base más oscura que el resto del muro).
+- **Sombra de alero**: una franja oscura justo bajo el techo (el alero de hasta 1 m del reglamento proyecta sombra).
+- **Postigos variados**: la mitad de los edificios usa postigos de madera (`uWood`) y la otra mitad verdes (`uShutter`), por edificio (no por ventana), para que no se vean clonados en una misma cuadra.
+Bug real encontrado y corregido en el camino: `h21(vRnd * 3.0 + 11.0)` le pasaba un `float` a una función que espera `vec2` → el shader no compilaba (`WebGLProgram: Shader Error... no matching overloaded function`) y lo detectó el chequeo de errores de consola del script de capturas, no a simple vista. Corregido a `h21(vec2(vRnd * 3.0, 11.0))`.
+**Quedó afuera a propósito**: oclusión ambiental real en las esquinas (geométrica, oscurecer donde se juntan dos muros). Requeriría subdividir cada cara de muro en 3 franjas (borde oscuro | centro | borde oscuro) en vez de un solo quad — más complejo que zócalo/alero y de menor impacto visual que lo ya hecho; queda pendiente para otra pasada si hace falta.
+Comparado antes/después en los 3 ángulos + la vista panorámica: se nota el zócalo y la línea de sombra bajo el techo incluso a la distancia de la vista general. Sin errores de consola tras el arreglo. Peso: diorama 17,89 → 18,13 kB gzip (+0,24 kB).
+`npm run check` y `npm run build` pasan.
+
 ### Orden de trabajo decidido para esta fase (por impacto visual observado, no por la lista original)
 1. Árboles con más variedad.
 2. Cielo + niebla de distancia (los tokens ya existen, falta conectar).
