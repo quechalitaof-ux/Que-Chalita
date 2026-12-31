@@ -19,7 +19,7 @@ export const palette = () => {
     roof: ['--scene-roof-a', '--scene-roof-b', '--scene-roof-c'].map(c), flat: c('--scene-roof-flat'),
     road: ['--scene-road-main', '--scene-road-main', '--scene-road-minor', '--scene-road-minor', '--scene-paving', '--scene-paving'].map(c), sidewalk: c('--scene-sidewalk'),
     groundA: c('--scene-ground-a'), groundB: c('--scene-ground-b'), groundHigh: c('--scene-ground-high'),
-    grass: c('--scene-grass'), pitch: c('--scene-pitch'), treeA: c('--scene-tree-a'), treeB: c('--scene-tree-b'), trunk: c('--scene-trunk'),
+    grass: c('--scene-grass'), pitch: c('--scene-pitch'), treeA: c('--scene-tree-a'), treeB: c('--scene-tree-b'), treeBloom: c('--scene-tree-bloom'), trunk: c('--scene-trunk'),
     sun: c('--scene-sun'), ambSky: c('--scene-amb-sky'), ambGround: c('--scene-amb-ground'),
     soil: ['--scene-soil-a', '--scene-soil-b', '--scene-soil-c'].map(c), plinth: c('--scene-plinth'), trim: c('--scene-trim'),
     stone: c('--scene-stone'), stoneL: c('--scene-stone-light'), plaster: c('--scene-plaster'), paving: c('--scene-paving'), water: c('--scene-water'),
@@ -162,27 +162,53 @@ function addParks(B, parks, groundAt, pal, skip) {
   }
 }
 
-let treeGeo;
-export function treeGeometry(pal) {
-  if (treeGeo) return treeGeo;
-  const trunk = new THREE.CylinderGeometry(0.22, 0.34, 2.6, 5); trunk.translate(0, 1.3, 0);
-  const crowns = [[0, 4.6, 0, 2.5, 1.1], [1.3, 3.8, 0.5, 1.7, 1], [-1.2, 3.9, -0.6, 1.8, 1], [0.2, 5.6, -0.9, 1.5, 1]].map(([x, y, z, r, sy]) => { const c = new THREE.IcosahedronGeometry(r, 1); c.scale(1, sy, 1); c.translate(x, y, z); return c; });
-  const paint = (g, c) => { const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) { a[i] = c.r; a[i + 1] = c.g; a[i + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
-  paint(trunk, pal.trunk); crowns.forEach((c) => paint(c, new THREE.Color(1, 1, 1)));
+/* Tres siluetas en vez de una sola copa repetida (lo que más se notaba "de juguete" de cerca):
+   redondo (ficus/molle), cónico (conífera, tronco alto y delgado) y copa ancha aplanada (jacarandá de plaza). */
+const paintGeo = (g, c) => { const a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) { a[i] = c.r; a[i + 1] = c.g; a[i + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); };
+const treeGeoCache = {};
+function buildTreeGeo(kind, pal) {
+  if (treeGeoCache[kind]) return treeGeoCache[kind];
+  const white = new THREE.Color(1, 1, 1);
+  let trunk, crowns;
+  if (kind === 1) {                                                   // cónico: araucaria/ciprés de los parques
+    trunk = new THREE.CylinderGeometry(0.15, 0.26, 3.2, 6); trunk.translate(0, 1.6, 0);
+    crowns = [[3.1, 1.55, 2.3], [4.35, 1.2, 1.9], [5.35, 0.85, 1.55], [6.1, 0.5, 1.15]]
+      .map(([y, r, h]) => { const c = new THREE.ConeGeometry(r, h, 7); c.translate(0, y, 0); return c; });
+  } else if (kind === 2) {                                            // copa ancha aplanada: jacarandá
+    trunk = new THREE.CylinderGeometry(0.26, 0.4, 2.2, 5); trunk.translate(0, 1.1, 0);
+    crowns = [[0, 3.5, 0, 3.0, 0.5], [1.5, 3.1, 0.6, 1.9, 0.55], [-1.4, 3.2, -0.5, 2.0, 0.55], [0.3, 2.7, -1.5, 1.7, 0.5]]
+      .map(([x, y, z, r, sy]) => { const c = new THREE.IcosahedronGeometry(r, 1); c.scale(1, sy, 1); c.translate(x, y, z); return c; });
+  } else {                                                             // redondo (por defecto)
+    trunk = new THREE.CylinderGeometry(0.22, 0.34, 2.6, 5); trunk.translate(0, 1.3, 0);
+    crowns = [[0, 4.6, 0, 2.5, 1.1], [1.3, 3.8, 0.5, 1.7, 1], [-1.2, 3.9, -0.6, 1.8, 1], [0.2, 5.6, -0.9, 1.5, 1]]
+      .map(([x, y, z, r, sy]) => { const c = new THREE.IcosahedronGeometry(r, 1); c.scale(1, sy, 1); c.translate(x, y, z); return c; });
+  }
+  paintGeo(trunk, pal.trunk); crowns.forEach((c) => paintGeo(c, white));
   [trunk, ...crowns].forEach((g) => g.deleteAttribute('uv'));
-  treeGeo = mergeGeometries([trunk, ...crowns].map((g) => (g.index ? g.toNonIndexed() : g))); return treeGeo;
+  return (treeGeoCache[kind] = mergeGeometries([trunk, ...crowns].map((g) => (g.index ? g.toNonIndexed() : g))));
 }
 
-/** Árboles instanciados. pts = [[x,z,escala?]…] */
+/** Árboles instanciados: reparte los puntos en 3 siluetas (redondo/cónico/jacarandá) e inclina un poco el tronco.
+    pts = [[x,z,escala?]…]. Devuelve un grupo con un InstancedMesh por silueta presente (sin costo extra de red). */
 export function treesMesh(pal, pts, groundAt, scale = 1) {
-  const im = new THREE.InstancedMesh(treeGeometry(pal), new THREE.MeshLambertMaterial({ vertexColors: true }), pts.length);
+  const group = new THREE.Group();
+  const buckets = [[], [], []];                                       // 0 redondo, 1 cónico, 2 jacarandá
+  pts.forEach((pt, i) => { const r = hash(i * 29 + 3); buckets[r < 0.6 ? 0 : r < 0.82 ? 1 : 2].push([pt, i]); });
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
-  pts.forEach(([x, z, k], i) => {
-    const r = hash(i * 17 + ((x * 10) | 0)), kk = (k ?? (0.75 + r * 0.8)) * scale;
-    e.set(0, r * 6.28, 0); q.setFromEuler(e); s.set(kk, kk * (0.9 + r * 0.3), kk); p.set(x, groundAt(x, z), z);
-    im.setMatrixAt(i, m.compose(p, q, s)); im.setColorAt(i, col.copy(pal.treeA).lerp(pal.treeB, hash(i * 5 + 1)));
+  buckets.forEach((bucket, kind) => {
+    if (!bucket.length) return;
+    const im = new THREE.InstancedMesh(buildTreeGeo(kind, pal), new THREE.MeshLambertMaterial({ vertexColors: true }), bucket.length);
+    bucket.forEach(([[x, z, k], i], n) => {
+      const r = hash(i * 17 + ((x * 10) | 0)), kk = (k ?? (0.75 + r * 0.8)) * scale;
+      const tilt = (hash(i * 41 + 7) - 0.5) * (kind === 1 ? 0.05 : 0.12);                 // leve inclinación, no todos derechos
+      e.set(tilt, r * 6.28, tilt * 0.7); q.setFromEuler(e); s.set(kk, kk * (0.9 + r * 0.3), kk); p.set(x, groundAt(x, z), z);
+      im.setMatrixAt(n, m.compose(p, q, s));
+      const base = kind === 2 ? pal.treeBloom : pal.treeA;
+      im.setColorAt(n, col.copy(base).lerp(pal.treeB, hash(i * 5 + 1)));
+    });
+    im.frustumCulled = false; im.castShadow = true; group.add(im);
   });
-  im.frustumCulled = false; im.castShadow = true; return im;
+  return group;
 }
 
 /** Arma una zona (chunk). */

@@ -69,6 +69,11 @@ Probé subir `HALF`/`T_HALF` en `build.py` directamente. Costo de datos, nada pr
 5. **Modo noche.** Hoy el diorama no reacciona al cambio de tema oscuro de la app (confirmé que ningún `--scene-*` se redefine en el bloque `:root[data-theme="dark"]` de `tokens.css`).
 6. **Texturas CC0 reales (teja/estuco/adoquín/piedra).** El material actual es 100 % procedural (shader con ruido, sin UV — `mesh.js` incluso borra el atributo `uv` de los árboles). Montar un pipeline de texturas de verdad es un cambio de arquitectura grande (hay que generar UVs por primitiva: cajas, techos a dos/cuatro aguas, muros con arcos…), no un ajuste rápido. Se evalúa aparte (ver más abajo) en vez de asumir que es lo primero que hay que hacer solo porque lo pidió Pablo en ese orden — las capturas dicen que los árboles y el cielo pesan más en "se ve falso" que la falta de textura de teja.
 
+### 1. Árboles — hecho
+`src/app/map3d/world.js`: 3 siluetas en vez de una sola copa repetida — redondo (ficus/molle), cónico (conífera, tronco alto y delgado) y copa ancha aplanada con tono lavanda (jacarandá de plaza). Se reparten por hash (60/22/18%), con una leve inclinación de tronco aleatoria para que no se vean todos "a plomo". Sigue 100% instanciado (un `InstancedMesh` por silueta presente en la zona, antes era uno solo) — sin tocar `build.py` ni la red. Nuevo token `--scene-tree-bloom` en `tokens.css`.
+Comparado antes/después en los 3 ángulos: en la plaza y la calle ahora se ven claramente las 3 formas mezcladas (antes, solo esferas verdes idénticas); en la vista general no cambia nada relevante (los árboles son muy chicos a esa distancia). FPS igual (~2, Chromium headless sin GPU — no es una medida absoluta). Peso: el chunk `diorama` subió de 17,40 a 17,64 kB gzip (+0,24 kB) — nada.
+`npm run check` y `npm run build` pasan.
+
 ### Orden de trabajo decidido para esta fase (por impacto visual observado, no por la lista original)
 1. Árboles con más variedad.
 2. Cielo + niebla de distancia (los tokens ya existen, falta conectar).
