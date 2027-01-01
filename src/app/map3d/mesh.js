@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 
-/* Constructor de mallas para el diorama de Sucre.
-   Cada vértice lleva: posición, normal, color, material de superficie (M.*), base para la animación "crece"
-   (aBase), retraso (aDelay) y un número aleatorio por edificio (aRnd). El shader (shader.js) usa M.* para
-   dibujar ventanas, balcones, tejas, sillería y adoquines por código, sin texturas. */
+/* Constructor de mallas para el 3D de Sucre. Cada vértice ocupa 36 bytes:
+   posición (3 float), normal (int8), color (raíz cuadrada en uint8, alfa = oclusión), aA = base y alero (m),
+   aB = material M.*, azar, retraso de aparición y altura real/estimada, aW = posición a lo largo del muro y largo del muro (cm).
+   El shader (shader.js) usa M.* para poner texturas, ventanas, balcones, tejas y adoquines. */
 
-export const M = { FLAT: 0, FACADE: 1, ROOF: 2, STONE: 3, PLASTER: 4, PAVE: 5, SIDEWALK: 6, GROUND: 7, GRASS: 8 };
+export const M = { FLAT: 0, FACADE: 1, ROOF: 2, STONE: 3, PLASTER: 4, PAVE: 5, SIDEWALK: 6, GROUND: 7, GRASS: 8, FACADE2: 9, ASPHALT: 10, WOOD: 11, GLASS: 12, RUBBLE: 13, METAL: 14, LAMP: 15, WATER: 16, AZOTEA: 17, SLAB: 18 };
 
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 export const rgb = (c, k = 1) => [c.r * k, c.g * k, c.b * k];
@@ -13,30 +13,42 @@ export const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1])
 export const hash = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
 
 export class MeshBuilder {
-  constructor() { this.pos = []; this.nor = []; this.col = []; this.base = []; this.dly = []; this.mat = []; this.rnd = []; this.est = []; this.top = []; this.s = { g: 0, d: 0, m: 0, r: 0, est: 1, top: 1e4 }; }
-  /** Estado que se aplica a las siguientes caras: g (base), d (retraso), m (material), r (azar), est (1 = altura real, 0 = estimada), top (altura del alero, para la sombra bajo el techo). */
+  constructor(cap = 3000) { this.n = 0; this.alloc(cap); this.s = { g: 0, d: 0, m: 0, r: 0, est: 1, top: 1e4, ao: 1 }; }
+  alloc(cap) {
+    const old = this.cap ? this : null; const P = new Float32Array(cap * 3), N = new Int8Array(cap * 4), C = new Uint8Array(cap * 4), A = new Float32Array(cap * 2), Q = new Uint8Array(cap * 4), W = new Uint16Array(cap * 2);
+    if (old) { P.set(this.P); N.set(this.N); C.set(this.C); A.set(this.A); Q.set(this.Q); W.set(this.W); }
+    Object.assign(this, { cap, P, N, C, A, Q, W });
+  }
+  /** Estado de las siguientes caras: g (base), d (retraso), m (material), r (azar), est (1 = altura real), top (alero), ao (oclusión). */
   set(o) { Object.assign(this.s, o); return this; }
-  triN(a, b, c, na, nb, nc, ca, cb = ca, cc = ca) {
+  v(p, n, c, w0 = 0, w1 = 0, ao = this.s.ao) {
+    const i = this.n++, s = this.s; const { P, N, C, A, Q, W } = this;
+    P[i * 3] = p[0]; P[i * 3 + 1] = p[1]; P[i * 3 + 2] = p[2];
+    N[i * 4] = n[0] * 127; N[i * 4 + 1] = n[1] * 127; N[i * 4 + 2] = n[2] * 127;
+    for (let k = 0; k < 3; k++) C[i * 4 + k] = Math.min(255, Math.sqrt(Math.max(c[k], 0)) * 255 + 0.5);
+    C[i * 4 + 3] = ao * 255; A[i * 2] = s.g; A[i * 2 + 1] = s.top;
+    Q[i * 4] = s.m; Q[i * 4 + 1] = s.r * 255; Q[i * 4 + 2] = Math.min(255, s.d * 50); Q[i * 4 + 3] = +s.est;
+    W[i * 2] = Math.min(65535, w0 * 100); W[i * 2 + 1] = Math.min(65535, w1 * 100);
+  }
+  triN(a, b, c, na, nb, nc, ca, cb = ca, cc = ca, wa, wb, wc) {
+    if (this.n + 3 > this.cap) this.alloc(this.cap * 2);
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     const gx = uy * vz - uz * vy, gy = uz * vx - ux * vz, gz = ux * vy - uy * vx;
-    const ax = na[0] + nb[0] + nc[0], ay = na[1] + nb[1] + nc[1], az = na[2] + nb[2] + nc[2];
-    if (gx * ax + gy * ay + gz * az < 0) { [b, c] = [c, b]; [nb, nc] = [nc, nb]; [cb, cc] = [cc, cb]; }
-    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-    this.nor.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
-    this.col.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]);
-    const s = this.s;
-    for (let i = 0; i < 3; i++) { this.base.push(s.g); this.dly.push(s.d); this.mat.push(s.m); this.rnd.push(s.r); this.est.push(s.est); this.top.push(s.top); }
+    if (gx * (na[0] + nb[0] + nc[0]) + gy * (na[1] + nb[1] + nc[1]) + gz * (na[2] + nb[2] + nc[2]) < 0) { [b, c] = [c, b]; [nb, nc] = [nc, nb]; [cb, cc] = [cc, cb]; [wb, wc] = [wc, wb]; }
+    this.v(a, na, ca, wa?.[0], wa?.[1]); this.v(b, nb, cb, wb?.[0], wb?.[1]); this.v(c, nc, cc, wc?.[0], wc?.[1]);
   }
   tri(a, b, c, n, ca, cb = ca, cc = ca) { this.triN(a, b, c, n, n, n, ca, cb, cc); }
   quad(a, b, c, d, n, ca, cb = ca, cc = cb, cd = ca) { this.tri(a, b, c, n, ca, cb, cc); this.tri(a, c, d, n, ca, cc, cd); }
-  get count() { return this.pos.length / 9; }
+  /** Muro vertical de P a Q (x,z) con la posición a lo largo del muro, para repartir vanos y oscurecer esquinas. */
+  wall(p, q, y0, y1, n, cBot, cTop = cBot, u0 = 0, L = Math.hypot(q[0] - p[0], q[1] - p[1])) {
+    const u1 = u0 + Math.hypot(q[0] - p[0], q[1] - p[1]), a = [p[0], y0, p[1]], b = [q[0], y0, q[1]], c = [q[0], y1, q[1]], d = [p[0], y1, p[1]];
+    this.triN(a, b, c, n, n, n, cBot, cBot, cTop, [u0, L], [u1, L], [u1, L]); this.triN(a, c, d, n, n, n, cBot, cTop, cTop, [u0, L], [u1, L], [u0, L]);
+  }
+  get count() { return this.n / 3; }
   geometry() {
-    const g = new THREE.BufferGeometry(), f = (a) => new THREE.Float32BufferAttribute(a, 1);
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-    g.setAttribute('aBase', f(this.base)); g.setAttribute('aDelay', f(this.dly)); g.setAttribute('aMat', f(this.mat)); g.setAttribute('aRnd', f(this.rnd)); g.setAttribute('aEst', f(this.est)); g.setAttribute('aTop', f(this.top));
-    return g;
+    const g = new THREE.BufferGeometry(), n = this.n, at = (name, arr, size, norm) => g.setAttribute(name, new THREE.BufferAttribute(arr.slice(0, n * size), size, norm));
+    at('position', this.P, 3); at('normal', this.N, 4, true); at('aCol', this.C, 4, true); at('aA', this.A, 2); at('aB', this.Q, 4); at('aW', this.W, 2);
+    g.computeBoundingSphere(); return g;
   }
 }
 
@@ -66,7 +78,7 @@ export function walls(B, poly, y0, y1, colBot, colTop = colBot) {
   for (let k = 0; k < n; k++) {
     const [x1, z1] = poly[k], [x2, z2] = poly[(k + 1) % n], dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz); if (L < 0.05) continue;
     const nn = [dz / L, 0, -dx / L];
-    B.quad([x1, y0, z1], [x2, y0, z2], [x2, y1, z2], [x1, y1, z1], nn, colBot, colBot, colTop, colTop);
+    B.wall([x1, z1], [x2, z2], y0, y1, nn, colBot, colTop);
   }
 }
 

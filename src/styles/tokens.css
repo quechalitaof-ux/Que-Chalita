@@ -216,30 +216,30 @@
   --map-road-minor:   #9B7A52;          /* calles menores: línea de grabado */
 
   /* Vista 3D de Sucre (Three.js): "ciudad blanca" de techos de teja. Todo el color de la escena sale de aquí. */
-  --scene-sky-top:      #9EC4E4;
-  --scene-sky-bottom:   #F5EAD2;
-  --scene-fog:          #EFE3CA;
-  --scene-sun:          #FFEFD2;
-  --scene-amb-sky:      #D4E4F0;
-  --scene-amb-ground:   #B9A98A;
-  --scene-wall-a:       #F7F2E8;        /* paredes blancas (Sucre, la ciudad blanca) */
-  --scene-wall-b:       #EFE6D2;
+  --scene-sky-top:      #3F7CC4;
+  --scene-sky-bottom:   #CFE0EE;
+  --scene-fog:          #C6D3DE;
+  --scene-sun:          #FFE9C9;
+  --scene-amb-sky:      #C6D9EE;
+  --scene-amb-ground:   #CDBE9F;
+  --scene-wall-a:       #FAF8F2;        /* paredes blancas (Sucre, la ciudad blanca) */
+  --scene-wall-b:       #F6F1E5;
   --scene-wall-c:       #E9DAB9;        /* ocre claro */
   --scene-wall-d:       #F1D9C4;        /* rosado colonial */
-  --scene-roof-a:       #B9553A;        /* teja */
-  --scene-roof-b:       #A3472F;
-  --scene-roof-c:       #CB6E49;
+  --scene-roof-a:       #BC6B4C;        /* teja */
+  --scene-roof-b:       #9F5A43;
+  --scene-roof-c:       #CE8052;
   --scene-roof-flat:    #B9B2A3;        /* losa / calamina */
   --scene-road-main:    #6E6962;
   --scene-road-minor:   #8C867B;
   --scene-road-path:    #CFC7B4;
-  --scene-ground-a:     #B9A874;
-  --scene-ground-b:     #8D9A63;
-  --scene-ground-high:  #7E6D50;
-  --scene-grass:        #8EAE62;
+  --scene-ground-a:     #AD9C74;
+  --scene-ground-b:     #87895A;
+  --scene-ground-high:  #75694B;
+  --scene-grass:        #7C9A52;
   --scene-pitch:        #C98A55;
-  --scene-tree-a:       #5F8F45;
-  --scene-tree-b:       #46793A;
+  --scene-tree-a:       #45683A;
+  --scene-tree-b:       #5C7B3C;
   --scene-tree-bloom:   #8B7FB3;        /* jacarandás en flor de las plazas */
   --scene-trunk:        #6B4A2F;
   /* Diorama: Sucre sobre una pieza de suelo apoyada en el pergamino */
@@ -252,9 +252,9 @@
   --scene-glass:        #3B4A5C;
   --scene-shutter:      #4F6B52;        /* postigos verde colonial */
   --scene-wood:         #6A4426;        /* balcones, portones */
-  --scene-stone:        #B98B4E;        /* sillería ocre (San Felipe Neri, atrio de la Catedral) */
-  --scene-stone-light:  #D7B27A;
-  --scene-plaster:      #F4EEDF;        /* enlucido blanco de iglesias */
+  --scene-stone:        #BC8F5C;        /* sillería ocre (San Felipe Neri, atrio de la Catedral) */
+  --scene-stone-light:  #CDAA7C;
+  --scene-plaster:      #FAF7EF;        /* enlucido blanco de iglesias */
   --scene-paving:       #B7A88B;        /* piedra de plazas y patios */
   --scene-sidewalk:     #CFC8B8;
   --scene-roof-metal:   #9FA3A6;        /* calamina del mercado */
@@ -262,6 +262,29 @@
   --scene-iron:         #26282B;
   --scene-water:        #6FA3B0;
   --scene-pin-shadow:   #1C1C1C;
+  --scene-white:        #F8F8F6;        /* palacios neoclásicos: blanco frío */
+  --scene-stone-dark:   #9A5F43;        /* arenisca rojiza (atrio de la Catedral, muros de contención) */
+  --scene-stone-rose:   #C79C86;        /* marcos de piedra rosada (Casa de la Libertad) */
+  --scene-vault:        #B5573C;        /* bóvedas de ladrillo pintado */
+  --scene-urn:          #4B5650;        /* urnas y estatuas vidriadas */
+  --scene-gober:        #A9BEDF;        /* fondo celeste de la Gobernación */
+  --scene-dome:         #7C8B8C;        /* cúpulas metálicas */
+  --scene-dome-blue:    #8FB0BC;        /* cúpula de la Corte Suprema */
+  --scene-green:        #2F5A48;        /* puerta verde de la Catedral */
+  --scene-glorieta:     #D29A80;        /* castillo de La Glorieta */
+  --scene-theatre:      #E3A6A0;        /* caja escénica del teatro */
+  --scene-eiffel:       #D9532F;        /* torre del Parque Bolívar */
+  --scene-wood-light:   #A97B4C;        /* balcones de madera clara */
+  --scene-brick:        #B4694A;        /* ladrillo visto de los barrios altos */
+  --scene-lamp:         #FFF1CF;
+  --scene-lit:          #FFC468;        /* ventanas y faroles encendidos */
+  --scene-flood:        #FFAE4A;        /* iluminación ámbar de los monumentos */
+  --scene-flag-red:     #D52B1E;
+  --scene-flag-yellow:  #F9E300;
+  --scene-flag-green:   #007934;
+  --scene-asphalt:      #77746E;
+  --scene-tree-dark:    #2F4F33;        /* cipreses */
+  --scene-tree-palm:    #6C8348;
   --scene-estimated:    var(--brand-red);     /* marca los edificios sin altura medida (botón "Alturas") */
 }
 
@@ -334,7 +357,7 @@
   --scene-amb-sky:      #2A3550;
   --scene-amb-ground:   #14121A;
   --scene-sun:          #8CA0D6;          /* luna: fría y tenue */
-  --scene-glass:        #F6CB6A;          /* ventanas encendidas */
+  --scene-glass:        #141A26;          /* vidrio apagado; el encendido es --scene-lit */
 }
 
 @media (prefers-reduced-motion: reduce) {
