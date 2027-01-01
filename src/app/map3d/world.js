@@ -35,7 +35,7 @@ export function buildTerrain(t, pal, densidad) {
     const s = (2 * half) / (n - 1), m = cells / step + 1, e = skirt ? 1 : 0, w = m + 2 * e, nv = w * w, P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), C = new Uint8Array(nv * 4).fill(255), Q = new Uint8Array(nv * 4), A2 = new Float32Array(nv * 2), W = new Uint16Array(nv * 2), I = [];
     const h = (r, c) => A[Math.min(Math.max(r, 0), n - 1) * n + Math.min(Math.max(c, 0), n - 1)];
     for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
-      const k = j * w + i, a = Math.min(Math.max(i - e, 0), m - 1), b = Math.min(Math.max(j - e, 0), m - 1), c = c0 + a * step, r = r0 + b * step, falda = e && (i === 0 || j === 0 || i === w - 1 || j === w - 1), x = -half + c * s, z = -half + r * s, y = h(r, c);
+      const k = j * w + i, a = Math.min(Math.max(i - e, 0), m - 1), b = Math.min(Math.max(j - e, 0), m - 1), c = c0 + a * step, r = r0 + b * step, falda = e && (i === 0 || j === 0 || i === w - 1 || j === w - 1), x = -half + c * s, z = -half + r * s, y = h(r, c) - (skip && Math.max(Math.abs(x), Math.abs(z)) < t.half - 1 ? 260 : 0);          // el anillo lejano se mete por debajo del terreno de la ciudad: sin rendijas
       P[k * 3] = x; P[k * 3 + 1] = y - (falda ? skirt : 0); P[k * 3 + 2] = z;
       const gx = (h(r, c + step) - h(r, c - step)) / (2 * s * step), gz = (h(r + step, c) - h(r - step, c)) / (2 * s * step), l = Math.hypot(gx, 1, gz); N[k * 4] = (-gx / l) * 127; N[k * 4 + 1] = 127 / l; N[k * 4 + 2] = (-gz / l) * 127;
       const slope = 1 - 1 / l, mix = 0.5 + 0.5 * Math.sin(x * 0.011 + Math.cos(z * 0.017) * 2); tmp.copy(pal.groundA).lerp(pal.groundB, Math.min(1, mix * 0.6 + slope * 2)).lerp(pal.groundHigh, THREE.MathUtils.smoothstep(y, 60, 420) * 0.8); const d = Math.abs(x) < 6000 && Math.abs(z) < 6000 ? densidad(x, z) : 0; if (d > 0) tmp.lerp(city, d * 0.75);
@@ -49,7 +49,7 @@ export function buildTerrain(t, pal, densidad) {
   for (let r = 0; r + T < t.n; r += T) for (let c = 0; c + T < t.n; c += T) {
     const fine = make(H, t.n, t.half, c, r, T, 1, 30), coarse = make(H, t.n, t.half, c, r, T, 4, 30); coarse.visible = false; group.add(fine, coarse); tiles.push({ fine, coarse, x: -t.half + (c + T / 2) * step, z: -t.half + (r + T / 2) * step });
   }
-  const fs = low.value ? 2 : 1, fst = (2 * t.far.half) / (t.far.n - 1), inner = t.half - 1; const far = make(F, t.far.n, t.far.half, 0, 0, t.far.n - 1, fs, 0, (i, j) => { const x = -t.far.half + (i + 0.5) * fs * fst, z = -t.far.half + (j + 0.5) * fs * fst; return Math.abs(x) < inner && Math.abs(z) < inner; }); far.receiveShadow = false; group.add(far);
+  const fs = low.value ? 2 : 1, fst = (2 * t.far.half) / (t.far.n - 1), inner = t.half - 1; const far = make(F, t.far.n, t.far.half, 0, 0, t.far.n - 1, fs, 0, (i, j) => { const x = -t.far.half + (i + 0.5) * fs * fst, z = -t.far.half + (j + 0.5) * fs * fst; return Math.abs(x) < inner - 2 * fs * fst && Math.abs(z) < inner - 2 * fs * fst; }); far.receiveShadow = false; group.add(far);
   const n = t.n, groundAt = (x, z) => {                                    // misma triangulación que se dibuja
     const u = Math.min(Math.max((x + t.half) / step, 0), n - 1.001), v = Math.min(Math.max((z + t.half) / step, 0), n - 1.001), c = u | 0, r = v | 0, fu = u - c, fv = v - r, k = r * n + c, a = H[k], b = H[k + 1], d = H[k + n], e = H[k + n + 1];
     return fu + fv <= 1 ? a + (b - a) * fu + (d - a) * fv : e + (d - e) * (1 - fu) + (b - e) * (1 - fv);

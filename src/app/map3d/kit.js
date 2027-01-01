@@ -107,6 +107,6 @@ export class Frame {
   bell(u, y, d, s, col) { return this.turn(u, y, d, [[s * 0.5, 0], [s * 0.42, s * 0.12], [s * 0.3, s * 0.5], [s * 0.24, s * 0.85], [0, s]], 10, col, M.FLAT); }
   /** Banda en voluta (frontones barrocos): curva de puntos con grosor. */
   curve(pts, t, d0, d1, col, mat = M.PLASTER) { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(-(b[1] - a[1]) / l) * t, ((b[0] - a[0]) / l) * t]; this.strip([a, b, [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]], d0, d1, col, mat); } return this; }
-  steps(u0, u1, d0, n, tr, h, col, mat = M.STONE, wrap = true) { for (let i = 0; i < n; i++) { const e = tr * (n - i); this.box(u0 - (wrap ? e : 0), u1 + (wrap ? e : 0), -1.5, h * (i + 1), d0 - 0.5, d0 + e, col, mat); } return this; }
+  steps(u0, u1, d0, n, tr, h, col, mat = M.STONE, wrap = true, baja = false) { for (let i = 0; i < n; i++) { const e = tr * (n - i), w = wrap ? e : 0, y = h * (i + 1 - (baja ? n : 0)); this.box(u0 - w, u1 + w, baja ? y - 1.5 : -1.5, y, d0 - 0.5, d0 + e, mixc(col, [0, 0, 0], 0.18), mat); this.box(u0 - w - 0.03, u1 + w + 0.03, y - 0.05, y, d0 - 0.5, d0 + e + 0.04, mixc(col, [1, 1, 1], 0.22), mat); } return this; }
   tree() { return this; }
 }

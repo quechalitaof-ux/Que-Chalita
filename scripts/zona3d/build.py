@@ -314,6 +314,7 @@ def main():
             if ij: bag(ij)['p'].append([2, ints(np.array(g.simplify(.5).exterior.coords)[:-1])])
     print('árboles:', tn, '%.0f s' % (time.time() - T0))
 
+    chunks.pop(None, None)                                                # lo que cae fuera del área
     for f in os.listdir(OUT):
         if f.startswith('c_'): os.remove(os.path.join(OUT, f))
     idx, total = [], 0

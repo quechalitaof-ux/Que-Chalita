@@ -120,6 +120,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
   const chunks = new Map(), loading = new Set(), total = index.chunks.length;
   const repaint = () => map.triggerRepaint();
   const center = () => { if (free) return freeAt; const c = map.getCenter(); return toXZ(c.lng, c.lat); };
+  const lejania = () => (free ? 1 : Math.min(1, Math.max(0.5, (map.getZoom() - 14.6) / 2)));          // desde alto el detalle no se ve: menos casas finas y sin canes ni hojas
   const DET = low.value ? 340 : 820, CERCA = low.value ? 110 : 320, MAXZ = low.value ? 14 : 34;       // detalle de casas · balcones, canes y hojas · zonas en memoria
   const radius = () => {                                                          // radio a la vista (m), para sombras y carga
     if (free) return freeR;
@@ -176,15 +177,15 @@ export async function createDiorama({ map, maplibregl, onPick }) {
       const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; shared.uPx.value = H; uView.value.set(W, H); dpr = W / map.getCanvas().clientWidth;
       for (const pin of pins.values()) pin.mesh.material.uniforms.uPx.value.set(pin.w * dpr, pin.h * dpr);
       { const alt = Math.max(0, shared.uCam.value.y - gy); shared.uFogD.value.set(900 + alt * 2.2, 15000 + alt * 7); }                 // desde arriba el aire es más limpio
-      const R = radius(), noche = shared.uNight.value > 0;
+      const R = radius(), noche = shared.uNight.value > 0, q = lejania(), det = DET * q, fino = q < 0.95 ? 0 : CERCA;
       for (const m of index.chunks) {
-        const d = cerca(m, cx, cz), c = chunks.get(m.id), f = far.get(m.id), near = c && d < DET + 60; if (f) f.mesh.visible = !near && d < (low.value ? 2400 : 9000);
-        if (c) { c.group.visible = !!near; if (near) { const k = d < CERCA; if (c.detail) c.detail.visible = k; c.trees?.lod(k); if (c.glow) c.glow.visible = noche; } }
+        const d = cerca(m, cx, cz), c = chunks.get(m.id), f = far.get(m.id), near = c && d < det + 60 && (free || map.getZoom() > 14.5); if (f) f.mesh.visible = !near && d < (low.value ? 2400 : 9000);
+        if (c) { c.group.visible = !!near; if (near) { const k = d < fino; if (c.detail) c.detail.visible = k; c.trees?.lod(k); if (c.glow) c.glow.visible = noche; } }
       }
-      for (const it of lm.items) { const d = Math.min(Math.hypot(it.at[0] - cx, it.at[1] - cz), Math.hypot(it.at[0] - shared.uCam.value.x, it.at[1] - shared.uCam.value.z)); it.group.visible = d < Math.min(it.lejos || 4500, low.value ? 1300 : 4500); it.trees?.lod(d < CERCA + 150); if (it.detail) it.detail.visible = d < (low.value ? 350 : 700); if (it.glow) it.glow.visible = noche; }
+      for (const it of lm.items) { const d = Math.min(Math.hypot(it.at[0] - cx, it.at[1] - cz), Math.hypot(it.at[0] - shared.uCam.value.x, it.at[1] - shared.uCam.value.z)); it.group.visible = d < Math.min(it.lejos || 4500, low.value ? 1300 : 4500); it.trees?.lod(fino > 0 && d < fino + 150); if (it.detail) it.detail.visible = d < (low.value ? 350 : 700) * q; if (it.glow) it.glow.visible = noche; }
       lod(cx, cz, low.value ? 1400 : 2600);
       if (shadowsOn) {
-        const ext = Math.min(Math.max(R * 0.7, 130), 800), key = `${Math.round(cx / 50)},${Math.round(cz / 50)},${Math.round(ext / 60)}`;
+        const ext = Math.min(Math.max(R * 0.7, 130), det), key = `${Math.round(cx / 50)},${Math.round(cz / 50)},${Math.round(ext / 60)}`;
         if (key !== lastKey || shadowDirty) {
           lastKey = key; shadowDirty = false; sun.target.position.set(cx, gy, cz); sun.position.set(cx, gy, cz).add(SUN_OFF);
           Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext }); sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true;
