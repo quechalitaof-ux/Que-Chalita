@@ -245,7 +245,7 @@ function toggleEstimated(btn) {
   const on = btn.getAttribute('aria-pressed') !== 'true';
   btn.setAttribute('aria-pressed', String(on)); mapCtl?.markEstimated(on);
   const h = mapCtl?.heights();
-  if (on && h) toast(`En rojo, lo estimado: ${100 - h.realPct}% de los edificios no tiene altura medida y se calculó con el reglamento del centro histórico.`);
+  if (on && h) toast(`En rojo, lo estimado: solo ${h.real} edificios tienen altura registrada. ${Math.round(h.modeloPct || 0)}% usa una estimación satelital y el resto se calculó con el reglamento del centro histórico.`);
 }
 async function toggle3D() {
   if (!mapCtl) return;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { token } from '../../config/categories.js';
-import { MeshBuilder, M, rgb, hash, cap, gable, hip, orientN } from './mesh.js';
+import { MeshBuilder, soltar, M, rgb, hash, cap, gable, hip, orientN } from './mesh.js';
 import { sceneMaterial, sceneUniforms, shared, low, FOG_GLSL } from './shader.js';
 import { treesMesh } from './trees.js';
 
@@ -42,7 +42,7 @@ export function buildTerrain(t, pal, densidad) {
       C[k * 4] = Math.sqrt(tmp.r) * 255; C[k * 4 + 1] = Math.sqrt(tmp.g) * 255; C[k * 4 + 2] = Math.sqrt(tmp.b) * 255; Q[k * 4] = M.GROUND; Q[k * 4 + 1] = d * 255; Q[k * 4 + 3] = 1;
     }
     for (let j = 0; j < w - 1; j++) for (let i = 0; i < w - 1; i++) { if (skip?.(i, j)) continue; const a = j * w + i, b = a + 1, d = a + w; I.push(a, d, b, b, d, d + 1); }
-    const g = new THREE.BufferGeometry(); g.setIndex(I); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aCol', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aA', new THREE.BufferAttribute(A2, 2)); g.setAttribute('aB', new THREE.BufferAttribute(Q, 4)); g.setAttribute('aW', new THREE.BufferAttribute(W, 2)); g.computeBoundingSphere();
+    const g = new THREE.BufferGeometry(); g.setIndex(I); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aCol', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aA', new THREE.BufferAttribute(A2, 2)); g.setAttribute('aB', new THREE.BufferAttribute(Q, 4)); g.setAttribute('aW', new THREE.BufferAttribute(W, 2)); g.computeBoundingSphere(); soltar(g);
     const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; return mesh;
   };
   const T = 40, tiles = [], step = (2 * t.half) / (t.n - 1);
@@ -119,7 +119,7 @@ function addLot(B, D, l, i, meta, pal) {
 function addBuilding(B, b, i, meta, pal) {
   const [g10, h10, kind, ox10, oz10, hw10, hd10, ang1000, real, poly10, zona, ins] = b, g = g10 / DM, H = g + h10 / DM, ox = ox10 / DM, oz = oz10 / DM, hw = hw10 / DM, hd = hd10 / DM, ang = ang1000 / 1000;
   const r1 = hash(i * 7 + g10), r2 = hash(i * 13 + h10 + 5), r3 = hash(i * 31 + 3), moderna = zona === 2, col = rgb(pick(pal.wall, moderna ? BARRIO : CENTRO, r1), 0.94 + r2 * 0.08), n = poly10.length / 2, poly = []; for (let k = 0; k < n; k++) poly.push([poly10[k * 2] / DM, poly10[k * 2 + 1] / DM]);
-  const mat = moderna ? M.FACADE2 : M.FACADE; B.set({ g, d: (Math.hypot(ox - meta.cx, oz - meta.cz) / 360) * 0.7 + r3 * 0.35, m: mat, r: r2, est: real, top: H }); const par = kind === 0 ? 0.35 : 0;
+  const mat = moderna ? M.FACADE2 : M.FACADE; B.set({ g, d: (Math.hypot(ox - meta.cx, oz - meta.cz) / 360) * 0.7 + r3 * 0.35, m: mat, r: r2, est: real === 1 ? 1 : 0, top: H }); const par = kind === 0 ? 0.35 : 0;
   for (let k = 0; k < n; k++) { const p = poly[k], q = poly[(k + 1) % n], dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz); if (L > 0.05) B.wall(p, q, g - 2.5, H + par, [dz / L, 0, -dx / L], col); }
   const tono = roofTone(pal, r2, r3);
   if (kind === 0) { B.set({ m: M.AZOTEA }); cap(B, poly, H, rgb(pal.flat, 0.9 + r2 * 0.14)); return; }
@@ -167,8 +167,8 @@ let haloMat = null, charcoMat = null;
 /** Luz de los faroles de noche: halo (punto) y charco en el piso. lamps = [x, y, z, suelo, …]. */
 export function lampGlow(lamps) {
   const n = lamps.length / 4, g = new THREE.Group(), U = { uCam: shared.uCam, uNight: shared.uNight, uLit: shared.uLit, uPx: shared.uPx };
-  haloMat ||= new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'uniform vec3 uCam; uniform float uPx; varying float vK; void main(){ float d = distance(position, uCam); gl_Position = projectionMatrix * vec4(position, 1.0); gl_PointSize = clamp(uPx * 2.6 / d, 2.5, 220.0); vK = min(1.0, 900.0 / d) * 0.55; }', fragmentShader: 'uniform vec3 uLit; uniform float uNight; varying float vK; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(uLit * (exp(-r * 4.5) * 1.1 + exp(-r * r * 90.0)) * (1.0 - smoothstep(0.75, 1.0, r)) * vK * uNight, 0.0); }', transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false });
-  charcoMat ||= new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 uLit; uniform float uNight; varying vec2 vU; void main(){ float r = length(vU); gl_FragColor = vec4(uLit * pow(max(1.0 - r, 0.0), 1.8) * 0.3 * uNight, 0.0); }', transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+  haloMat ||= new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'uniform vec3 uCam; uniform float uPx; varying float vK; void main(){ float d = distance(position, uCam); gl_Position = projectionMatrix * vec4(position, 1.0); gl_PointSize = clamp(uPx * 2.6 / d, 5.0, 220.0); vK = min(1.0, 2600.0 / d) * 0.6; }', fragmentShader: 'uniform vec3 uLit; uniform float uNight; varying float vK; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(uLit * (exp(-r * 4.5) * 1.1 + exp(-r * r * 90.0)) * (1.0 - smoothstep(0.75, 1.0, r)) * vK * uNight, 0.0); }', transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false });
+  charcoMat ||= new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 uLit; uniform float uNight; varying vec2 vU; void main(){ float r = length(vU); gl_FragColor = vec4(uLit * pow(max(1.0 - r, 0.0), 1.8) * 0.42 * uNight, 0.0); }', transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
   const P = new Float32Array(n * 3), Q = new Float32Array(n * 18), W = new Float32Array(n * 12), k4 = [[-1, -1], [1, 1], [1, -1], [-1, -1], [-1, 1], [1, 1]];
   for (let i = 0; i < n; i++) { const [x, y, z, s] = lamps.slice(i * 4, i * 4 + 4); P.set([x, y, z], i * 3); k4.forEach(([a, b], j) => { Q.set([x + a * 8, s + 0.5, z + b * 8], i * 18 + j * 3); W.set([a * 0.5 + 0.5, b * 0.5 + 0.5], i * 12 + j * 2); }); }
   const a = new THREE.BufferGeometry(); a.setAttribute('position', new THREE.BufferAttribute(P, 3)); const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(Q, 3)); b.setAttribute('uv', new THREE.BufferAttribute(W, 2));

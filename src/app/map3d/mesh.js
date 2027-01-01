@@ -12,6 +12,9 @@ export const rgb = (c, k = 1) => [c.r * k, c.g * k, c.b * k];
 export const mixc = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 export const hash = (n) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
 
+/** Libera la copia en memoria de una geometría fija cuando ya está en la tarjeta gráfica. */
+export const soltar = (g) => { for (const a of [...Object.values(g.attributes), g.index]) a?.onUpload(function () { this.array = null; }); return g; };
+
 export class MeshBuilder {
   constructor(cap = 3000) { this.n = 0; this.alloc(cap); this.s = { g: 0, d: 0, m: 0, r: 0, est: 1, top: 1e4, ao: 1 }; }
   alloc(cap) {
@@ -48,7 +51,7 @@ export class MeshBuilder {
   geometry() {
     const g = new THREE.BufferGeometry(), n = this.n, at = (name, arr, size, norm) => g.setAttribute(name, new THREE.BufferAttribute(arr.slice(0, n * size), size, norm));
     at('position', this.P, 3); at('normal', this.N, 4, true); at('aCol', this.C, 4, true); at('aA', this.A, 2); at('aB', this.Q, 4); at('aW', this.W, 2);
-    g.computeBoundingSphere(); return g;
+    g.computeBoundingSphere(); return soltar(g);
   }
 }
 

@@ -105,22 +105,22 @@ vec3 surface(vec3 base){
     vec2 uv = vec2(cc, s) / (k < 0.5 ? 2.0 : k < 1.5 ? 2.5 : 3.5); vec3 col = tex(k, uv, lado, up, base, 0.95, 1.1);
     float aa = fwidth(cc), canal = sin(cc * 6.2832 / 0.42); col *= 1.0 + 0.16 * canal * (1.0 - smoothstep(0.05, 0.25, aa)); sN = normalize(sN + lado * cos(cc * 6.2832 / 0.42) * 0.35 * (1.0 - smoothstep(0.05, 0.25, aa)));
     float age = patina(P.xz * 1.4 + R * 57.0), pan = h21(floor(vec2(cc / 5.0, R * 40.0)));
-    col *= (0.66 + 0.6 * age) * (0.92 + 0.16 * pan); col = mix(col, vec3(dot(col, vec3(0.4))) * vec3(1.0, 0.95, 0.8), smoothstep(0.55, 0.8, patina(P.xz * 0.7 + 31.0)) * 0.55);
+    col *= 1.12 * (0.7 + 0.52 * age) * (0.92 + 0.16 * pan); col = mix(col, vec3(dot(col, vec3(0.4))) * vec3(1.0, 0.95, 0.8), smoothstep(0.55, 0.8, patina(P.xz * 0.7 + 31.0)) * 0.55);
     return col;
   }
   if (m < 3.5) { vec3 col = tex(7.0, q / vec2(2.6, 1.8), T, B, base, 0.85, 0.9); return col * (0.8 + 0.4 * patina(q * 1.5)); }           // SILLERÍA
   if (m < 4.5) { vec3 col = tex(3.0, q / 2.4, T, B, base, 0.3, 0.3); return col * (0.95 + 0.09 * patina(vec2(q.x * 2.0, q.y * 0.6))); }     // ENLUCIDO
   if (m < 5.5) return tex(8.0, q / 2.4, T, B, base, 0.9, 1.0) * (0.84 + 0.3 * patina(P.xz));                                                // EMPEDRADO
-  if (m < 6.5) { vec2 g = abs(fract(P.xz / vec2(0.9, 0.6) + vec2(0.5 * mod(floor(P.z / 0.6), 2.0), 0.0)) - 0.5); float a = fwidth(P.x) + fwidth(P.z), j = max(smoothstep(0.47, 0.49, g.x), smoothstep(0.46, 0.485, g.y)) * (1.0 - smoothstep(0.08, 0.4, a));
+  if (m < 6.5) { vec2 g = abs(fract(P.xz / vec2(0.9, 0.6) + vec2(0.5 * mod(floor(P.z / 0.6), 2.0), 0.0)) - 0.5); float a = fwidth(P.x) + fwidth(P.z), j = max(smoothstep(0.47, 0.49, g.x), smoothstep(0.46, 0.485, g.y)) * (1.0 - smoothstep(0.08, 0.4, a)); sE = uLit * uNight * 0.03;
     return tex(5.0, q / 2.0, T, B, base, 0.6, 0.3) * (1.0 - 0.35 * j) * (0.86 + 0.24 * patina(P.xz)); }                                         // VEREDA de losas
   if (m < 7.5) {                                                                       // TERRENO: monte bajo, tierra y pasto seco
     float a = patina(P.xz * 0.35), b2 = vnoise(P.xz * 0.012 + 9.0), verde = smoothstep(0.35, 0.7, a * 0.6 + b2 * 0.5);
     vec3 tierra = tex(12.0, q / 7.0, T, B, base, 0.4, 0.35), losa = tex(5.0, q / 5.0, T, B, base * 1.08, 0.6, 0.3) * (0.85 + 0.25 * vnoise(P.xz * 0.2)), pasto = tex(11.0, q / 5.0, T, B, base * vec3(0.62, 0.8, 0.45), 0.8, 0.5);
-    vec3 col = mix(mix(tierra, pasto, verde), losa, smoothstep(0.35, 0.75, R + (b2 - 0.5) * 0.3)); float mata = smoothstep(0.6, 0.72, vnoise(P.xz * 0.09)) * smoothstep(0.4, 0.6, vnoise(P.xz * 0.35)); return mix(col, col * vec3(0.42, 0.55, 0.34), mata * 0.75 * (1.0 - R)) * (0.82 + 0.36 * a);
+    sE = uLit * uNight * R * 0.018; vec3 col = mix(mix(tierra, pasto, verde), losa, smoothstep(0.35, 0.75, R + (b2 - 0.5) * 0.3)); float mata = smoothstep(0.6, 0.72, vnoise(P.xz * 0.09)) * smoothstep(0.4, 0.6, vnoise(P.xz * 0.35)); return mix(col, col * vec3(0.42, 0.55, 0.34), mata * 0.75 * (1.0 - R)) * (0.82 + 0.36 * a);
   }
   if (m < 8.5) return tex(11.0, q / 3.0, T, B, base, 0.9, 0.8) * (0.78 + 0.42 * patina(P.xz * 1.5));                                          // PASTO
   if (m < 9.5) return fachada(base, n, P, T, B, true);
-  if (m < 10.5) { vec3 col = tex(10.0, q / 5.0, T, B, base, 0.8, 0.5); return col * (0.8 + 0.4 * patina(P.xz * 1.2)); }                       // ASFALTO
+  if (m < 10.5) { sE = uLit * uNight * 0.035; vec3 col = tex(10.0, q / 5.0, T, B, base, 0.8, 0.5); return col * (0.8 + 0.4 * patina(P.xz * 1.2)); }                       // ASFALTO
   if (m < 11.5) return tex(14.0, (abs(n.y) < 0.75 ? q : q.yx) / 1.2, T, B, base, 0.85, 0.7);                                                 // MADERA
   if (m < 12.5) { sR = 0.1; sK = 0.7; sE = uLit * uNight * step(0.35, fract(R * 7.3 + floor(P.y / 3.0) * 0.37)) * 0.75; return base; }          // VIDRIO
   if (m < 13.5) return tex(6.0, q / 2.6, T, B, base, 0.95, 1.1) * (0.8 + 0.35 * patina(q * 1.5));                                              // MAMPOSTERÍA
@@ -149,7 +149,7 @@ export function sceneMaterial(uni, extra = {}, { lm = false, relieve = true } = 
   totalEmissiveRadiance += irr * pow(max(dot(sN, hh), 0.0), mix(90.0, 6.0, sR)) * (1.0 - sR) * 0.07 + mix(uFog, uSky, 0.5 + 0.5 * reflect(-vv, sN).y) * sK * (0.12 + 0.55 * fr) * (1.0 - 0.8 * uNight);`)
       .replace('#include <opaque_fragment>', 'outgoingLight = bruma(outgoingLight, vWP);\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => `chalita-3d-v11${lm ? 'm' : ''}${rel ? 'r' : ''}`;
+  m.customProgramCacheKey = () => `chalita-3d-v13${lm ? 'm' : ''}${rel ? 'r' : ''}`;
   return m;
 }
 

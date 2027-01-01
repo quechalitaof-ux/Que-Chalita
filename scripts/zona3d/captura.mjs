@@ -18,13 +18,14 @@ await pg.waitForTimeout(4500);
 for (const n of names) {
   const v = views[n]; if (!v) { console.log('sin vista', n); continue; }
   const clip = await pg.evaluate(async (v) => {
-    const d = window.__dio; if (d.freeCam) await d.freeCam(v); 
+    const d = window.__dio; if (v.map) await d.mapCam(v.map); else await d.freeCam(v);
     document.body.querySelectorAll('.consent').forEach((e) => e.remove()); return 1;
   }, v);
   await pg.waitForTimeout(500);
   const url = await pg.evaluate(async () => { const c = document.querySelector('.maplibregl-canvas'); return window.__dio.shot(); });
   (await import('node:fs')).writeFileSync(`${out}/${n}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
 }
+if (flag('--fps')) console.log('memoria', JSON.stringify(await pg.evaluate(() => window.__dio.stats)));
 if (flag('--fps')) console.log('fps', JSON.stringify(await pg.evaluate(() => window.__dio.bench())));
 console.log('gpu', await pg.evaluate(() => { const g = document.createElement('canvas').getContext('webgl'); const e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e.UNMASKED_RENDERER_WEBGL); }));
 console.log('errores', errs.length, [...new Set(errs)].slice(0, 4).join('\n'));

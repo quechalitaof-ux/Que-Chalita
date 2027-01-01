@@ -21,7 +21,7 @@ export async function createMap({ container, onSelect, onMoveEnd, onUserGesture,
   // ninguno de Google Maps/Street View) aunque el 3D no esté activo, para que estén siempre a un toque.
   map.addControl(new maplibregl.AttributionControl({
     compact: true,
-    customAttribution: 'Vista 3D: © Overture Maps Foundation, © OpenStreetMap contributors (ODbL), Google Open Buildings, Microsoft · Relieve: Copernicus DEM GLO-30 (UE/Copernicus)',
+    customAttribution: 'Vista 3D: © Overture Maps Foundation, © OpenStreetMap contributors (ODbL), Google Open Buildings, Microsoft · Alturas estimadas: Google Open Buildings 2.5D (CC BY 4.0) · Relieve: Copernicus DEM GLO-30 (UE/Copernicus)',
   }), 'bottom-right');
 
   let ready = false, pending = [];

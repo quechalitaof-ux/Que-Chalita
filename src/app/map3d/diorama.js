@@ -23,7 +23,7 @@ function eye(e, out) {
 }
 const angDiff = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
 
-export const VIEW = { zoom: 15.7, pitch: 57, bearing: 14 };
+export const VIEW = { zoom: 16.3, pitch: 64, bearing: -126 };
 
 export async function createDiorama({ map, maplibregl, onPick }) {
   const [index, terrainData, farBuf] = await Promise.all([getJson('/data/zona/index.json'), getJson('/data/zona/terrain.json'), fetch('/data/zona/lejos.bin').then((r) => r.arrayBuffer())]), HALF = index.half;
@@ -42,7 +42,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
   const scene = new THREE.Scene(), camera = new THREE.Camera(), uView = { value: new THREE.Vector2(1, 1) };
   const sky = skyDome(pal); scene.add(sky);                                     // cielo real (antes no había: se veía el fondo del mapa 2D)
   const hemi = new THREE.HemisphereLight(pal.ambSky, pal.ambGround, 2.2); scene.add(hemi);
-  const SUN_OFF = new THREE.Vector3(700, 640, -560), sun = new THREE.DirectionalLight(pal.sun, 3.9);
+  const SUN_OFF = new THREE.Vector3(640, 760, -520), sun = new THREE.DirectionalLight(pal.sun, 3.9);
   sun.position.copy(SUN_OFF); scene.add(sun, sun.target); shared.uSunDir.value.copy(SUN_OFF).normalize();
 
   /* Modo noche: lo que es uniform/luz se puede retintar en vivo (cielo, niebla, luz, ventanas); lo que es
@@ -54,7 +54,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
     hemi.color.copy(p.ambSky); hemi.groundColor.copy(p.ambGround);
     sun.color.copy(p.sun);
     const night = document.documentElement.dataset.theme === 'dark';
-    hemi.intensity = night ? 0.6 : 2.2; sun.intensity = night ? 0.5 : 3.6;
+    hemi.intensity = night ? 1.1 : 2.3; sun.intensity = night ? 0.5 : 3.6;
     setFacadeTint(night);
     map.triggerRepaint();
   }
@@ -120,7 +120,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
   const chunks = new Map(), loading = new Set(), total = index.chunks.length;
   const repaint = () => map.triggerRepaint();
   const center = () => { if (free) return freeAt; const c = map.getCenter(); return toXZ(c.lng, c.lat); };
-  const DET = low.value ? 480 : 820, CERCA = low.value ? 170 : 320, MAXZ = low.value ? 16 : 34;       // detalle de casas · balcones, canes y hojas · zonas en memoria
+  const DET = low.value ? 340 : 820, CERCA = low.value ? 110 : 320, MAXZ = low.value ? 14 : 34;       // detalle de casas · balcones, canes y hojas · zonas en memoria
   const radius = () => {                                                          // radio a la vista (m), para sombras y carga
     if (free) return freeR;
     const c = map.getCenter(), cv = map.getCanvas(), mpp = (40075016.686 * Math.cos((c.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
@@ -160,7 +160,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
     onAdd(_m, gl) {
       renderer = new THREE.WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
       renderer.autoClear = false; renderer.setPixelRatio(1);
-      if (!low.value) { renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { near: 50, far: 2600 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.7; shadowsOn = true; }
+      if (!low.value) { renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { near: 50, far: 2600 }); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.25; shadowsOn = true; }
     },
     render(gl, arg) {
       if (!visible || !renderer) return;
@@ -175,12 +175,13 @@ export async function createDiorama({ map, maplibregl, onPick }) {
       eye(camera.projectionMatrix.elements, shared.uCam.value);
       const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight; shared.uPx.value = H; uView.value.set(W, H); dpr = W / map.getCanvas().clientWidth;
       for (const pin of pins.values()) pin.mesh.material.uniforms.uPx.value.set(pin.w * dpr, pin.h * dpr);
+      { const alt = Math.max(0, shared.uCam.value.y - gy); shared.uFogD.value.set(900 + alt * 2.2, 15000 + alt * 7); }                 // desde arriba el aire es más limpio
       const R = radius(), noche = shared.uNight.value > 0;
       for (const m of index.chunks) {
-        const d = cerca(m, cx, cz), c = chunks.get(m.id), f = far.get(m.id), near = c && d < DET + 60; if (f) f.mesh.visible = !near && d < (low.value ? 3200 : 9000);
+        const d = cerca(m, cx, cz), c = chunks.get(m.id), f = far.get(m.id), near = c && d < DET + 60; if (f) f.mesh.visible = !near && d < (low.value ? 2400 : 9000);
         if (c) { c.group.visible = !!near; if (near) { const k = d < CERCA; if (c.detail) c.detail.visible = k; c.trees?.lod(k); if (c.glow) c.glow.visible = noche; } }
       }
-      for (const it of lm.items) { const d = Math.min(Math.hypot(it.at[0] - cx, it.at[1] - cz), Math.hypot(it.at[0] - shared.uCam.value.x, it.at[1] - shared.uCam.value.z)); it.group.visible = d < (it.lejos || 4500); it.trees?.lod(d < CERCA + 150); if (it.detail) it.detail.visible = d < (low.value ? 350 : 700); if (it.glow) it.glow.visible = noche; }
+      for (const it of lm.items) { const d = Math.min(Math.hypot(it.at[0] - cx, it.at[1] - cz), Math.hypot(it.at[0] - shared.uCam.value.x, it.at[1] - shared.uCam.value.z)); it.group.visible = d < Math.min(it.lejos || 4500, low.value ? 1300 : 4500); it.trees?.lod(d < CERCA + 150); if (it.detail) it.detail.visible = d < (low.value ? 350 : 700); if (it.glow) it.glow.visible = noche; }
       lod(cx, cz, low.value ? 1400 : 2600);
       if (shadowsOn) {
         const ext = Math.min(Math.max(R * 0.7, 130), 800), key = `${Math.round(cx / 50)},${Math.round(cz / 50)},${Math.round(ext / 60)}`;
@@ -190,6 +191,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
         }
         const want = growing === 0 && !growingAll; if (want !== sun.castShadow) { sun.castShadow = want; shadowDirty = true; }
       }
+      gl.depthRange(0, 1);                                                          // el mapa lo deja recortado y eso ensucia las sombras
       renderer.resetState(); renderer.setViewport(0, 0, W, H); renderer.clear(true, true, true); renderer.render(scene, camera);
       renderer.clear(false, true, true); renderer.resetState();                       // los símbolos del mapa se dibujan encima, sin nuestra profundidad
     },
@@ -235,6 +237,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
       for (const [m] of near) if (!chunks.has(m.id)) await loadChunk(m, false);
       for (const g of everyGrow()) g.value = 0; growingAll = true;
       await fundido(0, 0.25); visible = true; base2D(false); for (const ch of chunks.values()) ch.group.visible = true;
+      map.setPixelRatio(Math.min(devicePixelRatio, low.value ? 1.5 : 2));                 // en celular, menos píxeles y más fluidez
       baseMin = map.getMinZoom(); map.setMinZoom(13); map.setMaxPitch(74); map.dragRotate.enable(); map.touchPitch.enable(); map.touchZoomRotate.enableRotation();
       const anchor = outside ? [O.lon, O.lat] : [c.lng, c.lat];
       for (const g of everyGrow()) gsap.to(g, { value: 2.6, duration: reduce ? 0 : 2.6, ease: 'none', delay: reduce ? 0 : 0.5, onUpdate: repaint });
@@ -249,7 +252,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
     growingAll = true; const gs = everyGrow();
     const fall = gsap.to(gs, { value: 0, duration: reduce ? 0 : 1.1, ease: 'power2.in', stagger: 0, onUpdate: repaint });
     await flyCam({ anchor: 'seen', pitch: 0, bearing: 0, zoom: Math.min(map.getZoom(), 15.4) }, 1.4);
-    await fall; await fundido(0, 0.2); visible = false; growingAll = false; base2D(true); fundido(1, 0.35);
+    await fall; await fundido(0, 0.2); visible = false; growingAll = false; base2D(true); map.setPixelRatio(null); fundido(1, 0.35);
     map.setMinZoom(baseMin); map.setMaxPitch(0); map.dragRotate.disable(); map.touchPitch.disable(); map.touchZoomRotate.disableRotation();
     repaint();
   }
@@ -269,6 +272,8 @@ export async function createDiorama({ map, maplibregl, onPick }) {
       while (growing > 0 || busy) await new Promise((r) => setTimeout(r, 100));
       shadowDirty = true; repaint();
     },
+    /** Cámara real del mapa: [x, z, zoom, inclinación, rumbo]. */
+    async mapCam([x, z, zoom, pitch, bearing]) { free = null; pinGroup.visible = true; map.jumpTo({ center: toLngLat(x, z), zoom, pitch, bearing }); map.redraw(); await ensure(); await new Promise((r) => setTimeout(r, 300)); await ensure(); while (growing > 0 || busy) await new Promise((r) => setTimeout(r, 100)); shadowDirty = true; repaint(); },
     shot() { return new Promise((res) => { map.once('render', () => res(map.getCanvas().toDataURL('image/jpeg', 0.9))); shadowDirty = true; repaint(); }); },
     /** Milisegundos por cuadro reales (espera a la GPU con readPixels) y carga de la escena. */
     bench(n = 40) {
