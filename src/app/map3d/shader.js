@@ -2,164 +2,154 @@ import * as THREE from 'three';
 import { token } from '../../config/categories.js';
 import { sceneTextures } from './textures.js';
 
-/* Material del diorama: MeshLambert + dos extensiones por código (sin texturas):
-   1) "crece": los edificios suben desde su base (uniform uGrow, lo anima GSAP)
-   2) superficie por material (aMat): ventanas, portones y balcones coloniales, tejas, sillería, adoquines, tierra.
-   El detalle se desvanece con la distancia (fwidth) para no parpadear. Colores: tokens --scene-*. */
+/* Material del 3D: MeshLambert + extensiones por código.
+   1) "crece": los edificios suben desde su base (uGrow, lo anima GSAP).
+   2) superficie por material (M.*): textura con relieve y rugosidad + vanos coloniales, tejas, sillería, adoquín.
+   3) oclusión en esquinas, aleros y al pie de los muros; brillo según rugosidad; bruma por distancia real a la cámara.
+   4) noche: ventanas y faroles encendidos, monumentos iluminados. Colores: tokens --scene-*. */
 
-/* Alturas reales vs. estimadas: un único objeto compartido (por referencia) entre todos los materiales del
-   diorama, así un cambio desde la UI (setShowEstimated) se ve en todas las zonas ya cargadas sin reconstruirlas. */
+export const low = { value: false };                    // celular o equipo modesto: lo fija diorama.js antes de crear materiales
 export const showEst = { value: 0 };
 export const setShowEstimated = (on) => { showEst.value = on ? 1 : 0; };
 
-/* Modo noche: ventanas/postigos/madera/herrajes son uniforms (no color de vértice horneado), así que SÍ se
-   pueden retintar en vivo al cambiar de tema sin reconstruir ninguna zona ya cargada. Lo que sí queda fijo
-   (color de pared/techo/suelo, horneado por zona) se explica en PROGRESO.md. */
-const nightTint = {
-  uGlass: { value: new THREE.Color(token('--scene-glass')) },
-  uShutter: { value: new THREE.Color(token('--scene-shutter')) },
-  uWood: { value: new THREE.Color(token('--scene-wood')) },
-  uIron: { value: new THREE.Color(token('--scene-iron')) },
+const C = (n) => ({ value: new THREE.Color(token(n)) });
+const TINTS = { uGlass: '--scene-glass', uShutter: '--scene-shutter', uWood: '--scene-wood', uIron: '--scene-iron', uLit: '--scene-lit', uFog: '--scene-fog', uSky: '--scene-sky-top', uSunCol: '--scene-sun', uBrick: '--scene-brick', uFlood: '--scene-flood' };
+/** Uniforms compartidos por referencia entre todas las zonas: un cambio (tema, cámara, sol) se ve en todas a la vez. */
+export const shared = {
+  ...Object.fromEntries(Object.entries(TINTS).map(([k, t]) => [k, C(t)])), ...sceneTextures,
+  uEstColor: C('--scene-estimated'), uShowEst: showEst, uNight: { value: 0 }, uCam: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uFogD: { value: new THREE.Vector2(900, 15000) }, uPx: { value: 800 },
 };
-/** Vuelve a leer los tokens --scene-glass/-shutter/-wood/-iron (la cascada ya resuelve el tema actual). */
-export function setFacadeTint() {
-  nightTint.uGlass.value.set(token('--scene-glass'));
-  nightTint.uShutter.value.set(token('--scene-shutter'));
-  nightTint.uWood.value.set(token('--scene-wood'));
-  nightTint.uIron.value.set(token('--scene-iron'));
-}
+export function setFacadeTint(night) { for (const [k, t] of Object.entries(TINTS)) shared[k].value.set(token(t)); shared.uNight.value = night ? 1 : 0; }
 
-export const sceneUniforms = () => ({
-  uGrow: { value: 3 },
-  ...nightTint,
-  ...sceneTextures,
-  uEstColor: { value: new THREE.Color(token('--scene-estimated')) },
-  uShowEst: showEst,
-});
+export const sceneUniforms = () => ({ uGrow: { value: 3 }, ...shared });
 
-const VERT_DECL = `uniform float uGrow; attribute float aBase; attribute float aDelay; attribute float aMat; attribute float aRnd; attribute float aEst; attribute float aTop;
-varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst; varying float vTop;`;
+const FOG = `
+vec3 bruma(vec3 col, vec3 P){ vec3 alto = max(col - 0.62, 0.0); col = min(col, 0.62) + 0.38 * (1.0 - exp(-alto / 0.38));      /* hombro suave: los blancos al sol no se queman */
+  vec3 v = P - uCam; float d = length(v), f = 1.0 - exp(-pow(max(d - uFogD.x, 0.0) / uFogD.y, 1.15) * 2.2);
+  float s = pow(max(dot(v / d, uSunDir), 0.0), 6.0); return mix(col, uFog + uSunCol * s * 0.12 * (1.0 - uNight), f * 0.94); }`;
+/** Para materiales propios (árboles, luces): uniforms + función bruma(color, posición). */
+export const FOG_GLSL = `uniform vec3 uFog, uCam, uSunDir, uSunCol; uniform vec2 uFogD; uniform float uNight;${FOG}`;
+
+const VERT_DECL = `uniform float uGrow; attribute vec4 aCol; attribute vec2 aA; attribute vec4 aB; attribute vec2 aW;
+varying vec3 vWP; varying vec3 vWN; varying vec4 vCol; varying vec2 vWall; varying float vTop; flat varying vec4 vB; varying float vBase;`;
 const VERT_BODY = `
-  float rr = clamp((uGrow - aDelay) / 0.9, 0.0, 1.0); rr = 1.0 - pow(1.0 - rr, 3.0);
-  transformed.y = aBase + (transformed.y - aBase) * rr;
-  vWP = transformed; vWN = normal; vMat = aMat; vRnd = aRnd; vBase = aBase; vEst = aEst; vTop = aTop;`;
+  float rr = clamp((uGrow - aB.z / 50.0) / 0.9, 0.0, 1.0); rr = 1.0 - pow(1.0 - rr, 3.0);
+  transformed.y = aA.x + (transformed.y - aA.x) * rr;
+  vWP = transformed; vWN = normal; vCol = vec4(aCol.rgb * aCol.rgb, aCol.a); vWall = aW * 0.01; vTop = aA.y; vBase = aA.x; vB = vec4(aB.x, aB.y / 255.0, aB.z, aB.w);`;
 
-const FRAG_DECL = `uniform vec3 uGlass; uniform vec3 uShutter; uniform vec3 uWood; uniform vec3 uIron; uniform vec3 uEstColor; uniform float uShowEst;
-uniform sampler2D uTejaTex; uniform sampler2D uParedTex; uniform sampler2D uPiedraTex; uniform sampler2D uCalleTex; uniform sampler2D uVeredaTex; uniform sampler2D uPastoTex; uniform sampler2D uTierraTex;
-varying vec3 vWP; varying vec3 vWN; varying float vMat; varying float vRnd; varying float vBase; varying float vEst; varying float vTop;
+const FRAG_DECL = `uniform vec3 uGlass, uShutter, uWood, uIron, uLit, uEstColor, uFog, uSky, uCam, uSunDir, uSunCol, uBrick, uFlood; uniform float uShowEst, uNight, uIsLm; uniform vec2 uFogD;
+uniform mediump sampler2DArray uCol; uniform mediump sampler2DArray uRel;
+varying vec3 vWP; varying vec3 vWN; varying vec4 vCol; varying vec2 vWall; varying float vTop; flat varying vec4 vB; varying float vBase;
+vec3 sN, sE; float sR, sAO, sK;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y); }
-float bx(vec2 q, vec2 lo, vec2 hi, float aa){ vec2 s = smoothstep(lo - aa, lo + aa, q) * (1.0 - smoothstep(hi - aa, hi + aa, q)); return s.x * s.y; }
-vec3 detail(sampler2D tex, vec2 uv, vec3 col, float amt){                  // contraste respecto al promedio de la textura (mipmap más chico)
-  vec3 t = texture2D(tex, uv).rgb, avg = texture2D(tex, uv, 16.0).rgb; float k = dot(t, vec3(0.333)) / max(dot(avg, vec3(0.333)), 0.02);
-  vec3 tint = mix(vec3(1.0), clamp(t / max(avg, vec3(0.02)), 0.6, 1.6), 0.35);
-  return col * mix(vec3(1.0), tint * clamp(k, 0.35, 1.8), amt); }
-float patina(vec2 p){ return vnoise(p * 0.11) * 0.5 + vnoise(p * 0.37) * 0.3 + vnoise(p * 1.3) * 0.2; }   // manchas de 1 a 9 m: se ven desde la cámara normal
+float bx(vec2 q, vec2 lo, vec2 hi, vec2 aa){ vec2 s = smoothstep(lo - aa, lo + aa, q) * (1.0 - smoothstep(hi - aa, hi + aa, q)); return s.x * s.y; }
+float patina(vec2 p){ return vnoise(p * 0.11) * 0.5 + vnoise(p * 0.37) * 0.3 + vnoise(p * 1.3) * 0.2; }
+/* Textura con relieve: uv en metros/tamaño (v hacia abajo), T = derecha y B = arriba en el mundo. */
+vec3 tex(float layer, vec2 uv, vec3 T, vec3 B, vec3 col, float amt, float bump){
+  vec3 t = texture(uCol, vec3(uv, layer)).rgb; t = pow(t, vec3(2.2)) * 2.0;
+#ifdef RELIEVE
+  vec3 r = texture(uRel, vec3(uv, layer)).rgb; vec2 nx = (r.xy * 2.0 - 1.0) * bump; sN = normalize(sN + T * nx.x + B * nx.y); sR = r.z;
+#endif
+  return col * mix(vec3(1.0), t, amt); }
+void tangentes(vec3 n, out vec3 T, out vec3 B){ if (abs(n.y) > 0.75) { T = vec3(1,0,0); B = vec3(0,0,-1); } else { T = normalize(vec3(-n.z, 0, n.x)); B = normalize(cross(n, T)); if (B.y < 0.0) B = -B; } }
+vec2 plano(vec3 n, vec3 P, vec3 T){ return abs(n.y) > 0.75 ? P.xz : vec2(dot(P, T), -P.y); }
+
+vec3 fachada(vec3 base, vec3 n, vec3 P, vec3 T, vec3 B, bool moderna){
+  float R = vB.y, u = vWall.x, L = vWall.y, v = P.y - vBase, H = max(vTop - vBase, 2.4);
+  vec2 q = vec2(dot(P, T), -P.y); bool ladrillo = moderna && R > 0.8;
+  float pisos = max(1.0, floor(H / 3.3 + 0.3)), ph = H / pisos;
+  vec3 col = ladrillo ? tex(13.0, q / 1.6, T, B, uBrick, 0.75, 0.8) : tex(R < 0.5 ? 3.0 : 5.0, q / 2.6, T, B, base, 0.4, 0.4);
+  if (!ladrillo) { float ch = patina(vec2(q.x * 3.0, q.y * 0.5) + R * 40.0);                       // chorreo de lluvia y humedad
+    col *= 0.93 + 0.12 * ch; col = tex(4.0, q / 3.3, T, B, col, 0.3 * (1.0 - smoothstep(0.2, 1.6 + ch, v)) + 0.08, 0.3); }
+  float zoc = 1.0 - smoothstep(0.75, 0.8, v); if (!moderna && R > 0.35) col = mix(col, col * (R > 0.7 ? vec3(0.62, 0.52, 0.42) : vec3(0.72)), zoc);   // zócalo
+  float bays = floor(L / (moderna ? 3.6 : 3.0) + 0.35); vec3 lisa = col; float dist = length(P - uCam);
+  vec2 aa = max(fwidth(vec2(u, v)), vec2(0.004));
+  if (bays > 0.5 && v > 0.0 && dist < 1500.0) {
+    float bw = L / bays, piso = min(floor(v / ph), pisos - 1.0), b = floor(u / bw), x = u - (b + 0.5) * bw, y = v - piso * ph;
+    float r = h21(vec2(b, piso) + R * 91.0), re = h21(vec2(floor(R * 255.0), 7.0));
+    if (!(moderna && r > 0.8) && !(L < 7.0 && moderna && r > 0.55)) {
+    bool puerta = piso < 0.5 && (moderna ? r > 0.72 : r > 0.55), arco = !moderna && re > 0.55, balcon = !moderna && piso > 0.5 && r > 0.35 && vB.w < 1.5;
+    float w = puerta ? (moderna ? 0.6 : 0.85) : moderna ? 0.85 : 0.55, y0 = puerta ? 0.0 : balcon ? 0.12 : piso < 0.5 ? 1.0 : 0.95, y1 = min(ph - 0.55, puerta ? 2.75 : moderna ? 2.2 : 2.65);
+    float edge = arco ? sqrt(max(1.0 - pow(x / w, 2.0), 0.0)) * w * 0.55 - w * 0.55 : 0.0;
+    float hueco = bx(vec2(x, y), vec2(-w, y0), vec2(w, y1 + edge), aa), marco = bx(vec2(x, y), vec2(-w - 0.17, y0 - (puerta ? 0.0 : 0.14)), vec2(w + 0.17, y1 + 0.17 + (arco ? edge * 0.8 : 0.0)), aa) - hueco;
+    vec3 mk = re > 0.7 ? vec3(0.78, 0.68, 0.56) : re > 0.35 ? vec3(0.8, 0.82, 0.86) : vec3(1.0);                    // molduras: gris o pastel, como pide el reglamento
+    col = mix(col, moderna ? col * 0.9 : base * mk, clamp(marco, 0.0, 1.0)); sN = normalize(mix(sN, n, hueco));
+    float prof = clamp((y1 + edge - y) / 0.3, 0.0, 1.0) * clamp((w - abs(x)) / 0.12, 0.35, 1.0);                      // sombra del derrame
+    vec3 mad = mix(uWood, uShutter, step(0.72, re)) * (0.75 + 0.5 * h21(vec2(floor(x * 9.0), R)));
+    vec3 vid = uGlass * (0.8 + 0.5 * h21(vec2(b, piso))); float barra = max(1.0 - smoothstep(0.03, 0.05, abs(x)), 1.0 - smoothstep(0.03, 0.05, abs(fract(y / 0.62) - 0.5) * 0.62));
+    vec3 dentro = puerta ? mad * (0.7 + 0.3 * smoothstep(0.02, 0.05, abs(x)) * smoothstep(0.03, 0.06, abs(fract(y * 1.1) - 0.5))) : mix(vid, moderna ? vec3(0.55) : mad, barra * 0.9);
+    if (!puerta && !moderna && piso < 0.5) dentro = mix(dentro, uIron, (1.0 - smoothstep(0.012, 0.03, abs(fract(x * 6.0) - 0.5) / 6.0)) * 0.9);   // reja
+    dentro *= 0.35 + 0.65 * prof; col = mix(col, dentro, hueco); if (!puerta) { sR = mix(sR, 0.12, hueco); sK = max(sK, hueco * 0.6); }
+    float luz = step(0.5, h21(vec2(b * 3.0 + piso, R * 77.0))) * (puerta ? 0.0 : 1.0); sE += uLit * hueco * luz * uNight * (0.45 + 0.4 * r) * (1.0 - barra * 0.8);
+    if (balcon) { float lo = bx(vec2(x, y), vec2(-0.95, -0.12), vec2(0.95, 0.06), aa), bl = bx(vec2(x, y), vec2(-0.95, 0.06), vec2(0.95, 0.98), aa), bar = 1.0 - smoothstep(0.02, 0.035, abs(fract(x * 7.0) - 0.5) / 7.0), pas = bx(vec2(x, y), vec2(-0.97, 0.93), vec2(0.97, 1.02), aa);
+      vec3 bc = re > 0.5 ? uIron : uWood; col = mix(col, bc, max(max(lo, pas), bl * mix(0.45, bar, clamp(0.02 / aa.x, 0.0, 1.0)))); col *= 1.0 - 0.35 * bx(vec2(x, y), vec2(-0.9, -0.75), vec2(1.0, -0.12), vec2(0.2)); } }
+  }
+  col = mix(col, lisa * 0.86, smoothstep(700.0, 1500.0, dist));
+  float al = vTop - P.y; sAO *= mix(0.62, 1.0, smoothstep(0.0, 1.5, v)) * mix(moderna ? 0.85 : 0.5, 1.0, smoothstep(0.0, 1.3, al));      // al pie y bajo el alero
+  if (L > 0.0) sAO *= mix(0.72, 1.0, smoothstep(0.0, 1.2, min(u, L - u)));                                        // esquinas
+  return col * mix(1.0, sAO, 0.45);
+}
 
 vec3 surface(vec3 base){
-  float m = vMat; if (m < 0.5) return base;
-  vec3 n = normalize(vWN), P = vWP;
-  if (m < 1.5) {                                   // FACHADA: planta baja con portón, pisos con ventanas y balcón colonial
-    if (n.y > 0.6) return base * (0.8 + 0.4 * patina(P.xz));
-    vec2 t = vec2(-n.z, n.x);
-    float u = dot(P.xz, t), v = P.y - vBase;
-    vec2 q = vec2(u / 3.4, v / 3.3), c = floor(q), f = fract(q);
-    float aa = clamp(fwidth(q.x) + fwidth(q.y), 0.003, 1.0);
-    float lod = 1.0 - smoothstep(0.22, 0.85, aa);                          // ventanas visibles desde más lejos
-    float r = h21(c + vRnd * 91.0), r2 = h21(c.yx + vRnd * 13.0 + 7.0);
-    float zoc = (1.0 - step(0.5, c.y)) * (1.0 - smoothstep(0.0, 0.85, v));  // zócalo oscuro de planta baja (reglamento colonial)
-    base = mix(base, base * 0.6, zoc);
-    vec3 shutterTone = mix(uShutter, uWood * 1.15, step(0.5, h21(vec2(vRnd * 3.0, 11.0))));  // la mitad de los edificios con postigos de madera, la otra mitad verdes
-    vec3 col = base * (0.95 + 0.1 * h21(floor(vec2(u, v) * 0.8)));          // enlucido con manchas suaves
-    col = detail(uParedTex, vec2(u, v) / 3.0, col, 0.9);
-    col *= 0.86 + 0.28 * patina(vec2(u, v * 2.0) + vRnd * 40.0);           // humedad y desgaste del enlucido
-    vec3 mix0 = col;
-    if (c.y < 0.5) {
-      if (r > 0.45) { float d = bx(f, vec2(0.2, 0.0), vec2(0.8, 0.74), aa); col = mix(col, uWood * (0.8 + 0.3 * fract(f.x * 7.0)), d); float lt = bx(f, vec2(0.24, 0.55), vec2(0.76, 0.72), aa); col = mix(col, uGlass, lt * 0.8); }
-      else { float w = bx(f, vec2(0.3, 0.3), vec2(0.7, 0.66), aa); float g = step(0.5, fract(f.x * 9.0)) * 0.35; col = mix(col, uGlass, w); col = mix(col, uIron, w * g); float fr = bx(f, vec2(0.27, 0.27), vec2(0.73, 0.69), aa) - w; col = mix(col, base * 0.82, clamp(fr, 0.0, 1.0)); }
-    } else if (c.y > 0.5 && c.y < 1.5 && r2 > 0.4) {                        // primer piso con balcón de madera
-      float w = bx(f, vec2(0.28, 0.2), vec2(0.72, 0.82), aa), fr = bx(f, vec2(0.24, 0.16), vec2(0.76, 0.86), aa) - w;
-      col = mix(col, uGlass, w * 0.9); col = mix(col, vec3(1.0), clamp(fr, 0.0, 1.0) * 0.4);
-      float slab = bx(f, vec2(0.04, 0.1), vec2(0.96, 0.2), aa), rail = bx(f, vec2(0.04, 0.2), vec2(0.96, 0.46), aa) * (0.45 + 0.5 * step(0.5, fract(f.x * 12.0)));
-      col = mix(col, uWood, slab); col = mix(col, uWood * 0.8, rail * 0.8);
-    } else {
-      float w = bx(f, vec2(0.3, 0.26), vec2(0.7, 0.8), aa), fr = bx(f, vec2(0.26, 0.22), vec2(0.74, 0.84), aa) - w;
-      float sh = (bx(f, vec2(0.16, 0.24), vec2(0.28, 0.82), aa) + bx(f, vec2(0.72, 0.24), vec2(0.84, 0.82), aa)) * step(0.45, r);
-      col = mix(col, uGlass * (0.9 + 0.3 * f.y), w); col = mix(col, vec3(1.0), clamp(fr, 0.0, 1.0) * 0.45); col = mix(col, shutterTone, sh);
-    }
-    vec3 outc = mix(mix0 * (1.0 - 0.12 * smoothstep(0.1, 0.6, aa)), col, lod);
-    outc *= mix(0.68, 1.0, smoothstep(0.0, 2.6, v));                        // oclusión al pie del muro
-    float alero = 1.0 - smoothstep(0.0, 1.1, vTop - P.y);                   // sombra del alero justo bajo el techo
-    return mix(outc, outc * 0.72, alero * 0.85);
-  }
-  if (m < 2.5) {                                   // TEJA árabe: columnas curvas y filas desfasadas
-    vec2 hd = normalize(n.xz + vec2(1e-4)), side = vec2(-hd.y, hd.x);
-    float s = dot(P.xz, hd) / 0.45 + P.y * 0.2, cc = dot(P.xz, side) / 0.3;
-    float aa = clamp(fwidth(cc) + fwidth(s), 0.003, 2.0), lod = 1.0 - smoothstep(0.25, 0.8, aa);
-    float tile = 0.5 + 0.5 * sin(cc * 6.2832), row = fract(s + 0.5 * floor(cc));
-    vec3 col = base * (0.78 + 0.22 * tile) * (0.9 + 0.1 * smoothstep(0.0, 0.25, row)) * (0.9 + 0.2 * h21(floor(vec2(cc, s))));
-    col = mix(base * 0.95, col, lod);
-    col = detail(uTejaTex, vec2(cc, s) * 0.22, col, 0.9);
-    float band = sin(cc * 1.5708) * (1.0 - smoothstep(0.5, 1.6, aa * 0.25));   // canales gruesos (cada 1,2 m) a media distancia
-    float age = patina(P.xz + vRnd * 57.0);
-    col *= (0.72 + 0.56 * age) * (1.0 + 0.14 * band);
-    return mix(col, col * vec3(0.62, 0.66, 0.55), smoothstep(0.58, 0.8, patina(P.xz * 0.6 + 31.0)) * 0.7);   // musgo y tejas viejas
-  }
-  if (m < 3.5) {                                   // SILLERÍA ocre: hiladas con juntas y bloques desiguales
-    vec2 uv = n.y > 0.6 ? P.xz : vec2(dot(P.xz, vec2(-n.z, n.x)), P.y - vBase);
-    float row = floor(uv.y / 0.55), x = uv.x / 1.15 + 0.5 * mod(row, 2.0), bl = floor(x);
-    vec2 g = vec2(fract(x), fract(uv.y / 0.55));
-    float aa = clamp(fwidth(uv.x) + fwidth(uv.y), 0.003, 3.0), lod = 1.0 - smoothstep(0.4, 1.6, aa);
-    float mort = 1.0 - smoothstep(0.0, 0.07, min(min(g.x, 1.0 - g.x) * 1.15, min(g.y, 1.0 - g.y) * 0.55));
-    vec3 col = base * (0.84 + 0.3 * h21(vec2(bl, row) + vRnd)) * (1.0 - 0.28 * mort);
-    col = mix(base * 0.95, col, lod);
-    return detail(uPiedraTex, uv / 2.4, col, 0.85) * (0.86 + 0.28 * patina(uv));
-  }
-  if (m < 4.5) {                                   // ENLUCIDO / grava de azotea
-    vec3 col = base * (0.95 + 0.1 * vnoise(P.xz * 1.3 + P.y * 0.7));
-    if (n.y > 0.6) col = detail(uTierraTex, P.xz / 7.0, col, 0.35) * (0.76 + 0.48 * patina(P.xz));
+  float m = vB.x, R = vB.y; vec3 n = normalize(vWN), P = vWP, T, B; sN = n; sE = vec3(0.0); sR = 0.9; sAO = vCol.a; sK = 0.0;
+  if (m < 0.5) return base;
+  vec3 gn = n; if (m > 2.5) { vec3 c = cross(dFdx(P), dFdy(P)); float l = length(c); if (l > 1e-9) { c /= l; c *= sign(dot(c, n) + 1e-5); if (dot(c, n) < 0.998 && dot(c, n) > 0.5) gn = c; } }   // piezas curvas: textura plana por cara
+  tangentes(gn, T, B); vec2 q = plano(gn, P, T);
+  if (m < 1.5) return fachada(base, n, P, T, B, false);
+  if (m < 2.5) {                                                                       // TEJA
+    if (n.y > 0.995) return tex(12.0, q / 3.0, T, B, base * 0.9, 0.7, 0.5);
+    vec2 hd = normalize(n.xz + vec2(1e-5)); vec3 lado = vec3(-hd.y, 0.0, hd.x), up = normalize(cross(lado, n)); if (up.y < 0.0) up = -up;
+    float cc = dot(P.xz, lado.xz), s = dot(P.xz, hd) / max(n.y, 0.2), k = R < 0.45 ? 1.0 : R < 0.8 ? 0.0 : 2.0;
+    vec2 uv = vec2(cc, s) / (k < 0.5 ? 2.0 : k < 1.5 ? 2.5 : 3.5); vec3 col = tex(k, uv, lado, up, base, 0.95, 1.1);
+    float aa = fwidth(cc), canal = sin(cc * 6.2832 / 0.42); col *= 1.0 + 0.16 * canal * (1.0 - smoothstep(0.05, 0.25, aa)); sN = normalize(sN + lado * cos(cc * 6.2832 / 0.42) * 0.35 * (1.0 - smoothstep(0.05, 0.25, aa)));
+    float age = patina(P.xz * 1.4 + R * 57.0), pan = h21(floor(vec2(cc / 5.0, R * 40.0)));
+    col *= 1.12 * (0.7 + 0.52 * age) * (0.92 + 0.16 * pan); col = mix(col, vec3(dot(col, vec3(0.4))) * vec3(1.0, 0.95, 0.8), smoothstep(0.55, 0.8, patina(P.xz * 0.7 + 31.0)) * 0.55);
     return col;
   }
-  if (m < 5.5) {                                   // ADOQUÍN de calles y plazas
-    vec2 uv = P.xz / vec2(1.5, 0.75); float row = floor(uv.y); uv.x += 0.5 * mod(row, 2.0);
-    vec2 g = fract(uv), id = vec2(floor(uv.x), row);
-    float aa = clamp(fwidth(P.x) + fwidth(P.z), 0.003, 3.0), lod = 1.0 - smoothstep(0.5, 2.0, aa);
-    float mort = 1.0 - smoothstep(0.0, 0.06, min(min(g.x, 1.0 - g.x), min(g.y, 1.0 - g.y)) * 0.9);
-    vec3 col = base * (0.88 + 0.22 * h21(id)) * (1.0 - 0.3 * mort);
-    col = mix(base * 0.96, col, lod);
-    return detail(uCalleTex, P.xz / 4.5, col, 0.85) * (0.84 + 0.32 * patina(P.xz));
+  if (m < 3.5) { vec3 col = tex(7.0, q / vec2(2.6, 1.8), T, B, base, 0.85, 0.9); return col * (0.8 + 0.4 * patina(q * 1.5)); }           // SILLERÍA
+  if (m < 4.5) { vec3 col = tex(3.0, q / 2.4, T, B, base, 0.3, 0.3); return col * (0.95 + 0.09 * patina(vec2(q.x * 2.0, q.y * 0.6))); }     // ENLUCIDO
+  if (m < 5.5) return tex(8.0, q / 2.4, T, B, base, 0.9, 1.0) * (0.84 + 0.3 * patina(P.xz));                                                // EMPEDRADO
+  if (m < 6.5) { vec2 g = abs(fract(P.xz / vec2(0.9, 0.6) + vec2(0.5 * mod(floor(P.z / 0.6), 2.0), 0.0)) - 0.5); float a = fwidth(P.x) + fwidth(P.z), j = max(smoothstep(0.47, 0.49, g.x), smoothstep(0.46, 0.485, g.y)) * (1.0 - smoothstep(0.08, 0.4, a)); sE = uLit * uNight * 0.03;
+    return tex(5.0, q / 2.0, T, B, base, 0.6, 0.3) * (1.0 - 0.35 * j) * (0.86 + 0.24 * patina(P.xz)); }                                         // VEREDA de losas
+  if (m < 7.5) {                                                                       // TERRENO: monte bajo, tierra y pasto seco
+    float a = patina(P.xz * 0.35), b2 = vnoise(P.xz * 0.012 + 9.0), verde = smoothstep(0.35, 0.7, a * 0.6 + b2 * 0.5);
+    vec3 tierra = tex(12.0, q / 7.0, T, B, base, 0.4, 0.35), losa = tex(5.0, q / 5.0, T, B, base * 1.08, 0.6, 0.3) * (0.85 + 0.25 * vnoise(P.xz * 0.2)), pasto = tex(11.0, q / 5.0, T, B, base * vec3(0.62, 0.8, 0.45), 0.8, 0.5);
+    sE = uLit * uNight * R * 0.018; vec3 col = mix(mix(tierra, pasto, verde), losa, smoothstep(0.35, 0.75, R + (b2 - 0.5) * 0.3)); float mata = smoothstep(0.6, 0.72, vnoise(P.xz * 0.09)) * smoothstep(0.4, 0.6, vnoise(P.xz * 0.35)); return mix(col, col * vec3(0.42, 0.55, 0.34), mata * 0.75 * (1.0 - R)) * (0.82 + 0.36 * a);
   }
-  if (m < 6.5) {                                   // VEREDA: losas de piedra clara
-    vec2 uv = P.xz / vec2(1.0, 1.0); float row = floor(uv.y); uv.x += 0.5 * mod(row, 2.0);
-    vec2 g = fract(uv);
-    float aa = clamp(fwidth(P.x) + fwidth(P.z), 0.003, 3.0), lod = 1.0 - smoothstep(0.5, 2.0, aa);
-    float mort = 1.0 - smoothstep(0.0, 0.05, min(min(g.x, 1.0 - g.x), min(g.y, 1.0 - g.y)) * 0.9);
-    vec3 col = base * (1.0 - 0.22 * mort);
-    col = mix(base * 0.97, col, lod);
-    return detail(uVeredaTex, P.xz / 3.0, col, 0.85) * (0.88 + 0.24 * patina(P.xz));
-  }
-  if (m < 7.5) {                                   // TIERRA: suelo del diorama (relieve + estratos)
-    float nz = vnoise(P.xz * 0.045) * 0.55 + vnoise(P.xz * 0.19) * 0.3 + vnoise(P.xz * 0.9) * 0.15;
-    vec3 col = base * (0.86 + 0.28 * nz);
-    col *= 0.72 + 0.56 * patina(P.xz);                                        // patios: manchas de tierra y sombra
-    col = mix(col, col * vec3(0.72, 0.9, 0.6), smoothstep(0.55, 0.75, patina(P.xz * 0.8 + 77.0)));
-    return detail(uTierraTex, P.xz / 9.0, col, 0.8);
-  }
-  vec3 col = base * (0.92 + 0.12 * vnoise(P.xz * 0.6));                    // PASTO: parques y jardines
-  return detail(uPastoTex, P.xz / 4.0, col, 0.85) * (0.8 + 0.4 * patina(P.xz));
+  if (m < 8.5) return tex(11.0, q / 3.0, T, B, base, 0.9, 0.8) * (0.78 + 0.42 * patina(P.xz * 1.5));                                          // PASTO
+  if (m < 9.5) return fachada(base, n, P, T, B, true);
+  if (m < 10.5) { sE = uLit * uNight * 0.035; vec3 col = tex(10.0, q / 5.0, T, B, base, 0.8, 0.5); return col * (0.8 + 0.4 * patina(P.xz * 1.2)); }                       // ASFALTO
+  if (m < 11.5) return tex(14.0, (abs(n.y) < 0.75 ? q : q.yx) / 1.2, T, B, base, 0.85, 0.7);                                                 // MADERA
+  if (m < 12.5) { sR = 0.1; sK = 0.7; sE = uLit * uNight * step(0.35, fract(R * 7.3 + floor(P.y / 3.0) * 0.37)) * 0.75; return base; }          // VIDRIO
+  if (m < 13.5) return tex(6.0, q / 2.6, T, B, base, 0.95, 1.1) * (0.8 + 0.35 * patina(q * 1.5));                                              // MAMPOSTERÍA
+  if (m < 14.5) { float f = abs(n.y) > 0.75 ? P.x : dot(P, T), a = fwidth(f), j = sin(f * 14.0) * (1.0 - smoothstep(0.03, 0.2, a)); sR = 0.35; sK = 0.35; sN = normalize(sN + T * j * 0.25); return base * (1.0 + 0.1 * j) * (0.8 + 0.4 * patina(P.xz + P.y)); }   // METAL
+  if (m < 15.5) { sE = uLit * (0.15 + 2.2 * uNight); return base; }                                                                            // FAROL
+  if (m < 16.5) { sR = 0.05; sK = 1.0; sN = normalize(n + vec3(vnoise(P.xz * 3.0) - 0.5, 0.0, vnoise(P.zx * 3.0) - 0.5) * 0.12); return base; }  // AGUA
+  if (m < 17.5) { vec3 col = tex(3.0, q / 4.0, T, B, base, 0.8, 0.4); return col * (0.7 + 0.55 * patina(P.xz * 2.0 + R * 30.0)); }              // AZOTEA
+  return tex(9.0, q / 2.0, T, B, base, 0.85, 0.9) * (0.85 + 0.3 * patina(P.xz));                                                             // LOSAS / ADOQUÍN
 }`;
 
-/** Material con crecimiento + superficies. `shared` = sceneUniforms(). */
-export function sceneMaterial(shared, extra = {}) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...extra });
+/** Material con crecimiento + superficies. `uni` = sceneUniforms(). lm = monumento (iluminado de noche). */
+export function sceneMaterial(uni, extra = {}, { lm = false, relieve = true } = {}) {
+  const m = new THREE.MeshLambertMaterial({ fog: false, ...extra }), rel = relieve && !low.value;
+  if (rel) m.defines = { RELIEVE: 1 };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, shared);
+    Object.assign(s.uniforms, uni, { uIsLm: { value: lm ? 1 : 0 } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_DECL}`).replace('#include <begin_vertex>', `#include <begin_vertex>${VERT_BODY}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_DECL}`).replace('#include <color_fragment>',
-      `#include <color_fragment>\n  diffuseColor.rgb = surface(diffuseColor.rgb);\n  diffuseColor.rgb = mix(diffuseColor.rgb, uEstColor, uShowEst * (1.0 - vEst) * 0.5);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_DECL}\n${FOG}`)
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = surface(vCol.rgb); diffuseColor.rgb = mix(diffuseColor.rgb, uEstColor, uShowEst * (vB.w > 0.5 && vB.w < 1.5 ? 0.0 : 1.0) * 0.5);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = sN;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += sE + uIsLm * uNight * diffuseColor.rgb * uFlood * (0.35 + 0.9 * exp(-max(vWP.y - vBase, 0.0) * 0.05)) * (0.45 + 0.55 * abs(sN.x * 0.6 + sN.z * 0.4)) * sAO;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  reflectedLight.indirectDiffuse *= sAO; vec3 vv = normalize(uCam - vWP), hh = normalize(vv + uSunDir);
+  vec3 irr = reflectedLight.directDiffuse / max(diffuseColor.rgb * 0.3183, vec3(0.02));
+  float fr = pow(1.0 - max(dot(sN, vv), 0.0), 3.0);
+  totalEmissiveRadiance += irr * pow(max(dot(sN, hh), 0.0), mix(90.0, 6.0, sR)) * (1.0 - sR) * 0.07 + mix(uFog, uSky, 0.5 + 0.5 * reflect(-vv, sN).y) * sK * (0.12 + 0.55 * fr) * (1.0 - 0.8 * uNight);`)
+      .replace('#include <opaque_fragment>', 'outgoingLight = bruma(outgoingLight, vWP);\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => 'chalita-diorama-v6';
+  m.customProgramCacheKey = () => `chalita-3d-v13${lm ? 'm' : ''}${rel ? 'r' : ''}`;
   return m;
 }
 

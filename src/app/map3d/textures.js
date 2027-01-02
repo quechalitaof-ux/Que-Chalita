@@ -1,28 +1,29 @@
 import * as THREE from 'three';
 
-/* Texturas CC0 reales (Poly Haven, sin atribución obligatoria) para el diorama: teja, estuco, piedra,
-   adoquín, vereda, pasto y tierra. Se muestrean con las coordenadas procedurales que cada material de
-   shader.js ya calculaba para su ruido (sin UV nuevo en la geometría) — por eso no hace falta tocar
-   mesh.js ni build.py. Se cargan una sola vez, perezoso, al entrar al 3D (7 WebP de 512px, ~185 KB en total). */
+/* Materiales CC0 (Poly Haven y ambientCG; lista en scripts/zona3d/texturas.py) en dos láminas: color y relieve
+   (normal x, normal y, rugosidad). Se cortan en un sampler2DArray: una sola unidad de textura por lámina.
+   Computadora: 1K (5,7 MB). Celular: 512 px (1,3 MB). Se piden después del primer dibujo. */
 
-const NAMES = ['teja', 'pared', 'piedra', 'calle', 'vereda', 'pasto', 'tierra'];
-
-function blank() {                                            // textura 1x1 mientras llega la real (sin parpadeo ni error de GL)
-  const c = document.createElement('canvas'); c.width = c.height = 1;
-  const g = c.getContext('2d'); g.fillStyle = '#888'; g.fillRect(0, 0, 1, 1);
-  return new THREE.CanvasTexture(c);
-}
-
-export const sceneTextures = {};
-NAMES.forEach((n) => { sceneTextures[`u${n[0].toUpperCase()}${n.slice(1)}Tex`] = { value: blank() }; });
+export const LAYERS = 15;
+const blank = (rgba) => { const d = new Uint8Array(4 * LAYERS); for (let i = 0; i < LAYERS; i++) d.set(rgba, i * 4); const t = new THREE.DataArrayTexture(d, 1, 1, LAYERS); t.needsUpdate = true; return t; };
+export const sceneTextures = { uCol: { value: blank([188, 188, 188, 255]) }, uRel: { value: blank([128, 128, 200, 255]) } };
 
 let started = null;
-/** Dispara la carga (una sola vez por sesión); no hace falta esperarla para seguir pintando. */
-export function loadSceneTextures() {
-  return (started ||= Promise.all(NAMES.map((n) => new Promise((res) => {
-    new THREE.TextureLoader().load(`/brand/textures/${n}.webp`, (tex) => {
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
-      sceneTextures[`u${n[0].toUpperCase()}${n.slice(1)}Tex`].value = tex; res();
-    }, undefined, () => res());
-  }))));
+async function sheet(url, n) {
+  const bmp = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none' });
+  const cv = new OffscreenCanvas(n, n), g = cv.getContext('2d', { willReadFrequently: true }), data = new Uint8Array(n * n * 4 * LAYERS);
+  for (let i = 0; i < LAYERS; i++) { g.drawImage(bmp, 0, i * n, n, n, 0, 0, n, n); data.set(g.getImageData(0, 0, n, n).data, i * n * n * 4); await new Promise((r) => setTimeout(r)); }
+  bmp.close?.();
+  const t = new THREE.DataArrayTexture(data, n, n, LAYERS);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  t.onUpdate = () => { t.image.data = null; };                                  // ya está en la GPU: suelta la copia en memoria
+  return t;
+}
+/** Carga una sola vez por sesión. `low` = celular o equipo modesto. */
+export function loadSceneTextures(low) {
+  return (started ||= (async () => {
+    const n = low ? 512 : 1024;
+    const [c, r] = await Promise.all([sheet(`/brand/textures/color_${n}.webp`, n), sheet(`/brand/textures/relieve_${n}.webp`, n)]);
+    c.anisotropy = low ? 2 : 6; r.anisotropy = low ? 1 : 4; sceneTextures.uCol.value = c; sceneTextures.uRel.value = r;
+  })().catch(() => {}));
 }

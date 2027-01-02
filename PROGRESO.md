@@ -2,6 +2,24 @@
 
 > Léeme primero cuando retomes ("continúa"). Actualizar después de cada avance y antes de "voy a parar".
 
+## ESTADO ACTUAL (2027-01-01) — leer esto; lo de abajo es historia
+Encargo "que el 3D de toda Sucre se sienta real": lista recorrida completa. Carpeta de trabajo: `D:\Erick\Que Chalita 3D` (worktree). Nada subido a GitHub. Detalle técnico y tabla real/estimado en `docs/VISTA-3D.md`.
+
+| Paso | Estado |
+|---|---|
+| Fotos | 76 originales en la carpeta principal `design-src/fotos-sucre/` (no van en git); autores en `CREDITOS.md` |
+| 1. Monumentos | 18 hitos comparados con foto desde ángulo parecido |
+| 2. Plaza y Parque Bolívar | Caminos, fuentes, estatuas, bancas, faroles, rejas, palmeras y árboles |
+| 3. Casas | Blancas, alturas del reglamento, teja, aleros con canes, balcones y puertas de madera, variadas |
+| 4. Texturas | 15 capas Poly Haven (CC0) con relieve |
+| 5. Luz | Sol desde el norte, sombras, oclusión, cielo, cerros y noche con ventanas y faroles |
+| 6. Toda la ciudad | 12 × 12 km, 528 zonas, 100 242 edificios, menos detalle a lo lejos |
+| 7. Alturas 2.5D | **Conseguidas sin cuenta**: el depósito es público (no hacía falta Earth Engine, como decía la tabla de abajo). 86 % de edificios |
+
+Rendimiento (GTX 750 Ti): escritorio 20–27 ms por cuadro; celular **simulado en la misma PC** 12 ms. Hojas antes/ahora/foto: `design-src/comparaciones-3d/` (no van en git porque incluyen fotos ajenas).
+
+**Falta:** medir en un celular real · iglesias menores y Alcaldía (sin fotos libres de la Alcaldía) · fachadas de casas comunes con fotos propias · límites oficiales de las áreas históricas (hoy son círculos) · parcelas del Catastro.
+
 ## Objetivo general (orden fijado por Pablo)
 1. Sucre en 3D completo con datos abiertos: relieve real, todas las calles y edificios disponibles. Marcar alturas reales vs. estimadas.
 2. Realismo: materiales, tejas, paredes blancas, luces/sombras/cielo, monumentos detallados. Carga por zonas, medir rendimiento en celular.
