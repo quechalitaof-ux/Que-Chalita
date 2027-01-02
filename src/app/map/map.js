@@ -4,6 +4,7 @@ import { CITY } from '../../config/brand.js';
 import { token, catColor, CAT } from '../../config/categories.js';
 import { addPinImages, pinName } from './pins.js';
 import { applyColonial } from './colonial.js';
+import { marcarLigero, avisar } from '../map3d/datos.js';
 
 const FONT_B = ['Noto Sans Bold'], FONT_M = ['Noto Sans Regular'];
 const toGeo = (list) => ({ type: 'FeatureCollection', features: list.map((p) => ({ type: 'Feature', id: undefined, properties: { id: p.id, icon: pinName(p), z: p.featured ? 2 : 1, name: p.name }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })) });
@@ -74,16 +75,26 @@ export async function createMap({ container, onSelect, onMoveEnd, onUserGesture,
     for (const l of ['clusters', 'cluster-count']) map.setFilter(l, poly ? ['all', CL, ['!', ['within', poly]]] : CL);
     for (const l of ['selected-pin', 'selected-ring']) map.setFilter(l, poly ? ['!', ['within', poly]] : null);
   };
-  async function set3D(on) {
+  map.on('webglcontextlost', () => {                                        // el celular cortó la gráfica: recargar libera la memoria y el 2D vuelve sano
+    if (!on3d && !dioP) return; const visto = document.visibilityState === 'visible';   // en segundo plano el sistema la corta siempre: no es falta de memoria
+    if (visto) { marcarLigero(); avisar(); location.reload(); } else document.addEventListener('visibilitychange', () => location.reload(), { once: true });
+  });
+  let entrando = null;
+  const set3D = (on) => (entrando ||= cambiar(on).finally(() => { entrando = null; }));              // un toque a la vez
+  async function cambiar(on) {
     if (on === on3d) return on3d;
     if (on) {
       await new Promise((r) => (ready ? r() : pending.push(r)));
-      onStatus?.('Armando Sucre en 3D…');
-      dio ||= await (dioP ||= import('../map3d/diorama.js').then((m) => m.createDiorama({ map, maplibregl })));
+      const t0 = performance.now(), aviso = setInterval(() => onStatus?.(performance.now() - t0 > 6000 ? 'Falta poco: la primera vez tarda más…' : 'Armando Sucre en 3D…'), 3500); onStatus?.('Armando Sucre en 3D…');
+      try {
+      if (!(map.getCanvas().getContext('webgl2') instanceof WebGL2RenderingContext)) throw Object.assign(new Error('sin WebGL 2'), { causa: 'gl' });
+      dio ||= await (dioP ||= import('../map3d/diorama.js').then((m) => m.createDiorama({ map, maplibregl })).catch((e) => { dioP = null; throw e; }));      // si falla, el siguiente toque vuelve a intentar
       if (import.meta.env.DEV) window.__dio = dio;
+      await dio.cargar(); clearInterval(aviso);
       on3d = true; onMode3D?.(true); hideInSlab(dio.slabPolygon);
       dio.setPlaces(places); dio.setSelected(selId);
-      await dio.enter(onStatus);
+      await dio.enter();
+      } finally { clearInterval(aviso); }
     } else {
       on3d = false; onMode3D?.(false);
       await dio.leave(); hideInSlab(null);

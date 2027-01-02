@@ -108,7 +108,7 @@ vec3 surface(vec3 base){
     col *= 1.12 * (0.7 + 0.52 * age) * (0.92 + 0.16 * pan); col = mix(col, vec3(dot(col, vec3(0.4))) * vec3(1.0, 0.95, 0.8), smoothstep(0.55, 0.8, patina(P.xz * 0.7 + 31.0)) * 0.55);
     return col;
   }
-  if (m < 3.5) { vec3 col = tex(7.0, q / vec2(2.6, 1.8), T, B, base, 0.85, 0.9); return col * (0.8 + 0.4 * patina(q * 1.5)); }           // SILLERÍA
+  if (m < 3.5) { if (abs(gn.y) > 0.5) { q = vec2(dot(P.xz, vec2(0.771, 0.637)), dot(P.xz, vec2(-0.637, 0.771))); } vec3 col = tex(7.0, q / vec2(2.6, 1.8), T, B, base, 0.85, 0.9); return col * (0.8 + 0.4 * patina(q * 1.5)); }           // SILLERÍA
   if (m < 4.5) { vec3 col = tex(3.0, q / 2.4, T, B, base, 0.3, 0.3); return col * (0.95 + 0.09 * patina(vec2(q.x * 2.0, q.y * 0.6))); }     // ENLUCIDO
   if (m < 5.5) return tex(8.0, q / 2.4, T, B, base, 0.9, 1.0) * (0.84 + 0.3 * patina(P.xz));                                                // EMPEDRADO
   if (m < 6.5) { vec2 g = abs(fract(P.xz / vec2(0.9, 0.6) + vec2(0.5 * mod(floor(P.z / 0.6), 2.0), 0.0)) - 0.5); float a = fwidth(P.x) + fwidth(P.z), j = max(smoothstep(0.47, 0.49, g.x), smoothstep(0.46, 0.485, g.y)) * (1.0 - smoothstep(0.08, 0.4, a)); sE = uLit * uNight * 0.03;
@@ -128,6 +128,10 @@ vec3 surface(vec3 base){
   if (m < 15.5) { sE = uLit * (0.15 + 2.2 * uNight); return base; }                                                                            // FAROL
   if (m < 16.5) { sR = 0.05; sK = 1.0; sN = normalize(n + vec3(vnoise(P.xz * 3.0) - 0.5, 0.0, vnoise(P.zx * 3.0) - 0.5) * 0.12); return base; }  // AGUA
   if (m < 17.5) { vec3 col = tex(3.0, q / 4.0, T, B, base, 0.8, 0.4); return col * (0.7 + 0.55 * patina(P.xz * 2.0 + R * 30.0)); }              // AZOTEA
+  if (m > 19.5) { float v = patina(P.xz * 9.0 + P.y * 7.0), h = smoothstep(0.5, 0.75, v) * (0.35 + 0.65 * abs(n.y)); sR = 0.25; sK = 0.3; return mix(base * (0.7 + 0.6 * v), vec3(0.16, 0.22, 0.17), h * 0.35); }                // BRONCE con pátina
+  if (m > 18.5) { vec2 e = vec2(dot(P.xz, vec2(0.771, 0.637)), dot(P.xz, vec2(-0.637, 0.771))) / vec2(0.9, 0.6); float fila = floor(e.y); e.x += 0.5 * mod(fila, 2.0); vec2 g = abs(fract(e) - 0.5); float a = fwidth(e.x) + fwidth(e.y), cerca = 1.0 - smoothstep(0.12, 0.7, a), t = h21(vec2(floor(e.x), fila) + 3.0), t2 = h21(vec2(fila, floor(e.x)) + 17.0);
+    float j = max(smoothstep(0.485, 0.495, g.x), smoothstep(0.478, 0.492, g.y)) * cerca; vec3 c = base * mix(vec3(1.0), (0.84 + 0.3 * t) * mix(vec3(1.05, 0.98, 0.95), vec3(0.96, 1.0, 1.03), t2), cerca); sR = 0.55; sE = uLit * uNight * 0.02;
+    return tex(5.0, q / 2.0, T, B, c, 0.45, 0.25) * (1.0 - 0.42 * j) * (0.84 + 0.28 * patina(P.xz * 1.3)); }                                // LOSAS de la plaza, a escuadra con ella
   return tex(9.0, q / 2.0, T, B, base, 0.85, 0.9) * (0.85 + 0.3 * patina(P.xz));                                                             // LOSAS / ADOQUÍN
 }`;
 
@@ -141,7 +145,7 @@ export function sceneMaterial(uni, extra = {}, { lm = false, relieve = true } = 
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_DECL}\n${FOG}`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb = surface(vCol.rgb); diffuseColor.rgb = mix(diffuseColor.rgb, uEstColor, uShowEst * (vB.w > 0.5 && vB.w < 1.5 ? 0.0 : 1.0) * 0.5);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = sN;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += sE + uIsLm * uNight * diffuseColor.rgb * uFlood * (0.35 + 0.9 * exp(-max(vWP.y - vBase, 0.0) * 0.05)) * (0.45 + 0.55 * abs(sN.x * 0.6 + sN.z * 0.4)) * sAO;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += sE + uIsLm * uNight * (vB.x == 19.0 || vB.x == 8.0 ? 0.22 : 1.0) * diffuseColor.rgb * uFlood * (0.35 + 0.9 * exp(-max(vWP.y - vBase, 0.0) * 0.05)) * (0.45 + 0.55 * abs(sN.x * 0.6 + sN.z * 0.4)) * sAO;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   reflectedLight.indirectDiffuse *= sAO; vec3 vv = normalize(uCam - vWP), hh = normalize(vv + uSunDir);
   vec3 irr = reflectedLight.directDiffuse / max(diffuseColor.rgb * 0.3183, vec3(0.02));
@@ -149,7 +153,7 @@ export function sceneMaterial(uni, extra = {}, { lm = false, relieve = true } = 
   totalEmissiveRadiance += irr * pow(max(dot(sN, hh), 0.0), mix(90.0, 6.0, sR)) * (1.0 - sR) * 0.07 + mix(uFog, uSky, 0.5 + 0.5 * reflect(-vv, sN).y) * sK * (0.12 + 0.55 * fr) * (1.0 - 0.8 * uNight);`)
       .replace('#include <opaque_fragment>', 'outgoingLight = bruma(outgoingLight, vWP);\n#include <opaque_fragment>');
   };
-  m.customProgramCacheKey = () => `chalita-3d-v13${lm ? 'm' : ''}${rel ? 'r' : ''}`;
+  m.customProgramCacheKey = () => `chalita-3d-v16${lm ? 'm' : ''}${rel ? 'r' : ''}`;
   return m;
 }
 

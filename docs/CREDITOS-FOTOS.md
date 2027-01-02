@@ -28,3 +28,10 @@ CC BY-SA: hay que dar crédito y, si se publica una versión modificada de la fo
 Calles: © OpenStreetMap contributors, Overture Maps Foundation (ODbL).
 
 Intro (`public/brand/landing/intro-*`): render propio en Blender (`scripts/intro/`) con edificios y calles de OpenStreetMap / Overture Maps (ODbL).
+
+## Plaza 25 de Mayo en 3D
+
+87 fotos usadas solo como referencia visual (ninguna se recortó ni se usó como textura). Lista completa con licencia y enlace: `design-src/fotos-sucre/plaza-detalle/fotos-plaza/creditos.csv`.
+Autores: AbbyCF12, Adam Jones, Adriel mark, Carla Verónica Cuba Silva, Dan Lundberg, Diego Tirira, Freddy Bayo, Manuel Menal, Martin St-Amant (S23678), Mx. Granger, Parallelepiped09, Peter Collins, Phernandito, Ruditaly, T.Suarez.Patiño, THE WORLDWIDE BOX, vincentraal, Yamuzine (CC BY, CC BY-SA y CC0).
+
+Hojas, flores y corteza (`public/brand/textures/follaje_*.webp`, `corteza.webp`): Poly Haven, CC0 (`jacaranda_tree`, `searsia_lucida`, `flower_gazania`).

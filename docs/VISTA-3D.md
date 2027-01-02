@@ -33,6 +33,18 @@ Las casas que quita el paso 4 solo vuelven repitiendo el paso 1.
 - `shader.js` + `textures.js`: material único con 15 capas Poly Haven (CC0), color y relieve.
 - Colores: solo tokens `--scene-*` de `src/styles/tokens.css`.
 
+## Plaza 25 de Mayo (`monumentos/plaza25.js`)
+- **Real** (OpenStreetMap): contorno, diagonales, fuentes y estatuas. **Interpretado de fotos desde 2012:** pisos, monumentos, mobiliario, jardines. **Estimado:** medidas, posición de bancas, faroles y cada árbol. Las placas solo imitan el ritmo del texto.
+- Los jardines salen de una sola función, `jardin(a, b)` (distancia al césped): de su contorno nacen bordillo, reja, flores, bancas y faroles. Para mover un sendero, editar `CAMINOS` o `DISCOS`.
+- Esculturas propias: `python scripts/zona3d/esculturas.py` (o por pieza y luego `empacar`). Hojas: `scripts/zona3d/hojas.py` (entrada en `.cache/hojas`).
+- Sin fotos de cerca: fuente completa, estatua del lado de la Catedral y la del sureste. Se hicieron parecidas a las vecinas.
+
+## Celular: por qué fallaba y cómo se evita
+1. **Datos viejos en caché.** `sw.js` devolvía el `index.json` de la versión anterior y el código nuevo fallaba. Ahora todo pide `?v=huella` (`vite.config.js` + `datos.js`).
+2. **Bloqueo al compilar sombreadores** (motor WebKit): se cortaba la gráfica. Ahora `cargar()` compila en segundo plano con el plano 2D a la vista.
+3. Si la gráfica se corta igual: la página se recarga, avisa y el siguiente 3D abre en modo liviano (`chalita:3d-ligero`).
+Prueba: `npm run build && npx vite preview --port 5198`, luego `node scripts/zona3d/prueba-movil.mjs cache|memoria|red|iphone`.
+
 ## Revisar cambios
 Con `npx vite --port 5199`:
 - `node scripts/zona3d/captura.mjs <carpeta> [vistas] [--noche] [--movil] [--fps]`: capturas desde los ángulos de `vistas.json`.

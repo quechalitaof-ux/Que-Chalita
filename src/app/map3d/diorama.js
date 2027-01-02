@@ -4,6 +4,8 @@ import { palette, buildTerrain, buildChunk, buildFar, skyDome } from './world.js
 import { buildLandmarks, skipPark, skipTree } from './landmarks.js';
 import { pinMaterial, setShowEstimated, setFacadeTint, shared, low } from './shader.js';
 import { loadSceneTextures } from './textures.js';
+import { cargarArte } from './arte.js';
+import { pedir, ligero } from './datos.js';
 import { pinSvgDataUrl } from '../map/pins.js';
 
 /* Sucre en 3D DENTRO del mapa: una capa personalizada de MapLibre dibujada con Three.js.
@@ -14,7 +16,7 @@ import { pinSvgDataUrl } from '../map/pins.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 gsap.ticker.lagSmoothing(0);          // los vuelos de cámara duran lo mismo aunque el equipo dibuje lento
-const getJson = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u} ${r.status}`); return r.json(); });
+const getJson = (u) => pedir(u).then((r) => r.json());
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 /** Posición de la cámara a partir de la matriz de proyección (punto donde x = y = w = 0). */
 function eye(e, out) {
@@ -26,13 +28,13 @@ const angDiff = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d 
 export const VIEW = { zoom: 16.3, pitch: 64, bearing: -126 };
 
 export async function createDiorama({ map, maplibregl, onPick }) {
-  const [index, terrainData, farBuf] = await Promise.all([getJson('/data/zona/index.json'), getJson('/data/zona/terrain.json'), fetch('/data/zona/lejos.bin').then((r) => r.arrayBuffer())]), HALF = index.half;
-  index.chunks = index.chunks.map(([id, cx, cz, n], i) => ({ id, cx, cz, n, lejos: index.lejos[i] }));
+  const [index, terrainData, farBuf] = await Promise.all([getJson('/data/zona/index.json'), getJson('/data/zona/terrain.json'), pedir('/data/zona/lejos.bin').then((r) => r.arrayBuffer())]), HALF = index.half;
+  index.chunks = index.chunks.map(([id, cx, cz, n], i) => ({ id, cx, cz, n, lejos: index.lejos?.[i] || 0 }));
   const O = index.origin, KZ = (Math.PI / 180) * 6378137, KX = KZ * Math.cos((O.lat * Math.PI) / 180);
   const toXZ = (lng, lat) => [(lng - O.lon) * KX, -(lat - O.lat) * KZ], toLngLat = (x, z) => [O.lon + x / KX, O.lat - z / KZ];
   const force = new URLSearchParams(location.search).get('sombras');                 // ?sombras=1 fuerza · ?sombras=0 apaga
   low.value = force ? force === '0' : matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 4) < 4;
-  const pal = palette();
+  const LIG = low.value && ligero(), pal = palette(); await cargarArte(low.value);                                  // hojas y esculturas: si no llegan, se arma sin ellas
 
   /* ── de metros locales a coordenadas Mercator del mapa ── */
   const mc = maplibregl.MercatorCoordinate.fromLngLat([O.lon, O.lat], 0), s = mc.meterInMercatorCoordinateUnits();
@@ -121,7 +123,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
   const repaint = () => map.triggerRepaint();
   const center = () => { if (free) return freeAt; const c = map.getCenter(); return toXZ(c.lng, c.lat); };
   const lejania = () => (free ? 1 : Math.min(1, Math.max(0.5, (map.getZoom() - 14.6) / 2)));          // desde alto el detalle no se ve: menos casas finas y sin canes ni hojas
-  const DET = low.value ? 340 : 820, CERCA = low.value ? 110 : 320, MAXZ = low.value ? 14 : 34;       // detalle de casas · balcones, canes y hojas · zonas en memoria
+  const DET = LIG ? 200 : low.value ? 340 : 820, CERCA = LIG ? 70 : low.value ? 110 : 320, MAXZ = LIG ? 7 : low.value ? 14 : 34;       // detalle de casas · balcones, canes y hojas · zonas en memoria
   const radius = () => {                                                          // radio a la vista (m), para sombras y carga
     if (free) return freeR;
     const c = map.getCenter(), cv = map.getCanvas(), mpp = (40075016.686 * Math.cos((c.lat * Math.PI) / 180)) / (512 * 2 ** map.getZoom());
@@ -139,11 +141,14 @@ export async function createDiorama({ map, maplibregl, onPick }) {
       shadowDirty = true; repaint();
     } finally { loading.delete(meta.id); }
   }
+  const distLm = (it, cx, cz) => Math.min(Math.hypot(it.at[0] - cx, it.at[1] - cz), Math.hypot(it.at[0] - shared.uCam.value.x, it.at[1] - shared.uCam.value.z)), verLm = (it) => Math.min(it.lejos || 4500, low.value ? 1300 : 4500);
+  /** Arma los monumentos a la vista, del más cercano al más lejano, uno por cuadro. */
+  async function monumentos(cx, cz, max = 1e9) { for (const it of lm.items.filter((i) => !i.listo && distLm(i, cx, cz) < Math.min(max, verLm(i))).sort((a, b) => distLm(a, cx, cz) - distLm(b, cx, cz))) { it.armar(); shadowDirty = true; repaint(); await frame(); } }
   let busy = false;
   async function ensure(maxNew = 99) {
     if (busy) return; busy = true;
     try {
-      const [cx, cz] = center();
+      const [cx, cz] = center(); await monumentos(cx, cz);
       const todo = index.chunks.filter((m) => !chunks.has(m.id) && !loading.has(m.id)).map((m) => [m, cerca(m, cx, cz)]).filter(([, d]) => d < DET).sort((a, b) => a[1] - b[1]).slice(0, maxNew);
       for (const [m] of todo) { await loadChunk(m); await frame(); }
       if (chunks.size > MAXZ) for (const c of [...chunks.values()].sort((a, b) => cerca(b.meta, cx, cz) - cerca(a.meta, cx, cz)).slice(0, chunks.size - MAXZ)) {        // suelta lo más lejano
@@ -180,9 +185,9 @@ export async function createDiorama({ map, maplibregl, onPick }) {
       const R = radius(), noche = shared.uNight.value > 0, q = lejania(), det = DET * q, fino = q < 0.95 ? 0 : CERCA;
       for (const m of index.chunks) {
         const d = cerca(m, cx, cz), c = chunks.get(m.id), f = far.get(m.id), near = c && d < det + 60 && (free || map.getZoom() > 14.5); if (f) f.mesh.visible = !near && d < (low.value ? 2400 : 9000);
-        if (c) { c.group.visible = !!near; if (near) { const k = d < fino; if (c.detail) c.detail.visible = k; c.trees?.lod(k); if (c.glow) c.glow.visible = noche; } }
+        if (c) { c.group.visible = !!near; if (near) { const k = d < fino; if (c.detail) c.detail.visible = k; c.trees?.lod(k && d < 180); if (c.glow) c.glow.visible = noche; } }
       }
-      for (const it of lm.items) { const d = Math.min(Math.hypot(it.at[0] - cx, it.at[1] - cz), Math.hypot(it.at[0] - shared.uCam.value.x, it.at[1] - shared.uCam.value.z)); it.group.visible = d < Math.min(it.lejos || 4500, low.value ? 1300 : 4500); it.trees?.lod(fino > 0 && d < fino + 150); if (it.detail) it.detail.visible = d < (low.value ? 350 : 700) * q; if (it.glow) it.glow.visible = noche; }
+      for (const it of lm.items) { const d = distLm(it, cx, cz); it.group.visible = d < verLm(it); it.trees?.lod(fino > 0 && d < fino + 150); if (it.detail) { const u = shared.uCam.value; it.detail.visible = Math.hypot(it.at[0] - u.x, u.y - groundAt(it.at[0], it.at[1]), it.at[1] - u.z) < (low.value ? 260 : 620); } if (it.glow) it.glow.visible = noche; }
       lod(cx, cz, low.value ? 1400 : 2600);
       if (shadowsOn) {
         const ext = Math.min(Math.max(R * 0.7, 130), det), key = `${Math.round(cx / 50)},${Math.round(cz / 50)},${Math.round(ext / 60)}`;
@@ -227,24 +232,36 @@ export async function createDiorama({ map, maplibregl, onPick }) {
     for (const l of map.getStyle().layers) if (!capas.has(l.id) && !/^me/.test(l.id) && l.type !== 'custom' && l.layout?.visibility !== 'none') { apagadas.push(l.id); map.setLayoutProperty(l.id, 'visibility', 'none'); }
   };
   const fundido = (v, d) => gsap.to(map.getCanvas(), { opacity: v, duration: reduce ? 0 : d, ease: 'power1.inOut' });
+  /** Compila los sombreadores en segundo plano con el plano 2D a la vista: de golpe, un iPhone corta la gráfica por bloqueo. */
+  async function preparar() {
+    for (let i = 0; !renderer && i < 100; i++) await frame(); if (!renderer) return; const t0 = performance.now();
+    const vis = []; scene.traverse((o) => { if (!o.visible) { vis.push(o); o.visible = true; } });
+    const p = renderer.compileAsync(scene, camera); for (const o of vis) o.visible = false;
+    await Promise.race([p, new Promise((r) => setTimeout(r, 25000))]); map.painter?.context?.setDirty?.(); performance.measure('3d-sombreadores', { start: t0, detail: renderer.info.programs.length });
+  }
   let busyEnter = false, baseMin = 12;
-  async function enter(onStatus) {
+  const donde = () => { const c = map.getCenter(), [x, z] = toXZ(c.lng, c.lat); return { c, x, z, outside: Math.abs(x) > HALF || Math.abs(z) > HALF }; };
+  /** Deja todo listo (zonas, monumentos, sombreadores) con el plano 2D todavía a la vista. */
+  async function cargar() {
+      const { x, z, outside } = donde();
+      if (!map.getLayer('diorama')) map.addLayer(layer, map.getLayer('clusters') ? 'clusters' : undefined);
+      const [cx, cz] = outside ? [0, 0] : [x, z], near = index.chunks.map((m) => [m, Math.hypot(m.cx - cx, m.cz - cz)]).sort((a, b) => a[1] - b[1]).slice(0, 5);
+      await monumentos(cx, cz, 450); for (const [m] of near) if (!chunks.has(m.id)) await loadChunk(m, false);
+      await preparar();
+  }
+  async function enter() {
     if (visible || busyEnter) return; busyEnter = true;
     try {
-      const c = map.getCenter(), [x, z] = toXZ(c.lng, c.lat), outside = Math.abs(x) > HALF || Math.abs(z) > HALF;
-      if (!map.getLayer('diorama')) map.addLayer(layer, map.getLayer('clusters') ? 'clusters' : undefined);
-      onStatus?.('Armando Sucre en 3D…');
-      const [cx, cz] = outside ? [0, 0] : [x, z], near = index.chunks.map((m) => [m, Math.hypot(m.cx - cx, m.cz - cz)]).sort((a, b) => a[1] - b[1]).slice(0, 5);
-      for (const [m] of near) if (!chunks.has(m.id)) await loadChunk(m, false);
+      const { c, outside } = donde();
       for (const g of everyGrow()) g.value = 0; growingAll = true;
       await fundido(0, 0.25); visible = true; base2D(false); for (const ch of chunks.values()) ch.group.visible = true;
-      map.setPixelRatio(Math.min(devicePixelRatio, low.value ? 1.5 : 2));                 // en celular, menos píxeles y más fluidez
+      map.setPixelRatio(Math.min(devicePixelRatio, LIG ? 1.15 : low.value ? 1.5 : 2));                 // en celular, menos píxeles y más fluidez
       baseMin = map.getMinZoom(); map.setMinZoom(13); map.setMaxPitch(74); map.dragRotate.enable(); map.touchPitch.enable(); map.touchZoomRotate.enableRotation();
       const anchor = outside ? [O.lon, O.lat] : [c.lng, c.lat];
       for (const g of everyGrow()) gsap.to(g, { value: 2.6, duration: reduce ? 0 : 2.6, ease: 'none', delay: reduce ? 0 : 0.5, onUpdate: repaint });
       setTimeout(() => { growingAll = false; shadowDirty = true; repaint(); }, reduce ? 0 : 3400);
       repaint(); fundido(1, 0.7);
-      await flyCam({ anchor, zoom: VIEW.zoom, pitch: VIEW.pitch, bearing: VIEW.bearing }, 3.2);
+      await flyCam({ anchor, zoom: VIEW.zoom + (low.value ? 0.8 : 0), pitch: VIEW.pitch, bearing: VIEW.bearing }, 3.2);
       ensure();
     } finally { busyEnter = false; }
   }
@@ -286,7 +303,7 @@ export async function createDiorama({ map, maplibregl, onPick }) {
 
   return {
     ...dev,
-    layer, enter, leave, setPlaces, setSelected, pick, groundAt, slabPolygon, flyCam, adjust, markEstimated,
+    layer, cargar, enter, leave, setPlaces, setSelected, pick, groundAt, slabPolygon, flyCam, adjust, markEstimated,
     get on() { return visible; },
     get stats() { return { chunks: chunks.size, total, pins: pins.size }; },
     get night() { return shared.uNight.value; },

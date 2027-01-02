@@ -3,6 +3,8 @@ import { token } from '../../config/categories.js';
 import { MeshBuilder, soltar, M, rgb, hash, cap, gable, hip, orientN } from './mesh.js';
 import { sceneMaterial, sceneUniforms, shared, low, FOG_GLSL } from './shader.js';
 import { treesMesh } from './trees.js';
+import { PLAZA } from './monumentos/plaza25.js';
+import { inPoly } from './monumentos/util.js';
 
 /* Mundo de Sucre: relieve hasta los cerros del horizonte, casas, calles, parques, árboles y faroles, armado por código desde
    los datos abiertos de scripts/zona3d/build.py. Colores: tokens.css (--scene-*). Unidades: metros; x este, z sur, y arriba. */
@@ -22,7 +24,7 @@ export const palette = () => {
     soil: ['--scene-soil-a', '--scene-soil-b', '--scene-soil-c'].map(c), plinth: c('--scene-plinth'), trim: c('--scene-trim'),
     stone: c('--scene-stone'), stoneL: c('--scene-stone-light'), plaster: c('--scene-plaster'), paving: c('--scene-paving'), water: c('--scene-water'),
     bronze: c('--scene-bronze'), iron: c('--scene-iron'), wood: c('--scene-wood'), metal: c('--scene-roof-metal'), shadow: c('--scene-pin-shadow'), asphalt: c('--scene-asphalt'),
-    lm: Object.fromEntries(Object.entries({ white: 'white', stoneD: 'stone-dark', rose: 'stone-rose', vault: 'vault', verdin: 'urn', gober: 'gober', dome: 'dome', domeB: 'dome-blue', green: 'green', glorieta: 'glorieta', theatre: 'theatre', eiffel: 'eiffel', woodL: 'wood-light', lamp: 'lamp', flagR: 'flag-red', flagY: 'flag-yellow', flagG: 'flag-green', glass: 'glass' }).map(([k, t]) => [k, c(`--scene-${t}`)])),
+    lm: Object.fromEntries(Object.entries({ white: 'white', stoneD: 'stone-dark', rose: 'stone-rose', vault: 'vault', verdin: 'urn', gober: 'gober', dome: 'dome', domeB: 'dome-blue', green: 'green', losa: 'slab', losaR: 'slab-red', losaG: 'slab-dark', losaA: 'slab-blue', amarillo: 'curb-yellow', oro: 'gold-stone', bronceO: 'bronze-dark', banca: 'bench', cal: 'lime', basura: 'bin', glorieta: 'glorieta', theatre: 'theatre', eiffel: 'eiffel', woodL: 'wood-light', lamp: 'lamp', flagR: 'flag-red', flagY: 'flag-yellow', flagG: 'flag-green', glass: 'glass' }).map(([k, t]) => [k, c(`--scene-${t}`)])),
   };
 };
 
@@ -141,7 +143,7 @@ function addRoads(B, D, roads, groundAt, pal, lamps, meta) {
   for (const [cls, flat] of roads) {
     const pts = []; for (let k = 0; k < flat.length; k += 2) pts.push([flat[k] / DM, flat[k + 1] / DM]); const dense = [pts[0]];
     for (let k = 1; k < pts.length; k++) { const [x0, z0] = pts[k - 1], [x1, z1] = pts[k], L = Math.hypot(x1 - x0, z1 - z0), s = Math.max(1, Math.ceil(L / 8)); for (let t = 1; t <= s; t++) dense.push([x0 + ((x1 - x0) * t) / s, z0 + ((z1 - z0) * t) / s]); }
-    if (dense.length < 2) continue; const mid = dense[dense.length >> 1], centro = Math.hypot(mid[0], mid[1]) < 1050, w = (centro && cls < 4 ? 6.8 : ancho[cls]) / 2, foot = cls >= 4; B.set({ r: hash((mid[0] * 7) | 0) });
+    if (dense.length < 2) continue; const mid = dense[dense.length >> 1], centro = Math.hypot(mid[0], mid[1]) < 1050, w = (centro && cls < 4 ? 6.8 : ancho[cls]) / 2, foot = cls >= 4; if (foot && dense.some(([x, z]) => inPoly(PLAZA, x, z))) continue; B.set({ r: hash((mid[0] * 7) | 0) });      // la Plaza 25 de Mayo trae sus propios pisos
     const side = dense.map((p, k) => { const a = dense[Math.max(k - 1, 0)], b = dense[Math.min(k + 1, dense.length - 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dz / l, -dx / l]; });
     const row = (o, y) => dense.map(([x, z], k) => { const X = x + side[k][0] * o, Z = z + side[k][1] * o; return [X, groundAt(X, Z) + y, Z]; }), strip = (A, C, col, m, n = up) => { B.set({ m }); for (let k = 0; k < A.length - 1; k++) B.quad(A[k], C[k], C[k + 1], A[k + 1], Array.isArray(n[0]) ? n[k] : n, col); };
     if (!foot) { const v = w + (centro ? 1.75 : 1.5), sc = rgb(pal.sidewalk), bo = rgb(pal.sidewalk, 0.7); for (const s of [-1, 1]) { const a = row(s * w, 0.2), b = row(s * v, 0.2), c = row(s * w, 0.04), e = row(s * v, -0.3); strip(a, b, sc, M.SIDEWALK); strip(a, c, bo, M.FLAT, side.map((q) => [-q[0] * s, 0, -q[1] * s])); strip(b, e, bo, M.FLAT, side.map((q) => [q[0] * s, 0, q[1] * s])); } }

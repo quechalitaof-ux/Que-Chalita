@@ -25,8 +25,10 @@ for (const n of names) {
   const url = await pg.evaluate(async () => { const c = document.querySelector('.maplibregl-canvas'); return window.__dio.shot(); });
   (await import('node:fs')).writeFileSync(`${out}/${n}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
 }
+if (flag('--fps')) { const c = await pg.context().newCDPSession(pg); await c.send('HeapProfiler.collectGarbage'); console.log('heap real MB', Math.round((await c.send('Runtime.getHeapUsage')).usedSize / 1e6), 'hitos', JSON.stringify(await pg.evaluate(() => window.__dio.internals.lm.items.filter((i) => i.listo).map((i) => [i.id, Math.round(i.tris / 1000)])))); }
 if (flag('--fps')) console.log('memoria', JSON.stringify(await pg.evaluate(() => window.__dio.stats)));
 if (flag('--fps')) console.log('fps', JSON.stringify(await pg.evaluate(() => window.__dio.bench())));
+if (flag('--fps')) console.log('peso', JSON.stringify(await pg.evaluate(() => { const o = {}; const sum = (g) => { let n = 0; g.traverseVisible((m) => { if (m.isMesh) { const q = m.geometry, c = (q.index ? q.index.count : q.attributes.position.count) / 3; n += c * (m.isInstancedMesh ? m.count : q.instanceCount && isFinite(q.instanceCount) ? q.instanceCount : 1); } }); return Math.round(n / 1000); }; for (const c of window.__dio.internals.scene.children) o[c.type + c.id] = sum(c); const p = window.__dio.internals.lm.items.find((i) => i.id === 'plaza'); return { o, plaza: sum(p.group), arboles: sum(p.trees.group), detalle: sum(p.detail), zonas: [...window.__dio.internals.chunks.values()].filter((c) => c.group.visible).map((c) => [c.meta.id, sum(c.group), c.trees ? sum(c.trees.group) : 0, c.detail?.visible ? sum(c.detail) : 0]) }; })));
 console.log('gpu', await pg.evaluate(() => { const g = document.createElement('canvas').getContext('webgl'); const e = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(e.UNMASKED_RENDERER_WEBGL); }));
 console.log('errores', errs.length, [...new Set(errs)].slice(0, 4).join('\n'));
 await b.close();

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { MeshBuilder, M, rgb, hash } from './mesh.js';
 import { sceneMaterial, sceneUniforms } from './shader.js';
-import { treesMesh } from './trees.js';
+import { treesMesh, follaje, follajeMesh } from './trees.js';
 import { ccw, inPoly } from './monumentos/util.js';
 import * as centro from './monumentos/centro.js';
 import * as norte from './monumentos/norte.js';
 import * as plazas from './monumentos/plazas.js';
+import * as plaza25 from './monumentos/plaza25.js';
 import { lampGlow } from './world.js';
 
 /* Registro de monumentos. Cada uno se arma en su propia malla, con la huella real de OpenStreetMap (ODbL) y las
@@ -25,7 +26,7 @@ export const LANDMARKS = [
   { id: 'teatro', name: 'Teatro Gran Mariscal', at: [-377, -438], build: norte.teatro, foot: [norte.TEATRO] },
   { id: 'usfx', name: 'Universidad San Francisco Xavier', at: [-125, -90], build: norte.usfx, foot: [norte.USFX] },
   { id: 'cementerio', name: 'Cementerio General', at: [-831, 510], build: norte.cementerio, foot: [norte.CEMENTERIO] },
-  { id: 'plaza', name: 'Plaza 25 de Mayo', at: [9, 13], build: plazas.plaza, foot: [plazas.PLAZA] },
+  { id: 'plaza', name: 'Plaza 25 de Mayo', at: [9, 13], build: plaza25.plaza, foot: [plaza25.PLAZA] },
   { id: 'parque', name: 'Parque Bolívar', at: [-470, -640], build: plazas.parque, foot: [plazas.EIFFEL] },
   { id: 'mercado', name: 'Mercado Central', at: [50, -300], build: plazas.mercado, foot: [plazas.MERCADO] },
   { id: 'glorieta', name: 'Castillo de La Glorieta', at: [-945, 4080], build: plazas.glorieta, foot: [plazas.GLORIETA, plazas.ANEXO], lejos: 2500 },
@@ -41,27 +42,29 @@ const colors = (pal) => ({ ...Object.fromEntries(Object.entries(pal.lm).map(([k,
 
 /** Pisos que siguen el relieve: franja a lo largo de una línea y relleno de un contorno. */
 const suelo = (B, groundAt) => {
-  const up = [0, 1, 0], v = (p, y) => [p[0], groundAt(p[0], p[1]) + y, p[1]];
-  const sub = (a, b, d, y, c, n) => { const l = [[a, b], [b, d], [d, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])), m = Math.max(...l); if (m < 14 || n > 8) return B.tri(v(a, y), v(b, y), v(d, y), up, c); const k = l.indexOf(m), [p, q, r] = k === 0 ? [a, b, d] : k === 1 ? [b, d, a] : [d, a, b], e = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; sub(p, e, r, y, c, n + 1); sub(e, q, r, y, c, n + 1); };
+  let paso = 14; const up = [0, 1, 0], v = (p, y) => [p[0], groundAt(p[0], p[1]) + y, p[1]];
+  const sub = (a, b, d, y, c, n) => { const l = [[a, b], [b, d], [d, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])), m = Math.max(...l); if (m < paso || n > 10) return B.tri(v(a, y), v(b, y), v(d, y), up, c); const k = l.indexOf(m), [p, q, r] = k === 0 ? [a, b, d] : k === 1 ? [b, d, a] : [d, a, b], e = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; sub(p, e, r, y, c, n + 1); sub(e, q, r, y, c, n + 1); };
   return {
-    drape(poly, y, c, m) { B.set({ m }); const q = poly.map((p) => new THREE.Vector2(p[0], p[1])); for (const t of THREE.ShapeUtils.triangulateShape(q, [])) sub(...t.map((k) => poly[k]), y, c, 0); },
+    drape(poly, y, c, m, lado = 14) { paso = lado; B.set({ m }); const q = poly.map((p) => new THREE.Vector2(p[0], p[1])); for (const t of THREE.ShapeUtils.triangulateShape(q, [])) sub(...t.map((k) => poly[k]), y, c, 0); },
     strip(pts, w, y, c, m) { B.set({ m }); for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], k = Math.max(1, Math.ceil(L / 6)), P = (t, s) => v([a[0] + (b[0] - a[0]) * t + n[0] * s * w / 2, a[1] + (b[1] - a[1]) * t + n[1] * s * w / 2], y); for (let j = 0; j < k; j++) B.quad(P(j / k, -1), P(j / k, 1), P((j + 1) / k, 1), P((j + 1) / k, -1), up, c); } },
   };
 };
 /** Arma todos los monumentos. ctx = { pal, groundAt }. Devuelve { group, grow, items }. */
 export function buildLandmarks({ pal, groundAt }) {
   const uni = sceneUniforms(), group = new THREE.Group(), C = colors(pal), mat = sceneMaterial(uni, {}, { lm: true }), items = [];
-  LANDMARKS.forEach((l, i) => {
-    const B = new MeshBuilder(20000), trees = [], lamps = [], g0 = new THREE.Group();
-    const ctx = { B, C, pal, groundAt, trees, lamps, ...suelo(B, groundAt), gmin: (pts) => Math.min(...pts.map(([x, z]) => groundAt(x, z))), gmax: (pts) => Math.max(...pts.map(([x, z]) => groundAt(x, z))),
+  LANDMARKS.forEach((l, i) => { const g0 = new THREE.Group(), it = { id: l.id, at: l.at, lejos: l.lejos, group: g0, trees: null, glow: null, detail: null, tris: 0, listo: false, armar() {
+    if (it.listo) return; it.listo = true; const B = new MeshBuilder(20000), fino = new MeshBuilder(4000), trees = [], lamps = [], hojas = follaje();
+    const ctx = { B, C, pal, groundAt, trees, lamps, hojas, fino, ...suelo(B, groundAt), gmin: (pts) => Math.min(...pts.map(([x, z]) => groundAt(x, z))), gmax: (pts) => Math.max(...pts.map(([x, z]) => groundAt(x, z))),
       at: (g, c) => B.set({ g, d: Math.min(1.4, Math.hypot(c[0], c[1]) / 360 * 0.7 + 0.2), r: hash(i * 7 + 3), m: M.FLAT, est: 0 }),
       /** parche horizontal plano en coordenadas de una fachada */
       patch: (F, u0, u1, d0, d1, y, col, m) => { B.set({ m }); B.quad(F.p(u0, y, d0), F.p(u1, y, d0), F.p(u1, y, d1), F.p(u0, y, d1), [0, 1, 0], col); } };
     l.build(ctx);
     const mesh = new THREE.Mesh(B.geometry(), mat); mesh.castShadow = mesh.receiveShadow = true; g0.add(mesh);
     let tr = null; if (trees.length) { tr = treesMesh(pal, trees, groundAt); g0.add(tr.group); }
+    let detail = null; if (hojas.p.length || fino.count) { detail = new THREE.Group(); if (hojas.p.length) detail.add(follajeMesh(hojas)); if (fino.count) { const q = new THREE.Mesh(fino.geometry(), mat); q.castShadow = q.receiveShadow = true; detail.add(q); } g0.add(detail); }      // mobiliario y plantas bajas: solo de cerca
     let glow = null; if (lamps.length) { glow = lampGlow(lamps); g0.add(glow); }
-    group.add(g0); items.push({ id: l.id, at: l.at, lejos: l.lejos, group: g0, trees: tr, glow, tris: B.count });
+    Object.assign(it, { trees: tr, glow, detail, tris: B.count });
+    } }; group.add(g0); items.push(it);
   });
   return { group, grow: uni.uGrow, items };
 }

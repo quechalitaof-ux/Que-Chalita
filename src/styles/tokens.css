@@ -257,6 +257,16 @@
   --scene-plaster:      #FAF7EF;        /* enlucido blanco de iglesias */
   --scene-paving:       #B7A88B;        /* piedra de plazas y patios */
   --scene-sidewalk:     #CFC8B8;
+  --scene-slab:         #CDC1B2;        /* Plaza 25 de Mayo: losa clara */
+  --scene-slab-red:     #A68C82;        /* losa rojiza de los senderos */
+  --scene-slab-dark:    #59616A;        /* disco y marcos gris oscuro */
+  --scene-slab-blue:    #93A2B0;        /* franja gris azulada */
+  --scene-curb-yellow:  #E3B32C;        /* bordillo de no estacionar */
+  --scene-gold-stone:   #BFA47E;        /* piedra dorada del monumento a Sucre */
+  --scene-bronze-dark:  #62533F;        /* bronce de las estatuas */
+  --scene-bench:        #7A2F27;        /* listones guinda de las bancas */
+  --scene-lime:         #EFEBDF;        /* troncos encalados */
+  --scene-bin:          #1F4D39;        /* basureros y carritos verdes */
   --scene-roof-metal:   #9FA3A6;        /* calamina del mercado */
   --scene-bronze:       #6B5B3E;
   --scene-iron:         #26282B;

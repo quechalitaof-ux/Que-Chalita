@@ -20,6 +20,10 @@ Rendimiento (GTX 750 Ti): escritorio 20–27 ms por cuadro; celular **simulado e
 
 **Falta:** medir en un celular real · iglesias menores y Alcaldía (sin fotos libres de la Alcaldía) · fachadas de casas comunes con fotos propias · límites oficiales de las áreas históricas (hoy son círculos) · parcelas del Catastro.
 
+### Plaza 25 de Mayo rehecha y 3D en celular corregido (2027-01-02, rama `3d-realismo-datos-abiertos`, sin subir)
+- Detalle y causas en `docs/VISTA-3D.md`. Comparación con fotos: `design-src/comparaciones-3d/24-plaza-25-de-mayo.jpg`.
+- Falta: probar en un celular real y publicar. Hasta publicar, la web sigue con el fallo.
+
 ## Objetivo general (orden fijado por Pablo)
 1. Sucre en 3D completo con datos abiertos: relieve real, todas las calles y edificios disponibles. Marcar alturas reales vs. estimadas.
 2. Realismo: materiales, tejas, paredes blancas, luces/sombras/cielo, monumentos detallados. Carga por zonas, medir rendimiento en celular.

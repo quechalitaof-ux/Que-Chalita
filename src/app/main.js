@@ -7,6 +7,7 @@ import { CATEGORIES, CAT } from '../config/categories.js';
 import { COPY } from '../config/copy.js';
 import { CITY } from '../config/brand.js';
 import { buildIndex, query, suggest } from '../lib/search.js';
+import { motivo, avisoPendiente } from './map3d/datos.js';
 import { inBounds, directionsLinks, openStatus } from '../lib/geo.js';
 import { loadPlaces } from '../services/data.js';
 import { auth, favorites, reports, mode } from '../services/backend/index.js';
@@ -250,7 +251,7 @@ function toggleEstimated(btn) {
 }
 async function toggle3D() {
   if (!mapCtl) return;
-  try { await mapCtl.set3D(!mapCtl.is3D()); } catch (err) { console.error(err); toast('No pudimos armar el 3D en este dispositivo.'); mapCtl.set3D(false).catch(() => {}); }
+  try { await mapCtl.set3D(!mapCtl.is3D()); } catch (err) { console.error(err); toast(motivo(err)); mapCtl.set3D(false).catch(() => {}); }
 }
 function onMode3D(on) {
   document.body.classList.toggle('is-3d', on);
@@ -322,7 +323,7 @@ async function boot() {
   auth.onChange(async (s) => { store.set({ session: s, favs: new Set(await favorites.list()) }); renderChrome(); if (['profile', 'bizform', 'dash', 'admin'].includes(store.get().route.name)) renderPanel(true); });
   onRoute();
   await mapReady; compute(); syncSelection();
-  if (qs.get('3d')) toggle3D();
+  const aviso3d = avisoPendiente(); if (aviso3d) toast(aviso3d); else if (qs.get('3d')) toggle3D();      // tras un corte de memoria no se reabre solo
   if (localStorage.getItem('chalita:v1:geo') && navigator.geolocation) navigator.permissions?.query({ name: 'geolocation' }).then((r) => r.state === 'granted' && locate());
   setTimeout(showConsent, 1400);
   if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => {});

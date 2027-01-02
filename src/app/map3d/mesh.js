@@ -5,7 +5,7 @@ import * as THREE from 'three';
    aB = material M.*, azar, retraso de aparición y altura real/estimada, aW = posición a lo largo del muro y largo del muro (cm).
    El shader (shader.js) usa M.* para poner texturas, ventanas, balcones, tejas y adoquines. */
 
-export const M = { FLAT: 0, FACADE: 1, ROOF: 2, STONE: 3, PLASTER: 4, PAVE: 5, SIDEWALK: 6, GROUND: 7, GRASS: 8, FACADE2: 9, ASPHALT: 10, WOOD: 11, GLASS: 12, RUBBLE: 13, METAL: 14, LAMP: 15, WATER: 16, AZOTEA: 17, SLAB: 18 };
+export const M = { FLAT: 0, FACADE: 1, ROOF: 2, STONE: 3, PLASTER: 4, PAVE: 5, SIDEWALK: 6, GROUND: 7, GRASS: 8, FACADE2: 9, ASPHALT: 10, WOOD: 11, GLASS: 12, RUBBLE: 13, METAL: 14, LAMP: 15, WATER: 16, AZOTEA: 17, SLAB: 18, LOSA: 19, BRONCE: 20 };
 
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
 export const rgb = (c, k = 1) => [c.r * k, c.g * k, c.b * k];
