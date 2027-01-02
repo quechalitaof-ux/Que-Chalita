@@ -118,15 +118,6 @@ section[id] { scroll-margin-top: var(--nav-h); }
 .dots button[aria-current="true"]::before { background: var(--c); transform: scale(1.25); }
 @media (min-width: 640px) { .cats { grid-template-columns: repeat(6, 1fr); } .cat { grid-column: span 2; } .cat:nth-child(4) { grid-column: 2 / span 2; } .cat:nth-child(5) { grid-column: 4 / span 2; } .cat:last-child { grid-column: 4 / span 2; } }
 @media (min-width: 1100px) { .cats { grid-template-columns: repeat(5, 1fr); } .cat, .cat:nth-child(4), .cat:nth-child(5), .cat:last-child { grid-column: auto; } }
-.cat a { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--sp-3); height: 100%; padding: var(--sp-6); border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--surface); transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3), border-color var(--dur-3); }
-@media (hover: hover) {
-  .cat a:hover { transform: translateY(-8px); box-shadow: var(--shadow-3); border-color: var(--c); }
-  .cat a:hover .cat__pin svg { animation: hop var(--dur-4) both; }
-}
-.cat a:focus-visible { border-radius: var(--r-xl); }
-@keyframes hop { 30% { transform: translateY(-14px) scale(.96, 1.06); animation-timing-function: cubic-bezier(.55, 0, .9, .5); } 55% { transform: scale(1.1, .92); } 75% { transform: translateY(-5px); } to { transform: none; } }
-.cat__pin { width: 44px; height: 58px; } .cat__pin svg { transform-origin: 50% 100%; width: 100%; height: 100%; filter: var(--shadow-pin-f); } .cat__pin path { fill: var(--c); stroke: var(--surface); stroke-width: 1.6; } .cat__pin circle { fill: var(--surface); }
-.cat h3 { font-size: var(--fs-h3); } .cat p { color: var(--text-muted); font-size: var(--fs-sm); }
 .cat__go { font: 700 var(--fs-xs)/1 var(--font-display); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--text); margin-top: auto; padding-top: var(--sp-2); }
 
 /* Ruta: el pin (.route__pin) viaja de hueco en hueco (.step__slot) con GSAP Flip — src/landing/route.js.
@@ -172,22 +163,6 @@ section[id] { scroll-margin-top: var(--nav-h); }
 .plan__shine::before { content: ''; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; background: conic-gradient(transparent 0 70%, var(--shine-edge) 84%, var(--shine) 91%, var(--shine-edge) 95%, transparent); transform: translate(-50%, -50%); animation: shine 6s linear infinite; }
 @keyframes shine { to { transform: translate(-50%, -50%) rotate(1turn); } }
 
-.layers { display: grid; gap: var(--sp-4); }
-.layer { height: 100%; display: grid; gap: var(--sp-3); align-content: start; padding: var(--sp-6); border: 1px solid color-mix(in srgb, var(--text-inverse) 18%, var(--bg-inverse)); border-radius: var(--r-xl); background: color-mix(in srgb, var(--text-inverse) 7%, var(--bg-inverse)); }
-@media (min-width: 640px) { .layers { grid-template-columns: repeat(2, 1fr); } }
-/* Pila: solo con pantalla ancha y alta suficiente; en celular es una lista normal. Es position: sticky, no fija el scroll. */
-@media (min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-  .privacy { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16); align-items: start; }
-  .privacy .section__head { position: sticky; top: calc(var(--nav-h) + var(--sp-12)); margin: 0; min-height: calc(280px + 3 * var(--layer-peek)); align-content: start; }   /* mismo alto que la pila: se despegan juntas */
-  .layers { display: block; }
-  .layers li { position: sticky; top: calc(var(--nav-h) + var(--sp-12) + var(--i) * var(--layer-peek)); height: 280px; }
-  .layers li + li { margin-top: var(--sp-24); }
-  .layer { padding: var(--sp-10); align-content: center; transform-origin: 50% 0; box-shadow: var(--shadow-3); }
-  .layers .layer h3 { font-size: var(--fs-h2); } .layers .layer p { font-size: var(--fs-lg); }
-}
-.layers b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 900 var(--fs-md)/1 var(--font-display); }
-.layers h3 { font-size: var(--fs-lg); } .layers p { color: color-mix(in srgb, var(--text-inverse) 72%, transparent); font-size: var(--fs-sm); }
-
 .faq { max-width: 52rem; }
 .faq__list { display: grid; }
 .faq details { border-top: 1px solid var(--border); } .faq details:last-child { border-bottom: 1px solid var(--border); }
@@ -199,9 +174,9 @@ section[id] { scroll-margin-top: var(--nav-h); }
 .faq details.is-closing summary::after { transform: none; background: var(--bg-muted); color: var(--text); }
 .faq details p { padding: 0 var(--sp-12) var(--sp-5) 0; color: var(--text-muted); }
 
-.cta { background: var(--primary); color: var(--on-primary); text-align: center; padding-block: var(--sp-20); }
+.cta { background: var(--cta-bg); color: var(--cta-text); text-align: center; padding-block: var(--sp-20); }
 .cta__in { display: grid; gap: var(--sp-4); justify-items: center; }
-.cta img { width: min(240px, 60%); height: auto; margin-bottom: var(--sp-2); } .cta .t-lead { color: color-mix(in srgb, var(--on-primary) 86%, transparent); }
+.cta img { width: min(240px, 60%); height: auto; margin-bottom: var(--sp-2); } .cta .t-lead { color: color-mix(in srgb, var(--cta-text) 86%, transparent); }
 .cta .cta__title { width: min(100%, 900px); font-weight: 900; font-size: var(--fs-cta); line-height: 1; letter-spacing: -.03em; }
 /* El mapa se ve por dentro de las letras: <clipPath> con texto; el dibujo (#cta-map) se desliza con el scroll */
 .cta__win { display: block; } .cta__win svg { width: 100%; height: auto; overflow: visible; }

@@ -21,7 +21,7 @@ self.addEventListener('fetch', (e) => {
     if (/\/(planet|natural_earth|fonts|sprites)\//.test(url.pathname) || /\.(pbf|png|json)$/.test(url.pathname)) { e.respondWith((async () => { const c = await caches.open(TILES), hit = await c.match(req); if (hit) return hit; const r = await fetch(req); if (r.ok) { c.put(req, r.clone()); trim(TILES, MAX_TILES); } return r; })()); }
     return;
   }
-  if (url.origin !== location.origin) return;
+  if (url.origin !== location.origin || /\.(webm|mp4)$/.test(url.pathname)) return;   // el video pide rangos (206): mejor la caché normal del navegador
   if (/^\/(assets|brand)\//.test(url.pathname)) return e.respondWith(caches.match(req).then((h) => h || fetch(req).then(async (r) => { if (r.ok) (await caches.open(V)).put(req, r.clone()); return r; })));
   if (url.pathname === '/data/negocios.json' || url.pathname === '/api/snapshot' || url.pathname.startsWith('/data/zona/')) return e.respondWith(swr(req, V)); // zona = datos del diorama 3D (2.5 MB): la 2.ª visita no los vuelve a pedir
   if (req.mode === 'navigate') return e.respondWith(fetch(req).then(async (r) => { (await caches.open(V)).put(req, r.clone()); return r; }).catch(() => caches.match(req).then((h) => h || caches.match('/app.html'))));

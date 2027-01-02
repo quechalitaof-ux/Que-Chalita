@@ -21,12 +21,14 @@ export default function guide({ gsap }) {
       e = ease(clamp(0, 1, ((f - ay) / Math.max(1, by - ay) - 0.25) / 0.6));
       const arc = Math.sin(Math.PI * e) * Math.min(150, W * 0.13) * (i % 2 ? 1 : -1);
       x = clamp(24, W - 24, ax + (bx - ax) * e + arc);
+      if (W < 800) x += (W - 15 - x) * Math.min(1, Math.sin(Math.PI * e) * 2.6);   // en celular viaja por el borde, sin tapar el texto
       y = clamp(120, H - 24, ay + (by - ay) * e);
       if (i === 0 && e === 0) y = ay;                        // en la portada se va con el título
     }
     const last = i >= r.length - 2 && e > 0.985;
     if (last !== landed) { landed = last; dispatchEvent(new CustomEvent('chalita:land', { detail: last })); }
     let s = i === 0 ? api.s0 + (1 - api.s0) * e : 1;
+    if (W < 800) s *= 1 - 0.28 * Math.min(1, Math.sin(Math.PI * e) * 2.6);
     if (hold.k) { x += (hold.x - x) * hold.k; y += (hold.y - y) * hold.k; s += (hold.s - 1) * hold.k; }
     const v = px === null ? 0 : x - px; px = x;
     rot += (clamp(-38, 38, v * 2.4) - rot) * 0.14;

@@ -46,7 +46,9 @@ async function dashboard(route, ctx) {
 let editing = null;
 function form(b) {
   editing = b || null;
-  const v = b || { cat: '', sub: '', social: {}, delivery: [], folders: [], tags: [] };
+  // nombre y categoría elegidos en la portada («Arma tu letrero»)
+  let draft = {}; if (!b) try { draft = JSON.parse(sessionStorage.getItem('chalita:letrero')) || {}; } catch { /* sin borrador */ }
+  const v = b || { name: String(draft.name || '').slice(0, 60), cat: CAT[draft.cat] ? draft.cat : '', sub: '', social: {}, delivery: [], folders: [], tags: [] };
   const [dd, tt] = (v.hours || 'lun-sab 08:00-20:00').split(' '); const [from, to] = (tt || '08:00-20:00').split('-');
   const catHtml = CATEGORIES.map((c) => `<button type="button" class="chip" data-pickcat="${c.id}" aria-pressed="${v.cat === c.id}"><i class="chip__dot" data-cat="${c.id}"></i>${c.name}</button>`).join('');
   return html`<form class="form" id="bizform" novalidate>
@@ -76,7 +78,7 @@ function form(b) {
 
 export function mount(root, route, ctx) {
   const f = $('#bizform', root); if (!f) return;
-  const b = editing, S = { cat: b?.cat || '', sub: b?.sub || '', lat: b?.lat, lng: b?.lng, photo: b?.photo, folders: b?.folders?.length ? structuredClone(b.folders) : [{ name: 'Menú', images: [] }, { name: 'Carpeta 2', images: [] }, { name: 'Carpeta 3', images: [] }] };
+  const b = editing, S = { cat: b?.cat || $('[data-pickcat][aria-pressed="true"]', f)?.dataset.pickcat || '', sub: b?.sub || '', lat: b?.lat, lng: b?.lng, photo: b?.photo, folders: b?.folders?.length ? structuredClone(b.folders) : [{ name: 'Menú', images: [] }, { name: 'Carpeta 2', images: [] }, { name: 'Carpeta 3', images: [] }] };
   const fillSubs = () => { $('#b-sub', f).innerHTML = (S.cat ? CAT[S.cat].subs : []).map((s) => `<option ${s === S.sub ? 'selected' : ''}>${esc(s)}</option>`).join('') || '<option value="">Primero elige el tipo</option>'; };
   fillSubs();
   $$('[data-pickcat]', f).forEach((c) => c.addEventListener('click', () => { S.cat = c.dataset.pickcat; S.sub = ''; $$('[data-pickcat]', f).forEach((x) => x.setAttribute('aria-pressed', String(x === c))); fillSubs(); }));
@@ -108,7 +110,7 @@ export function mount(root, route, ctx) {
     go.disabled = true; go.innerHTML = '<span class="spinner"></span>';
     try {
       if (b) { await businesses.update(b.id, row); toast('Cambios guardados.'); await ctx.refreshPlaces(); }
-      else { await businesses.submit(row); toast('¡Listo! Lo enviamos a verificación.'); }
+      else { await businesses.submit(row); sessionStorage.removeItem('chalita:letrero'); toast('¡Listo! Lo enviamos a verificación.'); }
       ctx.go('#/mi-negocio');
     } catch (ex) { fail(ex.message || COPY.saveError); go.disabled = false; go.textContent = b ? 'Guardar cambios' : 'Enviar a verificación'; }
   });

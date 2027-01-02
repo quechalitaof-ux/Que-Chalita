@@ -10,7 +10,6 @@ document.addEventListener('touchstart', () => {}, { passive: true });   // iOS S
 $('#nav-theme')?.insertAdjacentHTML('beforeend', themeSwitch());
 $('#menu-theme')?.insertAdjacentHTML('beforeend', themeSwitch());
 
-let unfold = null;
 let lenis = null, ST = null;   // los pone motion() cuando termina de cargar GSAP
 
 /** Llama a fn una sola vez, cuando el elemento está a punto de verse. */
@@ -77,33 +76,13 @@ document.addEventListener('click', (e) => {
   sync();
 })();
 
-// ── Preguntas: <details> nativo con apertura animada (solo clip-path y transform) ──
+// ── Preguntas: cada <details> es un sobre; al abrirlo se rompe el sello y sale la carta (animación en CSS) ──
 if (!reduce) $$('.faq details').forEach((d) => {
-  const body = $('p', d);
-  let settle = null;   // deja terminada la animación en curso (clics muy seguidos)
-  d.addEventListener('click', (e) => {
-    if (!e.target.closest('summary')) return;
-    e.preventDefault();
-    if (unfold) return unfold(d);   // versión "mapa doblado" (faq.js), cuando ya cargó
-    settle?.();
-    const opening = !d.open;
-    if (opening) d.open = true;
-    const h = body.offsetHeight, o = { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both', direction: opening ? 'normal' : 'reverse' };
-    // lo que está debajo se desliza en vez de saltar
-    const below = [...$$('.faq details').filter((x) => d.compareDocumentPosition(x) & 4), $('.cta'), $('.footer')];
-    const anims = [
-      body.animate({ clipPath: ['inset(0 0 100% 0)', 'inset(0)'], opacity: [0, 1] }, o),
-      ...below.map((x) => x.animate({ transform: [`translateY(${-h}px)`, 'none'] }, o)),
-    ];
-    d.classList.toggle('is-closing', !opening);
-    settle = () => {
-      settle = null; anims[0].onfinish = null;
-      if (!opening) d.open = false;
-      d.classList.remove('is-closing');
-      anims.forEach((a) => a.cancel());
-      ST?.refresh();
-    };
-    anims[0].onfinish = settle;
+  let t = 0;
+  $('summary', d).addEventListener('click', (e) => {
+    e.preventDefault(); clearTimeout(t);
+    if (d.classList.contains('is-open')) { d.classList.remove('is-open'); t = setTimeout(() => { d.open = false; }, 750); }
+    else { d.open = true; d.offsetWidth; d.classList.add('is-open'); }   // leer offsetWidth deja pintado el sobre cerrado antes de animar
   });
 });
 
@@ -127,21 +106,41 @@ if (!reduce && 'IntersectionObserver' in window) {
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
       const fine = matchMedia('(hover: hover) and (pointer: fine)').matches, big = matchMedia('(min-width: 1000px) and (min-height: 620px)');
-      const ctx = { gsap, ScrollTrigger, SplitText, lenis, fine, big, setUnfold: (f) => { unfold = f; } };
+      const ctx = { gsap, ScrollTrigger, SplitText, lenis, fine, big };
 
       const G = ctx.guide = guide.default(ctx), H = hero.default(ctx);
       if (fine) import('./magnet.js').then((m) => m.default(gsap)).catch(() => {});
-      const lazy = (sel, load) => near($(sel), () => load().then((m) => m.default(ctx)).catch((e) => console.error(e)), '120% 0px 160% 0px');
+      // Cada efecto se carga al acercarse; si hay un rato libre antes, se prepara ya (uno por uno).
+      // Iniciarlo en pleno scroll obliga a recalcular la página y da un tirón de ~0,5 s.
+      const queue = [];
+      const lazy = (sel, load) => {
+        let p = null; const run = () => (p ||= load().then((m) => m.default(ctx)).catch((e) => console.error(e)));
+        near($(sel), run, '120% 0px 160% 0px'); queue.push(run);
+      };
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+      const warm = () => { const f = queue.shift(); if (f) idle(() => { if (lenis.isScrolling) { queue.unshift(f); setTimeout(warm, 400); } else f().then(() => setTimeout(warm, 120)); }); };
       if (root.classList.contains('intro') && !root.classList.contains('intro-done')) {
         const { default: intro } = await import('./intro.js');
-        await intro(ctx, H, G); H.enter(true);
+        const go = !root.classList.contains('intro-done');   // pudo pulsar "Saltar" mientras cargaba
+        const ok = go && await intro(ctx, H, G);
+        H.enter(ok);
       } else H.enter(false);
       import('./seam.js').then((m) => m.default(ctx)).catch((e) => { console.error(e); });
+      setTimeout(() => lazy('#vuelta', () => import('./vuelta.js')), 1500);   // está justo debajo de la portada: que no le robe fotogramas a su entrada
       lazy('#categorias', () => import('./cats.js'));
       lazy('#como', () => import('./steps.js'));
       lazy('#negocios', () => import('./business.js'));
       lazy('#privacidad', () => import('./privacy.js'));
       lazy('#preguntas', () => import('./faq.js'));
       lazy('#cierre', () => import('./cta.js'));
+      // La primera vez que Chrome dibuja texto y fichas girados en 3D compila sombreadores y da un tirón de ~0,5 s.
+      // Con la portada ya quieta se le muestran copias casi invisibles de esas piezas, y se retiran.
+      const warm3d = () => {
+        if (lenis.isScrolling) return setTimeout(warm3d, 500);
+        const w = document.createElement('div'); w.className = 'warm3d'; w.setAttribute('aria-hidden', 'true'); w.inert = true;
+        ['.compare', '.plan--gold', '.cta__title'].forEach((q) => { const c = $(q).cloneNode(true); [c, ...c.querySelectorAll('[id]')].forEach((x) => x.removeAttribute('id')); w.append(c); });
+        document.body.append(w); setTimeout(() => { w.remove(); warm(); }, 1000);
+      };
+      setTimeout(warm3d, 2200);
     }).catch((e) => { console.error(e); root.classList.remove('js'); root.classList.add('intro-done'); });   // sin GSAP: landing normal, todo visible
 }

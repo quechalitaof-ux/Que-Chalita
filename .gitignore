@@ -9,3 +9,4 @@ dist/
 *.log
 .DS_Store
 .claude/settings.local.json
+design-src/fotos-sucre/**/*.jpg

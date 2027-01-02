@@ -117,7 +117,6 @@ export async function view(route, ctx) {
 }
 
 export const acts = {
-  'open-auth': (_e, t, ctx) => openAuth(ctx, t.dataset.tab || 'in'),
   'privacy-prefs': () => openConsent(),
   async logout(_e, _t, ctx) { await auth.signOut(); toast('Cerraste sesión.'); ctx.go('#/'); },
 };

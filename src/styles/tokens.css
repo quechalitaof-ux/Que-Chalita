@@ -270,15 +270,17 @@
   --shine:         var(--brand-white);                   /* brillo que recorre el borde del plan Premium */
   --shine-edge:    var(--brand-gold-600);
   --route-pin-w:   36px;  --route-pin-h: 48px;
-  --layer-peek:    16px;                                 /* cuánto asoma cada capa de privacidad en la pila */
   /* Mapa dentro de las letras del cierre: siempre de día, para que se lea sobre el rojo en ambos temas */
+  --cta-bg:        var(--brand-red);       /* el cierre es rojo de marca también de noche */
+  --cta-text:      var(--brand-white);
   --win-bg:        #FFFDF7;
   --win-park:      #CFDDB4;
   --win-water:     #A9CBD0;
   --win-street:    #E6D6B2;
   /* Landing "Sucre se despliega como un mapa de papel" (landing-cine.css + src/landing/) */
   --fs-hero-xl:    clamp(3.25rem, 8.6vw, 8.25rem);
-  --fs-count:      clamp(6rem, 24vw, 20rem);             /* contador de la intro */
+  --fs-vuelta:    clamp(2.5rem, 6.4vw, 6rem);             /* titulares del carrusel «Todo Sucre, en una vuelta» */
+  --foto-vuelta:  url('/brand/landing/vuelta-m.webp');      /* las 15 fotos en una imagen (scripts/carrusel.py) */
   --foto-gastronomia:     url('/brand/landing/foto-gastronomia.webp');      /* autores y licencias: docs/CREDITOS-FOTOS.md */
   --foto-entretenimiento: url('/brand/landing/foto-entretenimiento.webp');
   --foto-turismo:         url('/brand/landing/foto-turismo.webp');

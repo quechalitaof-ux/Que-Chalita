@@ -191,6 +191,7 @@ async function renderPanel(reset = false) {
 
 // ── Acciones (delegación global) ───────────────────────────────────────────
 const act = {
+  'open-auth'(_e, t) { ctx.openAuth(t.dataset.tab || 'in'); },   // aquí y no en account.js: también se usa al entrar directo a #/registrar
   back() { history.length > 1 && prevName ? history.back() : ctx.go('#/'); },
   'clear-filters'() { el.q.value = ''; store.set({ q: '', cats: new Set(), openNow: false }); afterFilter(); },
   async fav(_e, t) {

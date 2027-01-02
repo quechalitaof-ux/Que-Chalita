@@ -14,7 +14,7 @@ void main(){
   float front = uVh*uQ*(1.-uQ)*1.35 - 330.*uQ*uQ;          // por dónde va el frente
   vec4 c = vec4(0.);
   if (uMode < .5) {                                        // ── papel quemado
-    float s = (y - front)/150. + (fbm(px/190.) - .5)*3.4 + (fbm(px/38. + 7.) - .5)*.8;
+    float s = (y - front)/150. + (fbm(px/190.) - .5)*3.4 + (fbm(px/38. + 7.) - .5)*.8 - 4.*smoothstep(15., 105., -y);   // arriba del lienzo nunca llega: sin corte recto
     float gone = smoothstep(-.012, .012, s);
     vec3 paper = mix(uFrom, uWarm, smoothstep(-1.1, -.28, s)*.75);
     paper = mix(paper, uChar, smoothstep(-.42 + (fbm(px/22.)-.5)*.3, -.05, s));
@@ -30,11 +30,11 @@ void main(){
     float sp = smoothstep(.07, .0, length(q))*step(.8, h)*smoothstep(0., .4, s)*(1. - smoothstep(1.4, 3.2, s))*smoothstep(0., .12, uQ);
     c.rgb += uHot*sp; c.a = max(c.a, sp);
     if (y < 0. && gone < .01) c = vec4(paper*0. , 0.);     // la portada sin quemar ya se ve sola
-    if (y < 0. && s > -1.1 && gone < 1.) { float a = smoothstep(-1.1, -.3, s); c = over(vec4(burnt.rgb*gone, gone), vec4(paper, 1.)*a); c.rgb += glow*line; }
+    if (y < 0. && s > -1.1 && gone < 1.) { float a = smoothstep(-1.1, -1., s); c = over(vec4(burnt.rgb*gone, gone), vec4(paper, 1.)*a); c.rgb += glow*line; }
   } else {                                                 // ── la tinta se retira y vuelve el papel
     vec2 q = px/260.; vec2 w = vec2(fbm(q), fbm(q + vec2(5.2, 1.3)));
     float runs = pow(fbm(vec2(px.x/24., px.y/170.)), 2.);
-    float s = (y - front)/170. + (fbm(q*1.3 + 2.4*w) - .5)*4.2 - (runs - .25)*1.6 + (fbm(px/16.) - .5)*.35;
+    float s = (y - front)/170. + (fbm(q*1.3 + 2.4*w) - .5)*4.2 - (runs - .25)*1.6 + (fbm(px/16.) - .5)*.35 - 4.*smoothstep(15., 105., -y);
     float soft = .03 + min(uVel*.00008, .12);
     float ink = 1. - smoothstep(-soft, soft, s);
     float wash = (1. - smoothstep(0., 1.1, s))*.34*(1.-ink)*(.6 + .8*fbm(px/9.));   // aguada que queda en el papel
@@ -88,7 +88,8 @@ export default async function seams({ gsap, lenis }) {
     const b = boxes.find((x) => { const y = x.getBoundingClientRect().top; return y < H * 1.25 && y > -H * 0.35; });
     if (!b) { if (cur) { cur = null; canvas.remove(); } return; }
     if (b !== cur) mount(b);
-    const q = gsap.utils.clamp(0, 1.25, 1 - b.getBoundingClientRect().top / vh);
+    const top = b.getBoundingClientRect().top, q0 = Math.max(0, 1 - (top + scrollY) / vh);   // arriba del todo el papel está entero
+    const q = gsap.utils.clamp(0, 1.25, (1 - top / vh - q0) / (1 - q0));
     gl.uniform1f(U.uQ, q); gl.uniform1f(U.uTime, t % 1000); gl.uniform1f(U.uVel, Math.abs(lenis.velocity || 0) * 60);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
   });

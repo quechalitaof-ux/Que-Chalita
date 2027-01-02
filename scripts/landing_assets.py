@@ -78,5 +78,5 @@ f.resize((1920, 1080), Image.LANCZOS).save(f'{OUT}/sucre-aerea.webp', quality=74
 CATS = {k: f'design-src/fotos-landing/{k}.jpg' for k in ('gastronomia', 'entretenimiento', 'deporte', 'eventos')}
 CATS['turismo'] = 'design-src/fotos-sucre/02-catedral-metropolitana/catedral_lado_01.jpg'
 for k, src in CATS.items():                        # autores y licencias: docs/CREDITOS-FOTOS.md
-    f = Image.open(src).convert('RGB'); f.thumbnail((1280, 1280), Image.LANCZOS); f.save(f'{OUT}/foto-{k}.webp', quality=70)
+    f = Image.open(src).convert('RGB'); f.thumbnail((760, 760), Image.LANCZOS); f.save(f'{OUT}/foto-{k}.webp', quality=70)
 for n in sorted(os.listdir(OUT)): print(n, os.path.getsize(f'{OUT}/{n}') // 1024, 'KB')

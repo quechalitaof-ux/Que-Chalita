@@ -1,9 +1,7 @@
-// Transición 4: un borde curvo que se dobla con la velocidad del scroll y oscurece la página.
-// Privacidad: capas apiladas (sticky en CSS) y una escena viva en cada una.
-// Referencias: OnScrollPathAnimations (Codrops, MIT) y Stack Scroll Reveal.
-const PERSON = '<svg viewBox="0 0 22 26"><circle cx="11" cy="6" r="6"/><path d="M0 26c0-8 4-12 11-12s11 4 11 12Z"/></svg>';
-
-export default function privacy({ gsap, lenis }) {
+// Privacidad: el viaje de un dato. Las mismas partículas forman tu nombre, se vuelven un código, se pierden en un grupo de 20,
+// se apagan en 90 días y terminan siendo solo un total. La escena va fijada (sticky en CSS) y avanza con el scroll.
+// Transición 4: un borde curvo que se dobla con la velocidad del scroll y oscurece la página (OnScrollPathAnimations, Codrops, MIT).
+export default function privacy({ gsap, lenis, fine }) {
   const path = document.querySelector('#curve path'); let on = false, v = 0, vel = 0;
   new IntersectionObserver(([e]) => { on = e.isIntersecting; }, { rootMargin: '20%' }).observe(document.getElementById('curve'));
   gsap.ticker.add(() => {
@@ -14,59 +12,60 @@ export default function privacy({ gsap, lenis }) {
   });
   gsap.fromTo('.dusk', { opacity: 0 }, { opacity: 0.82, ease: 'none', scrollTrigger: { trigger: '#privacidad', start: 'top 105%', end: 'top 30%', scrub: true } });
 
-  const items = gsap.utils.toArray('#layers > li'), last = items.length - 1;
-  gsap.matchMedia().add('(min-width: 900px) and (min-height: 600px)', () => {
-    const step = () => items[0].offsetHeight + parseFloat(getComputedStyle(items[1]).marginTop), top = () => parseFloat(getComputedStyle(items[0]).top);
-    items.slice(0, last).forEach((li, i) => gsap.to(li.firstElementChild, { scale: 1 - (last - i) * 0.04, ease: 'none', scrollTrigger: { trigger: '#layers', start: () => `top+=${(i + 0.35) * step()} ${top()}`, end: () => `top+=${last * step()} ${top()}`, scrub: true, invalidateOnRefresh: true } }));
-    gsap.from(items.map((l) => l.firstElementChild), { rotationX: -50, y: 160, transformPerspective: 1200, duration: 1, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '#layers', start: 'top 85%' } });
-  });
+  const box = document.getElementById('viaje'), stage = box.firstElementChild, cv = box.querySelector('canvas'), c = cv.getContext('2d');
+  const items = [...box.querySelectorAll('.capa')], list = document.getElementById('capas'), left = box.querySelector('.viaje__queda b'), first = left.textContent;
+  const css = getComputedStyle(document.documentElement), tk = (n) => css.getPropertyValue(n).trim();
+  const WHITE = tk('--brand-white'), GOLD = tk('--brand-gold'), HOT = tk('--burn-hot'), EMBER = tk('--burn-ember'), FONT = tk('--font-display');
+  const { clamp } = gsap.utils, ss = (t) => t * t * (3 - 2 * t);
+  let W = 0, H = 0, X = 0, Y = 0, S = 0, P = [], dot = 2.4;
 
-  // 1 · el nombre se convierte en código
-  const box = document.querySelector('.viz--code'), txt = box.firstElementChild, A = 'Tu nombre', B = '7F3A-92C1', G = '0123456789ABCDEF#%&/';
-  const code = gsap.timeline({ paused: true, repeat: -1, repeatDelay: 1.4, yoyo: true }), o = { p: 0 };
-  code.to(o, { p: 1, duration: 1.5, delay: 0.7, ease: 'none', onUpdate: () => {
-    let s = ''; for (let i = 0; i < 9; i++) { const k = o.p * 1.5 - i * 0.06; s += k < 0.12 ? A[i] : k > 0.85 ? B[i] : G[(Math.random() * G.length) | 0]; }
-    txt.textContent = s; box.classList.toggle('is-code', o.p > 0.4);
-  } });
-
-  // 2 · una persona se vuelve un grupo de 20
-  const g = document.querySelector('.viz--group'), num = g.firstElementChild, n = { v: 1 };
-  const ppl = Array.from({ length: 20 }, () => { const i = document.createElement('i'); i.innerHTML = PERSON; g.append(i); return i; });
-  const group = gsap.timeline({ paused: true })
-    .fromTo(ppl, { x: (i) => (i ? gsap.utils.random(-420, 420) : 0), y: (i) => (i ? gsap.utils.random(-160, 160) : 0), scale: (i) => (i ? 0.4 : 1.8), opacity: (i) => (i ? 0 : 1) },
-      { x: (i) => Math.cos((i / 20) * 6.283) * (i % 2 ? 132 : 100), y: (i) => Math.sin((i / 20) * 6.283) * (i % 2 ? 68 : 50), scale: 1, opacity: 1, duration: 1.3, ease: 'back.out(1.3)', stagger: 0.035 }, 0.5)
-    .fromTo(num, { scale: 0 }, { scale: 1, duration: 0.7, ease: 'elastic.out(1, .5)' }, 0.9)
-    .to(n, { v: 20, duration: 1.3, ease: 'power2.out', onUpdate: () => { num.textContent = Math.round(n.v); } }, 0.7)
-    .to(ppl, { rotation: () => gsap.utils.random(-14, 14), duration: 0.5, yoyo: true, repeat: 7, ease: 'sine.inOut', stagger: { each: 0.04, from: 'random' } }, 2);
-
-  // 3 · 90 días: se llena el plazo y se vacía
-  const ring = document.querySelector('.viz--days circle + circle'), dn = document.querySelector('.viz--days b'), d = { v: 0 };
-  const paint = () => { dn.textContent = Math.round(d.v); let s = ''; const k = Math.round(d.v); for (let i = 0; i < k; i++) s += '.55 .45 '; ring.setAttribute('stroke-dasharray', `${s}0 200`); ring.style.strokeDasharray = `${s}0 200`; };
-  const days = gsap.timeline({ paused: true }).fromTo(d, { v: 0 }, { v: 90, duration: 1.7, ease: 'power2.inOut', onUpdate: paint }, 0.3).fromTo('.viz--days p', { scale: 0.6 }, { scale: 1, duration: 1.7, ease: 'elastic.out(1, .4)' }, 0.4);
-
-  // 4 · el detalle se desintegra en partículas y queda solo el total
-  const cv = document.querySelector('.viz--total canvas'), c2 = cv.getContext('2d'), T = { p: 0 }; let P = [], W = 0, H = 0;
-  const cssv = getComputedStyle(document.documentElement), col = ['--cat-gastronomia', '--cat-entretenimiento', '--cat-turismo', '--cat-deporte', '--brand-gold'].map((k) => cssv.getPropertyValue(k).trim());
-  function seed() {
-    W = cv.clientWidth; H = cv.clientHeight; if (!W) return; const q = Math.min(2, devicePixelRatio); cv.width = W * q; cv.height = H * q; c2.setTransform(q, 0, 0, q, 0, 0);
-    const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d', { willReadFrequently: true }); x.font = `900 ${Math.min(H * 0.5, W * 0.2)}px "Montserrat Variable", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Total', W / 2, H / 2);
-    const im = x.getImageData(0, 0, W, H).data, to = []; for (let j = 0; j < H; j += 4) for (let i = 0; i < W; i += 4) if (im[(j * W + i) * 4 + 3] > 120) to.push([i, j]);
-    const rows = 6, src = []; for (let r = 0; r < rows; r++) { const len = W * (0.45 + 0.35 * ((r * 37) % 10) / 10); for (let i = 24; i < len; i += 5) for (let k = 0; k < 2; k++) src.push([i, H * 0.13 + (r * H * 0.76) / (rows - 1) + k * 5, r]); }
-    P = to.map((e, i) => { const s = src[(i * 7) % src.length]; return { a: s, b: e, c: col[s[2] % 5], z: Math.random(), w: Math.random() * 6.28 }; });
+  const sample = (draw) => {                                            // puntos dentro de un dibujo
+    const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d', { willReadFrequently: true }); x.textAlign = 'center'; x.textBaseline = 'middle'; draw(x);
+    const im = x.getImageData(0, 0, W, H).data, o = []; for (let j = 0; j < H; j += 2) for (let i = 0; i < W; i += 2) if (im[(j * W + i) * 4 + 3] > 130) o.push([i, j]);
+    for (let i = o.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [o[i], o[j]] = [o[j], o[i]]; } return o;
+  };
+  const word = (s, w) => sample((x) => { x.font = `900 100px ${FONT}`; x.font = `900 ${Math.min((w / x.measureText(s).width) * 100, S * 0.5)}px ${FONT}`; x.fillText(s, X, Y); });
+  function build() {
+    W = stage.clientWidth; H = stage.clientHeight; if (!W || !H) return;
+    const q = Math.min(1.5, devicePixelRatio || 1), wide = W >= 900; cv.width = W * q; cv.height = H * q; c.setTransform(q, 0, 0, q, 0, 0);
+    X = wide ? W * 0.72 : W / 2; Y = wide ? H * 0.5 : H * 0.41; S = wide ? Math.min(W * 0.44, H * 0.72) : Math.min(W * 0.8, H * 0.32); dot = wide ? 3.5 : 2.6;
+    if (!wide) { const t0 = stage.getBoundingClientRect().top, a = box.querySelector('.section__head').getBoundingClientRect().bottom - t0, b = left.parentElement.getBoundingClientRect().top - t0 - 26; Y = (a + b) / 2; S = Math.min(W * 0.84, (b - a) * 0.9); }   // entre el título y el texto
+    const n = wide ? 2600 : 1500, r = S / 2;
+    const people = sample((x) => { for (let i = 0; i < 20; i++) { const a = (i / 20) * 6.283, k = i % 2 ? 1 : 0.64, px = X + Math.cos(a) * r * 0.92 * k, py = Y + Math.sin(a) * r * 0.92 * k, z = S * 0.034; x.beginPath(); x.arc(px, py - z * 1.1, z, 0, 7); x.fill(); x.beginPath(); x.ellipse(px, py + z * 1.5, z * 1.7, z * 1.4, 0, Math.PI, 0); x.fill(); } });
+    const bars = sample((x) => [0.45, 0.72, 0.58, 1, 0.82].forEach((h, i) => x.fillRect(X - r * 0.9 + i * r * 0.38, Y + r * 0.75 - h * r * 1.45, r * 0.27, h * r * 1.45)));
+    const A = word('Tu nombre', S * (wide ? 1.15 : 1.05)), B = word('K7·4F2', S);
+    P = Array.from({ length: n }, (_, i) => {
+      const d = i % 90, a = (d / 90) * 6.2832 - 1.5708, k = r * (0.72 + 0.24 * Math.random()), j = Math.random() * 6.283;
+      return { s: [A[i % A.length], B[i % B.length], people[i % people.length], [X + Math.cos(a) * k, Y + Math.sin(a) * k], bars[i % bars.length]], d, z: Math.random(), w: j, c: Math.cos(j), n: Math.sin(j), x: 0, y: 0, ox: 0, oy: 0 };
+    });
   }
-  function draw() {
-    c2.clearRect(0, 0, W, H);
-    for (const k of P) {
-      const t = gsap.utils.clamp(0, 1, T.p * 1.7 - (k.a[0] / W) * 0.45 - k.z * 0.25), e = t * t * (3 - 2 * t), m = Math.sin(e * Math.PI);
-      const x = k.a[0] + (k.b[0] - k.a[0]) * e + Math.cos(k.w) * m * 90, y = k.a[1] + (k.b[1] - k.a[1]) * e + Math.sin(k.w) * m * 60 - m * 26;
-      c2.fillStyle = e > 0.98 ? col[4] : k.c; const s = 3.1 - m * 1.2; c2.fillRect(x, y, s, s);
+  build(); document.fonts.ready.then(build); new ResizeObserver(() => { if (stage.clientWidth !== W || Math.abs(stage.clientHeight - H) > 90) build(); }).observe(stage);
+
+  let mx = -999, my = -999, now = -1, p = 0, seen = false, days = 90;
+  if (fine) { stage.addEventListener('pointermove', (e) => { const b = cv.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; }, { passive: true }); stage.addEventListener('pointerleave', () => { mx = -999; }); }
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(stage);
+  gsap.ticker.add((t, dt) => {
+    if (!seen || !P.length) return;
+    const b = box.getBoundingClientRect(), goal = clamp(0, 1, -b.top / Math.max(1, b.height - H)); p += (goal - p) * (1 - Math.exp(-dt / 90));
+    const f = p * 4.55, i = Math.min(3, Math.floor(f)), m = f >= 4 ? 1 : clamp(0, 1, (f - i - 0.12) / 0.5), step = f < 0.3 ? 0 : Math.min(4, Math.floor(f + 0.7));
+    days = Math.round(90 * (1 - clamp(0, 1, (f - 2.62) / 0.5)));
+    c.clearRect(0, 0, W, H);
+    const rows = (k) => (k === 0 ? WHITE : k === 2 ? WHITE : GOLD), burn = i === 3; let fill = '';
+    for (const o of P) {
+      const e = ss(clamp(0, 1, m * 1.6 - o.z * 0.6)), A = o.s[i], B = o.s[i + 1], g = Math.sin(e * Math.PI), amp = S * (burn ? 0.3 : 0.2);
+      let x = A[0] + (B[0] - A[0]) * e + o.c * g * amp + Math.sin(t * 1.3 + o.w) * 0.9, y = A[1] + (B[1] - A[1]) * e + o.n * g * amp * 0.8 - (burn ? g * S * 0.42 * o.z : 0) + Math.cos(t * 1.1 + o.w) * 0.9;
+      const dx = x + o.ox - mx, dy = y + o.oy - my, d2 = dx * dx + dy * dy;
+      if (d2 < 6400) { const l = Math.sqrt(d2) || 1, k = (1 - l / 80) * 9; o.ox += (dx / l) * k; o.oy += (dy / l) * k; }       // nadie puede agarrar el dato
+      o.ox *= 0.88; o.oy *= 0.88; x += o.ox; y += o.oy;
+      const ring = i === 2 ? e : i === 3 ? (1 - e) * (1 - g) : 0, off = o.d >= days ? ring : 0;
+      const col = burn && g > 0.25 ? (o.z > 0.5 ? HOT : EMBER) : rows(e > 0.5 ? i + 1 : i), z = dot * (1 - g * 0.3);
+      if (col !== fill) c.fillStyle = fill = col;
+      c.globalAlpha = 1 - off * 0.86; c.fillRect(x, y, z, z);
     }
-  }
-  seed(); draw();
-  new ResizeObserver(() => { seed(); draw(); }).observe(cv);
-  const total = gsap.timeline({ paused: true }).fromTo(T, { p: 0 }, { p: 1, duration: 2.4, ease: 'none', onUpdate: draw }, 0.6);
-
-  const tls = [code, group, days, total];
-  const io = new IntersectionObserver((es) => es.forEach((e) => { const t = tls[items.indexOf(e.target)]; if (e.isIntersecting) t.restart(true); else t.pause(); }), { threshold: 0.55 });
-  items.forEach((l) => io.observe(l));
+    c.globalAlpha = 1;
+    const num = i === 2 ? clamp(0, 1, (m - 0.75) * 4) : i === 3 ? clamp(0, 1, 1 - m * 5) : 0;
+    if (num) { c.globalAlpha = num; c.fillStyle = WHITE; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `900 ${S * 0.26}px ${FONT}`; c.fillText(days, X, Y - S * 0.03); c.font = `700 ${S * 0.055}px ${FONT}`; c.fillText(days === 1 ? 'día' : 'días', X, Y + S * 0.15); c.globalAlpha = 1; }
+    list.style.setProperty('--p', clamp(0, 1, (f - 0.3) / 3.7).toFixed(3));
+    if (step !== now) { now = step; items.forEach((l, k) => { l.classList.toggle('is-on', k === Math.max(0, step - 1)); l.classList.toggle('is-past', k < step - 1); }); left.textContent = step ? items[step - 1].dataset.queda : first; left.animate({ opacity: [0, 1], translate: ['0 10px', '0 0'] }, { duration: 320, easing: 'ease-out' }); }
+  });
 }

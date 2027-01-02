@@ -1,4 +1,4 @@
-// Negocios. Olas de papel que suben, ficha que se arma con piezas sueltas y planes que giran en 3D.
+// Negocios. Olas de papel que suben, casa que se construye y lleva tu letrero y planes que giran en 3D.
 // Referencias: shape-overlays (ykob), ScrollBasedLayoutAnimations (Codrops, MIT).
 import { streetsSVG } from './hero.js';
 import { burst } from './steps.js';
@@ -21,35 +21,53 @@ export default function business({ gsap, lenis, fine }) {
     });
   });
 
-  // ── Ficha: las piezas llegan sueltas y encajan ──
-  const ficha = document.getElementById('ficha'), q = gsap.utils.selector(ficha);
-  q('.fp--map svg')[0].innerHTML = streetsSVG(false);
-  const mm = gsap.matchMedia(), far = { logo: [-1.5, -0.7, -200], name: [0.9, -0.9, 60], map: [-1.7, 0.2, -50], wa: [1.2, 0.35, 90], red: [0.3, 1.2, -140], d1: [-1.4, 0.8, 120], d2: [0.2, 1.4, -70], d3: [1.1, 0.9, 160] };
-  const assemble = (st, k) => {
-    const tl = gsap.timeline({ scrollTrigger: st });
-    Object.entries(far).forEach(([n, [x, y, r]], i) => tl.from(q(`.fp--${n}`), { x: () => x * innerWidth * k, y: () => y * innerHeight * 0.6, rotation: r, rotationY: r * 0.8, scale: 0.5 + (i % 3) * 0.35, transformPerspective: 900, duration: 1, ease: 'power3.inOut' }, i * 0.09));
-    return tl;
+  // ── «Arma tu letrero»: la casa se construye con el scroll y cambia con lo que escribe la persona. Nada sale del navegador:
+  //    nombre y categoría quedan en sessionStorage y el registro los recibe ya escritos.
+  const ficha = document.getElementById('ficha'), casa = document.getElementById('local'), q = gsap.utils.selector(casa), form = document.getElementById('taller'), input = form.querySelector('input'), chips = [...form.querySelectorAll('.chip')];
+  const name = q('.l-name')[0], sign = q('.l-sign'), seal = ficha.querySelector('.fp--seal'), O = (x, y) => ({ svgOrigin: `${x} ${y}` });
+  const swing = (k) => gsap.fromTo(sign, { rotation: k }, { rotation: 0, duration: 1.8, ease: 'elastic.out(1.4, .22)', overwrite: 'auto', ...O(280, 318) });
+  const write = () => { name.textContent = input.value.trim() || input.placeholder; name.style.fontSize = ''; const w = name.getComputedTextLength(); if (w > 290) name.style.fontSize = `${(30 * 290) / w}px`; };
+  const pick = (c) => {
+    casa.dataset.cat = c; chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === c)));
+    q('.l-foto').forEach((i) => i.setAttribute('href', `/brand/landing/foto-${c}.webp`)); q('.l-medal')[0].setAttribute('href', `/brand/colonial/medallon-${c}.webp`);
   };
-  const seal = q('.fp--seal'); gsap.set(seal, { opacity: 0 });
+  write(); document.fonts.ready.then(write);
+  let side = 1; input.addEventListener('input', () => { write(); swing((side = -side) * 5); });
+  chips.forEach((b) => b.addEventListener('click', () => { pick(b.dataset.cat); gsap.fromTo(q('.l-awn'), { scaleY: 0.1 }, { scaleY: 1, duration: 0.9, ease: 'elastic.out(1, .45)', overwrite: 'auto', transformOrigin: '50% 0%' }); gsap.fromTo(q('.l-medal'), { scaleX: -1 }, { scaleX: 1, duration: 0.7, ease: 'back.out(1.6)', overwrite: 'auto', transformOrigin: '50% 50%' }); }));
+  form.addEventListener('submit', (e) => { e.preventDefault(); try { sessionStorage.setItem('chalita:letrero', JSON.stringify({ name: input.value.trim(), cat: casa.dataset.cat })); } catch { /* sin almacenamiento: el registro empieza vacío */ } location.href = form.action; });
+
+  gsap.set(seal, { opacity: 0 });
   const stamp = (yes) => {
     if (!yes) return gsap.to(seal, { opacity: 0, scale: 1.6, duration: 0.25, overwrite: true });
-    return gsap.timeline().fromTo(seal, { opacity: 0, scale: 3.4, rotation: -50 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.34, ease: 'power4.in', overwrite: true })
-      .fromTo(ficha, { x: 0, rotation: 0 }, { keyframes: { x: [0, -7, 6, -3, 0], y: [0, 8, -3, 0], rotation: [0, -1.2, 0.8, 0] }, duration: 0.45 });
+    swing(4); return gsap.fromTo(seal, { opacity: 0, scale: 3.2, rotation: -50 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.34, ease: 'power4.in', overwrite: true });
   };
-  const watch = (tl) => { let was = false; tl.eventCallback('onUpdate', () => { const y = tl.progress() > 0.97; if (y !== was) { was = y; stamp(y); } }); };
-  mm.add('(min-width: 1000px) and (min-height: 620px)', () => { const tl = assemble({ trigger: '#biz-pin', start: 'top 40%', end: 'bottom 118%', scrub: 0.8, invalidateOnRefresh: true }, 0.42); watch(tl); });
-  mm.add('(max-width: 999px), (max-height: 619px)', () => { const tl = assemble({ trigger: ficha, start: 'top 92%', end: 'top 26%', scrub: 0.6, invalidateOnRefresh: true }, 0.8); watch(tl); });
+  const build = (st) => {
+    let was = false;
+    const tl = gsap.timeline({ scrollTrigger: st, onUpdate: () => { const y = tl.progress() > 0.95; if (y !== was) { was = y; stamp(y); } } });
+    tl.from(q('.l-wall'), { scaleY: 0, duration: 1, ease: 'power2.out', ...O(280, 566) }, 0)
+      .from(q('.l-roof'), { y: -420, rotation: -16, opacity: 0, duration: 0.9, ease: 'back.out(1.3)' }, 0.55)
+      .from(q('.l-door'), { scale: 0, duration: 0.6, ease: 'back.out(1.5)', ...O(280, 566) }, 0.9)
+      .from(q('.l-balc'), { scale: 0, duration: 0.6, ease: 'back.out(1.7)', transformOrigin: '50% 100%', stagger: 0.14 }, 1.1)
+      .from(q('.l-win'), { scale: 0, duration: 0.6, ease: 'back.out(1.6)', transformOrigin: '50% 100%', stagger: 0.14 }, 1.3)
+      .from(q('.l-medal'), { scale: 0, rotation: -260, duration: 0.8, ease: 'back.out(1.4)', transformOrigin: '50% 50%' }, 1.5)
+      .from(sign, { y: -150, opacity: 0, rotation: 24, duration: 0.9, ease: 'back.out(1.5)' }, 1.75)
+      .from(q('.l-awn'), { scaleY: 0, opacity: 0, duration: 0.6, ease: 'back.out(2)', transformOrigin: '50% 0%', stagger: 0.12 }, 2.1)
+      .to(q('.l-leaf--a'), { scaleX: 0.16, duration: 0.7, ease: 'power2.inOut', ...O(232, 500) }, 2.5).to(q('.l-leaf--b'), { scaleX: 0.16, duration: 0.7, ease: 'power2.inOut', ...O(328, 500) }, 2.5)
+      .from(q('.l-open'), { scale: 0, duration: 0.5, ease: 'back.out(2)', ...O(280, 474) }, 2.9)
+      .from(q('.l-pin'), { y: -320, opacity: 0, duration: 0.8, ease: 'bounce.out' }, 3).to({}, { duration: 0.5 });
+  };
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 1000px) and (min-height: 620px)', () => build({ trigger: '#biz-pin', start: 'top 55%', end: 'bottom 125%', scrub: 0.7 }));
+  mm.add('(max-width: 999px), (max-height: 619px)', () => build({ trigger: ficha, start: 'top 88%', end: 'top 18%', scrub: 0.6 }));
 
   // ── Planes: giran como naipes; la corona cae sobre el Premium ──
-  const [a, b] = gsap.utils.toArray('.plan'), crown = b.querySelector('.plan__corona');
-  gsap.set(crown, { opacity: 0 });
+  const [a, b] = gsap.utils.toArray('.plan'), crown = b.querySelector('.plan__icon');
+  document.querySelectorAll('.plan__st').forEach((m) => { m.innerHTML = streetsSVG(false); });
   gsap.timeline({ scrollTrigger: { trigger: '#plans', start: 'top 74%', toggleActions: 'play none none reset' } })
     .from(a, { rotationY: -165, x: -160, z: -300, opacity: 0, duration: 1.25, ease: 'back.out(1.25)' }, 0)
     .from(b, { rotationY: 200, x: 160, z: -300, opacity: 0, duration: 1.4, ease: 'back.out(1.25)' }, 0.18)
-    .fromTo(crown, { y: -innerHeight * 0.7, rotation: -90, opacity: 1 }, { y: 0, rotation: 0, duration: 0.6, ease: 'power2.in' }, 1.05)
-    .to(b, { keyframes: { rotationX: [0, 9, -4, 0], y: [0, 14, -4, 0] }, duration: 0.6 }, 1.63)
-    .to(crown, { keyframes: { y: [0, -42, 0, -10, 0], rotation: [0, 14, 0, -4, 0] }, duration: 0.75, ease: 'none' }, 1.65)
-    .add(() => burst(gsap, b, b.offsetWidth - 70, 20, 16, 0.7), 1.65);
+    .from([a.querySelector('.plan__pin'), crown], { y: -260, opacity: 0, duration: 0.8, ease: 'bounce.out', stagger: 0.25 }, 0.9)
+    .add(() => burst(gsap, b, b.offsetWidth / 2, 110, 16, 0.7), 1.55);
   if (fine) [a, b].forEach((c) => {
     c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); gsap.to(c, { rotationY: ((e.clientX - r.left) / r.width - 0.5) * 18, rotationX: -((e.clientY - r.top) / r.height - 0.5) * 14, duration: 0.5, ease: 'power2.out' }); });
     c.addEventListener('pointerleave', () => gsap.to(c, { rotationY: 0, rotationX: 0, duration: 1, ease: 'elastic.out(1, .5)' }));

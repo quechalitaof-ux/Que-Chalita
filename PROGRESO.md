@@ -175,9 +175,27 @@ En `src/app/map3d/world.js`, agrandar `SLAB` (hoy 1500) y revisar todo lo que de
 - Sin medir: rendimiento en celular y modo noche tras este cambio.
 - Siguiente: monumentos de la plaza con formas reales (faltan fotos en `design-src/fotos-sucre/`).
 
-## Landing profesional (rama `landing-profesional`, 2026-12-31)
-- Los 10 pasos (0–9) del encargo están hechos. HTML en `index.html`; estilos en `src/styles/landing.css` + tokens de la sección 7 de `tokens.css`.
-- JS en `src/landing/`: `landing.js` (menú, carrusel, preguntas, entradas, Lenis) y módulos que se cargan al acercarse su sección: `magnet.js`, `route.js` (GSAP Flip), `layers.js`, `cta.js`.
-- Las entradas son CSS; GSAP solo mueve lo ligado al scroll. Sin JS o con `prefers-reduced-motion` se ve todo, quieto.
-- Intro: clase `.intro` puesta por el `<head>`, 0,9 s, una vez por sesión (`sessionStorage chalita:intro`). Para volver a verla: pestaña nueva.
-- `_referencia/` sigue en disco y sin subir: no borrar sin permiso de Erick.
+## Landing v2 «Sucre se despliega como un mapa de papel» (rama `landing-profesional`, 2027-01-01)
+- HTML en `index.html`; estilos en `src/styles/landing.css` (base) y `src/styles/landing-cine.css` (escenas); valores en la sección 7 de `tokens.css`.
+- `src/landing/landing.js` arranca menú, carrusel, Lenis y carga: `hero.js`, `guide.js` (pin guía), `intro.js`, `seam.js` (WebGL: papel quemado y tinta, un solo canvas), `cats.js`, `sweep.js`, `steps.js`, `business.js`, `privacy.js`, `faq.js`, `cta.js`, `magnet.js`.
+- Las escenas fijadas usan `position: sticky` y alturas CSS, solo desde 1000×620 px. En celular hay versiones táctiles sin fijar.
+- La intro sale en cada entrada o recarga, no al volver desde la app. Forzarla: `/?intro` (también enlazada en el pie).
+- `prefers-reduced-motion` o sin JS: página normal, todo visible (probado).
+- `scripts/landing_assets.py` genera `src/landing/streets.js` (calles reales) y `public/brand/landing/`. Créditos: `docs/CREDITOS-FOTOS.md` y pie de la página.
+- Rendimiento medido (Chrome sin ventana, 1280): 2.ª pasada 59-60 fps; en la 1.ª visita Chrome compila sombreadores y queda un tirón de ~0,4 s cerca de Preguntas. `warm3d` en `landing.js` elimina los otros dos (tabla y planes).
+- Falta: fotos reales de un negocio (2 huecos «Fotos» en la ficha), probar en celulares reales, decidir con Pablo el uso de las fotos CC BY-SA.
+
+## Inicio nuevo: intro en video, carrusel 3D y privacidad (rama `landing-profesional`, 2027-01-01)
+Orden: intro → portada (igual que antes) → «Todo Sucre, en una vuelta» → papel quemado y mesa de madera → resto.
+- **Intro** (`src/landing/intro.js`): video de 5 s hecho en Blender con ~1.070 edificios reales del centro. El logo oficial va encima en HTML (no dentro del video) y vuela a la barra. Sale en cada entrada o recarga. Con datos limitados, sin red o con movimiento reducido se salta.
+  Rehacerla: `python scripts/intro/datos.py CARPETA` → `blender -b --factory-startup -P scripts/intro/escena.py -- CARPETA h` (y `v`, ~5 min cada una) → `python scripts/intro/video.py FFMPEG CARPETA h` (y `v`). `HIT` debe valer lo mismo en `escena.py` e `intro.js`.
+- **Carrusel** (`src/landing/vuelta.js`): WebGL 2 propio (5,5 kB gzip, sin React ni `ogl`). Inspirado en la demo de Codrops, sin copiar su código porque el repo no tiene licencia. 15 fotos en una imagen: `scripts/carrusel.py`. Cámara y giro: tabla `KEYS`. Sin WebGL o sin JS: lista con las mismas fotos.
+- **Privacidad** (`src/landing/privacy.js`): las partículas forman tu nombre → código → grupo de 20 → 90 días → total. Los textos de las 4 capas no cambiaron.
+- Medido (build, 1366×768, GTX 750 Ti): carrusel 60 fps; privacidad 57 fps con un tirón de ~0,27 s en la primera pasada. Falta probar en celulares reales.
+- Por decidir con Pablo: la foto de la cueca es en blanco y negro y la de Tarabuco es de fuera de la ciudad; cambiar por fotos propias cuando haya.
+
+### Cartas, letrero y sobres (2027-01-01)
+- **Categorías** (`cats.js`): naipes de dos caras. Se dan vuelta con cursor, toque o teclado; el dorso enlaza a `/app.html?cat=…&q=…` (los subtipos salen de `src/config/categories.js`).
+- **Registra tu negocio** (`business.js`, SVG `#local` en `index.html`): la casa se construye con el scroll y el letrero muestra lo que escribe la persona. Nombre y rubro pasan al registro por `sessionStorage chalita:letrero`; no se envían a ningún lado.
+- **Preguntas** (`faq.js`, `landing.js`, CSS): cada `<details>` es un sobre con lacre. Sin JS queda como lista normal. Si una respuesta crece, revisar que quepa a 360 px.
+- Las 76 fotos originales de `design-src/fotos-sucre/` (280 MB) no van en git, igual que en la rama 3D.
